@@ -23,16 +23,17 @@ InputBool::InputBool( QGridLayout *layout, int &row,
                       const QString &docs )
   : m_default(checked), m_docs(docs), m_id(id)
 {
-  m_lab = new HelpLabel(id);
+  HelpLabel *helpLabel = new HelpLabel(id);
+  m_lab = helpLabel;
   m_cb = new QCheckBox;
   layout->addWidget(m_lab,row, 0);
   layout->addWidget(m_cb,row, 1);
   m_enabled = true;
   m_state=!checked; // force update
   setValue(checked);
-  connect( m_cb, SIGNAL(toggled(bool)), SLOT(setValue(bool)) );
-  connect( m_lab, SIGNAL(enter()), SLOT(help()) );
-  connect( m_lab, SIGNAL(reset()), SLOT(reset()) );
+  connect( m_cb, &QCheckBox::toggled, this, &InputBool::setValue );
+  connect( helpLabel, &HelpLabel::enter, this, &InputBool::help );
+  connect( helpLabel, &HelpLabel::reset, this, &InputBool::reset );
   row++;
 }
 

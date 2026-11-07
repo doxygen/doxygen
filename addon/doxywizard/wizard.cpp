@@ -196,10 +196,10 @@ TuneColorDialog::TuneColorDialog(int hue,int sat,int gamma,QWidget *parent) : QD
    QHBoxLayout *buttonsLayout = new QHBoxLayout;
 
    QPushButton *okButton = new QPushButton(tr("Ok"));
-   connect(okButton,SIGNAL(clicked()),SLOT(accept()));
+   connect(okButton,&QPushButton::clicked,this, &TuneColorDialog::accept);
    okButton->setDefault(true);
    QPushButton *cancelButton = new QPushButton(tr("Cancel"));
-   connect(cancelButton,SIGNAL(clicked()),SLOT(reject()));
+   connect(cancelButton,&QPushButton::clicked,this, &TuneColorDialog::reject);
 
    ColorPicker *huePicker = new ColorPicker(ColorPicker::Hue);
    huePicker->setCol(hue,sat,gamma);
@@ -214,16 +214,16 @@ TuneColorDialog::TuneColorDialog(int hue,int sat,int gamma,QWidget *parent) : QD
    gamPicker->setFixedWidth(20);
    layout->addWidget(gamPicker,1,3);
 
-   connect(huePicker,SIGNAL(newHsv(int,int,int)),satPicker,SLOT(setCol(int,int,int)));
-   connect(satPicker,SIGNAL(newHsv(int,int,int)),huePicker,SLOT(setCol(int,int,int)));
-   connect(huePicker,SIGNAL(newHsv(int,int,int)),gamPicker,SLOT(setCol(int,int,int)));
-   connect(satPicker,SIGNAL(newHsv(int,int,int)),gamPicker,SLOT(setCol(int,int,int)));
-   connect(gamPicker,SIGNAL(newHsv(int,int,int)),satPicker,SLOT(setCol(int,int,int)));
-   connect(gamPicker,SIGNAL(newHsv(int,int,int)),huePicker,SLOT(setCol(int,int,int)));
-   connect(huePicker,SIGNAL(newHsv(int,int,int)),this,SLOT(updateImage(int,int,int)));
-   connect(satPicker,SIGNAL(newHsv(int,int,int)),this,SLOT(updateImage(int,int,int)));
-   connect(gamPicker,SIGNAL(newHsv(int,int,int)),this,SLOT(updateImage(int,int,int)));
-   connect(m_tab,    SIGNAL(currentChanged(int)),this,SLOT(tabChanged(int)));
+   connect(huePicker,&ColorPicker::newHsv,satPicker,&ColorPicker::setCol);
+   connect(satPicker,&ColorPicker::newHsv,huePicker,&ColorPicker::setCol);
+   connect(huePicker,&ColorPicker::newHsv,gamPicker,&ColorPicker::setCol);
+   connect(satPicker,&ColorPicker::newHsv,gamPicker,&ColorPicker::setCol);
+   connect(gamPicker,&ColorPicker::newHsv,satPicker,&ColorPicker::setCol);
+   connect(gamPicker,&ColorPicker::newHsv,huePicker,&ColorPicker::setCol);
+   connect(huePicker,&ColorPicker::newHsv,this,&TuneColorDialog::updateImage);
+   connect(satPicker,&ColorPicker::newHsv,this,&TuneColorDialog::updateImage);
+   connect(gamPicker,&ColorPicker::newHsv,this,&TuneColorDialog::updateImage);
+   connect(m_tab,    &QTabWidget::currentChanged,this,&TuneColorDialog::tabChanged);
 
    buttonsLayout->addStretch();
    buttonsLayout->addWidget(okButton);
@@ -592,18 +592,18 @@ Step1::Step1(Wizard *wizard,const QHash<QString,Input*> &modelData) : m_wizard(w
   layout->addStretch(1);
   setLayout(layout);
 
-  connect(projIconSel,SIGNAL(clicked()),
-          this,SLOT(selectProjectIcon()));
-  connect(m_srcSelectDir,SIGNAL(clicked()),
-          this,SLOT(selectSourceDir()));
-  connect(m_dstSelectDir,SIGNAL(clicked()),
-          this,SLOT(selectDestinationDir()));
-  connect(m_projName,SIGNAL(textChanged(const QString &)),SLOT(setProjectName(const QString &)));
-  connect(m_projBrief,SIGNAL(textChanged(const QString &)),SLOT(setProjectBrief(const QString &)));
-  connect(m_projNumber,SIGNAL(textChanged(const QString &)),SLOT(setProjectNumber(const QString &)));
-  connect(m_sourceDir,SIGNAL(textChanged(const QString &)),SLOT(setSourceDir(const QString &)));
-  connect(m_recursive,SIGNAL(stateChanged(int)),SLOT(setRecursiveScan(int)));
-  connect(m_destDir,SIGNAL(textChanged(const QString &)),SLOT(setDestinationDir(const QString &)));
+  connect(projIconSel,&QPushButton::clicked,
+          this,&Step1::selectProjectIcon);
+  connect(m_srcSelectDir,&QPushButton::clicked,
+          this,&Step1::selectSourceDir);
+  connect(m_dstSelectDir,&QPushButton::clicked,
+          this,&Step1::selectDestinationDir);
+  connect(m_projName,&QLineEdit::textChanged,this, &Step1::setProjectName);
+  connect(m_projBrief,&QLineEdit::textChanged,this, &Step1::setProjectBrief);
+  connect(m_projNumber,&QLineEdit::textChanged,this, &Step1::setProjectNumber);
+  connect(m_sourceDir,&QLineEdit::textChanged,this, &Step1::setSourceDir);
+  connect(m_recursive,&QCheckBox::stateChanged,this, &Step1::setRecursiveScan);
+  connect(m_destDir,&QLineEdit::textChanged,this, &Step1::setDestinationDir);
 }
 
 void Step1::selectProjectIcon()
@@ -874,18 +874,18 @@ Step2::Step2(Wizard *wizard,const QHash<QString,Input*> &modelData)
   layout->addWidget(m_optimizeLang);
   layout->addStretch(1);
 
-  connect(m_crossRef,SIGNAL(stateChanged(int)),
-          SLOT(changeCrossRefState(int)));
+  connect(m_crossRef,&QCheckBox::stateChanged,
+          this, &Step2::changeCrossRefState);
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-  connect(m_optimizeLangGroup,SIGNAL(buttonClicked(int)),
-          SLOT(optimizeFor(int)));
-  connect(m_extractModeGroup,SIGNAL(buttonClicked(int)),
-          SLOT(extractMode(int)));
+  connect(m_optimizeLangGroup,qOverload<int>(&QButtonGroup::buttonClicked),
+          this, &Step2::optimizeFor);
+  connect(m_extractModeGroup,qOverload<int>(&QButtonGroup::buttonClicked),
+          this, &Step2::extractMode);
 #else
-  connect(m_optimizeLangGroup,SIGNAL(idClicked(int)),
-          SLOT(optimizeFor(int)));
-  connect(m_extractModeGroup,SIGNAL(idClicked(int)),
-          SLOT(extractMode(int)));
+  connect(m_optimizeLangGroup,&QButtonGroup::idClicked,
+          this, &Step2::optimizeFor);
+  connect(m_extractModeGroup,&QButtonGroup::idClicked,
+          this, &Step2::extractMode);
 #endif
 }
 
@@ -1006,21 +1006,21 @@ Step3::Step3(Wizard *wizard,const QHash<QString,Input*> &modelData)
   gbox->addWidget(m_docbookEnabled,6,0);
 
   gbox->setRowStretch(7,1);
-  connect(m_htmlOptions,SIGNAL(toggled(bool)),SLOT(setHtmlEnabled(bool)));
-  connect(m_texOptions,SIGNAL(toggled(bool)),SLOT(setLatexEnabled(bool)));
-  connect(m_manEnabled,SIGNAL(stateChanged(int)),SLOT(setManEnabled(int)));
-  connect(m_rtfEnabled,SIGNAL(stateChanged(int)),SLOT(setRtfEnabled(int)));
-  connect(m_xmlEnabled,SIGNAL(stateChanged(int)),SLOT(setXmlEnabled(int)));
-  connect(m_docbookEnabled,SIGNAL(stateChanged(int)),SLOT(setDocbookEnabled(int)));
-  connect(m_searchEnabled,SIGNAL(stateChanged(int)),SLOT(setSearchEnabled(int)));
+  connect(m_htmlOptions,&QGroupBox::toggled,this, &Step3::setHtmlEnabled);
+  connect(m_texOptions,&QGroupBox::toggled,this, &Step3::setLatexEnabled);
+  connect(m_manEnabled,&QCheckBox::stateChanged,this, &Step3::setManEnabled);
+  connect(m_rtfEnabled,&QCheckBox::stateChanged,this, &Step3::setRtfEnabled);
+  connect(m_xmlEnabled,&QCheckBox::stateChanged,this, &Step3::setXmlEnabled);
+  connect(m_docbookEnabled,&QCheckBox::stateChanged,this, &Step3::setDocbookEnabled);
+  connect(m_searchEnabled,&QCheckBox::stateChanged,this, &Step3::setSearchEnabled);
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-  connect(m_htmlOptionsGroup,SIGNAL(buttonClicked(int)),SLOT(setHtmlOptions(int)));
-  connect(m_texOptionsGroup,SIGNAL(buttonClicked(int)),SLOT(setLatexOptions(int)));
+  connect(m_htmlOptionsGroup,qOverload<int>(&QButtonGroup::buttonClicked),this, &Step3::setHtmlOptions);
+  connect(m_texOptionsGroup,qOverload<int>(&QButtonGroup::buttonClicked),this, &Step3::setLatexOptions);
 #else
-  connect(m_htmlOptionsGroup,SIGNAL(idClicked(int)),SLOT(setHtmlOptions(int)));
-  connect(m_texOptionsGroup,SIGNAL(idClicked(int)),SLOT(setLatexOptions(int)));
+  connect(m_htmlOptionsGroup,&QButtonGroup::idClicked,this, &Step3::setHtmlOptions);
+  connect(m_texOptionsGroup,&QButtonGroup::idClicked,this, &Step3::setLatexOptions);
 #endif
-  connect(m_tuneColor,SIGNAL(clicked()),SLOT(tuneColorDialog()));
+  connect(m_tuneColor,&QPushButton::clicked,this, &Step3::tuneColorDialog);
 }
 
 void Step3::tuneColorDialog()
@@ -1209,26 +1209,26 @@ Step4::Step4(Wizard *wizard,const QHash<QString,Input*> &modelData)
   gbox->setRowStretch(6,1);
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-  connect(m_diagramModeGroup,SIGNAL(buttonClicked(int)),
-          this,SLOT(diagramModeChanged(int)));
+  connect(m_diagramModeGroup,qOverload<int>(&QButtonGroup::buttonClicked),
+          this,&Step4::diagramModeChanged);
 #else
-  connect(m_diagramModeGroup,SIGNAL(idClicked(int)),
-          this,SLOT(diagramModeChanged(int)));
+  connect(m_diagramModeGroup,&QButtonGroup::idClicked,
+          this,&Step4::diagramModeChanged);
 #endif
-  connect(m_dotClass,SIGNAL(stateChanged(int)),
-          this,SLOT(setClassGraphEnabled(int)));
-  connect(m_dotCollaboration,SIGNAL(stateChanged(int)),
-          this,SLOT(setCollaborationGraphEnabled(int)));
-  connect(m_dotInheritance,SIGNAL(stateChanged(int)),
-          this,SLOT(setGraphicalHierarchyEnabled(int)));
-  connect(m_dotInclude,SIGNAL(stateChanged(int)),
-          this,SLOT(setIncludeGraphEnabled(int)));
-  connect(m_dotIncludedBy,SIGNAL(stateChanged(int)),
-          this,SLOT(setIncludedByGraphEnabled(int)));
-  connect(m_dotCall,SIGNAL(stateChanged(int)),
-          this,SLOT(setCallGraphEnabled(int)));
-  connect(m_dotCaller,SIGNAL(stateChanged(int)),
-          this,SLOT(setCallerGraphEnabled(int)));
+  connect(m_dotClass,&QCheckBox::stateChanged,
+          this,&Step4::setClassGraphEnabled);
+  connect(m_dotCollaboration,&QCheckBox::stateChanged,
+          this,&Step4::setCollaborationGraphEnabled);
+  connect(m_dotInheritance,&QCheckBox::stateChanged,
+          this,&Step4::setGraphicalHierarchyEnabled);
+  connect(m_dotInclude,&QCheckBox::stateChanged,
+          this,&Step4::setIncludeGraphEnabled);
+  connect(m_dotIncludedBy,&QCheckBox::stateChanged,
+          this,&Step4::setIncludedByGraphEnabled);
+  connect(m_dotCall,&QCheckBox::stateChanged,
+          this,&Step4::setCallGraphEnabled);
+  connect(m_dotCaller,&QCheckBox::stateChanged,
+          this,&Step4::setCallerGraphEnabled);
 }
 
 void Step4::diagramModeChanged(int id)
@@ -1365,10 +1365,10 @@ Wizard::Wizard(const QHash<QString,Input*> &modelData, QWidget *parent) :
   addWidget(rightSide);
 
   connect(m_treeWidget,
-          SIGNAL(currentItemChanged(QTreeWidgetItem *,QTreeWidgetItem *)),
-          SLOT(activateTopic(QTreeWidgetItem *,QTreeWidgetItem *)));
-  connect(m_next,SIGNAL(clicked()),SLOT(nextTopic()));
-  connect(m_prev,SIGNAL(clicked()),SLOT(prevTopic()));
+          &QTreeWidget::currentItemChanged,
+          this, &Wizard::activateTopic);
+  connect(m_next,&QPushButton::clicked,this, &Wizard::nextTopic);
+  connect(m_prev,&QPushButton::clicked,this, &Wizard::prevTopic);
 
   refresh();
 }

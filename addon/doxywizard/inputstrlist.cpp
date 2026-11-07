@@ -29,21 +29,22 @@ InputStrList::InputStrList( QGridLayout *layout,int &row,
                             const QString & docs)
   : m_default(sl), m_strList(sl), m_docs(docs), m_id(id)
 {
-  m_lab = new HelpLabel( id );
+  HelpLabel *helpLabel = new HelpLabel(id);
+  m_lab = helpLabel;
 
   m_le  = new QLineEdit;
   m_le->clear();
 
   QToolBar *toolBar = new QToolBar;
   toolBar->setIconSize(QSize(24,24));
-  m_add = toolBar->addAction(QIcon(QString::fromLatin1(":/images/add.svg")),QString(),
-                             this,SLOT(addString()));
+  m_add = toolBar->addAction(QIcon(QString::fromLatin1(":/images/add.svg")),QString());
+  connect(m_add, &QAction::triggered, this, &InputStrList::addString);
   m_add->setToolTip(tr("Add item"));
-  m_del = toolBar->addAction(QIcon(QString::fromLatin1(":/images/del.svg")),QString(),
-                             this,SLOT(delString()));
+  m_del = toolBar->addAction(QIcon(QString::fromLatin1(":/images/del.svg")),QString());
+  connect(m_del, &QAction::triggered, this, &InputStrList::delString);
   m_del->setToolTip(tr("Delete selected item"));
-  m_upd = toolBar->addAction(QIcon(QString::fromLatin1(":/images/refresh.svg")),QString(),
-                             this,SLOT(updateString()));
+  m_upd = toolBar->addAction(QIcon(QString::fromLatin1(":/images/refresh.svg")),QString());
+  connect(m_upd, &QAction::triggered, this, &InputStrList::updateString);
   m_upd->setToolTip(tr("Update selected item"));
 
   m_lb  = new QListWidget;
@@ -56,14 +57,14 @@ InputStrList::InputStrList( QGridLayout *layout,int &row,
   {
     if (lm&ListFile)
     {
-      m_brFile = toolBar->addAction(QIcon(QString::fromLatin1(":/images/file.svg")),QString(),
-                                    this,SLOT(browseFiles()));
+      m_brFile = toolBar->addAction(QIcon(QString::fromLatin1(":/images/file.svg")),QString());
+      connect(m_brFile, &QAction::triggered, this, &InputStrList::browseFiles);
       m_brFile->setToolTip(DoxygenWizard::msgBrowseToFile());
     }
     if (lm&ListDir)
     {
-      m_brDir = toolBar->addAction(QIcon(QString::fromLatin1(":/images/folder.svg")),QString(),
-                                   this,SLOT(browseDir()));
+      m_brDir = toolBar->addAction(QIcon(QString::fromLatin1(":/images/folder.svg")),QString());
+      connect(m_brDir, &QAction::triggered, this, &InputStrList::browseDir);
       m_brDir->setToolTip(DoxygenWizard::msgBrowseToFolder());
     }
   }
@@ -77,12 +78,12 @@ InputStrList::InputStrList( QGridLayout *layout,int &row,
 
   m_value = m_strList;
 
-  connect(m_le,   SIGNAL(returnPressed()),
-          this, SLOT(addString()) );
-  connect(m_lb,   SIGNAL(currentTextChanged(const QString &)),
-          this, SLOT(selectText(const QString &)));
-  connect( m_lab, SIGNAL(enter()), SLOT(help()) );
-  connect( m_lab, SIGNAL(reset()), SLOT(reset()) );
+  connect(m_le,   &QLineEdit::returnPressed,
+          this, &InputStrList::addString );
+  connect(m_lb,   &QListWidget::currentTextChanged,
+          this, &InputStrList::selectText);
+  connect( helpLabel, &HelpLabel::enter, this, &InputStrList::help );
+  connect( helpLabel, &HelpLabel::reset, this, &InputStrList::reset );
 }
 
 void InputStrList::help()

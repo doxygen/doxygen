@@ -365,14 +365,14 @@ Expert::Expert()
   m_filterTimer = new QTimer(this);
   m_filterTimer->setSingleShot(true);
   m_filterTimer->setInterval(200);
-  connect(m_searchBox,   SIGNAL(textChanged(const QString&)),
-          m_filterTimer, SLOT(start()));
+  connect(m_searchBox,   &QLineEdit::textChanged,
+          m_filterTimer, qOverload<>(&QTimer::start));
   connect(m_filterTimer, &QTimer::timeout, this,
           [this](){ filterChanged(m_searchBox->text()); });
-  connect(m_treeWidget, SIGNAL(currentItemChanged(QTreeWidgetItem*,QTreeWidgetItem*)),
-          this,         SLOT(groupSelected(QTreeWidgetItem*,QTreeWidgetItem*)));
-  connect(m_prevButton, SIGNAL(clicked()), this, SLOT(prevGroup()));
-  connect(m_nextButton, SIGNAL(clicked()), this, SLOT(nextGroup()));
+  connect(m_treeWidget, &QTreeWidget::currentItemChanged,
+          this,         &Expert::groupSelected);
+  connect(m_prevButton, &QPushButton::clicked, this, &Expert::prevGroup);
+  connect(m_nextButton, &QPushButton::clicked, this, &Expert::nextGroup);
 
   auto it = langNames.find(DoxygenWizard::langCode.toStdString());
   if (it!=langNames.end())
@@ -479,7 +479,7 @@ void Expert::createOptionCard(GroupEntry &group, const QDomElement &child, const
                                          child.attribute(SA("defval")) == SA("1"),
                                          docs);
     input = boolOption;
-    connect(boolOption, SIGNAL(changed()), SIGNAL(changed()));
+    connect(boolOption, &InputBool::changed, this, &Expert::changed);
   }
   else if (type == SA("string"))
   {
@@ -496,7 +496,7 @@ void Expert::createOptionCard(GroupEntry &group, const QDomElement &child, const
                                                 docs,
                                                 child.attribute(SA("abspath")));
     input = stringOption;
-    connect(stringOption, SIGNAL(changed()), SIGNAL(changed()));
+    connect(stringOption, &InputString::changed, this, &Expert::changed);
   }
   else if (type == SA("enum"))
   {
@@ -515,7 +515,7 @@ void Expert::createOptionCard(GroupEntry &group, const QDomElement &child, const
     }
     enumList->setDefault();
     input = enumList;
-    connect(enumList, SIGNAL(changed()), SIGNAL(changed()));
+    connect(enumList, &InputString::changed, this, &Expert::changed);
   }
   else if (type == SA("int"))
   {
@@ -525,7 +525,7 @@ void Expert::createOptionCard(GroupEntry &group, const QDomElement &child, const
                    child.attribute(SA("maxval")).toInt(),
                    docs);
     input = intOption;
-    connect(intOption, SIGNAL(changed()), SIGNAL(changed()));
+    connect(intOption, &InputInt::changed, this, &Expert::changed);
   }
   else if (type == SA("list"))
   {
@@ -549,7 +549,7 @@ void Expert::createOptionCard(GroupEntry &group, const QDomElement &child, const
       new InputStrList(ctrlLayout, row,
                        id, sl, mode, docs);
     input = listOption;
-    connect(listOption, SIGNAL(changed()), SIGNAL(changed()));
+    connect(listOption, &InputStrList::changed, this, &Expert::changed);
   }
   else if (type == SA("obsolete"))
   {

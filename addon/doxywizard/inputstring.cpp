@@ -41,7 +41,8 @@ InputString::InputString( QGridLayout *layout,int &row,
   : m_default(s), m_sm(m), m_index(0), m_docs(docs), m_id(id),
     m_absPath(absPath==QString::fromLatin1("1"))
 {
-  m_lab = new HelpLabel(id);
+  HelpLabel *helpLabel = new HelpLabel(id);
+  m_lab = helpLabel;
   m_brFile = nullptr;
   m_brDir = nullptr;
   if (m==StringFixed)
@@ -69,7 +70,8 @@ InputString::InputString( QGridLayout *layout,int &row,
       m_br->setIconSize(QSize(24,24));
       if (m==StringFile || m==StringImage || m==StringFileDir)
       {
-        m_brFile = m_br->addAction(QIcon(QString::fromLatin1(":/images/file.svg")),QString(),this,SLOT(browseFile()));
+        m_brFile = m_br->addAction(QIcon(QString::fromLatin1(":/images/file.svg")),QString());
+        connect(m_brFile, &QAction::triggered, this, &InputString::browseFile);
         m_brFile->setToolTip(DoxygenWizard::msgBrowseToFile());
         if (m==StringImage)
         {
@@ -82,7 +84,8 @@ InputString::InputString( QGridLayout *layout,int &row,
       }
       if (m==StringDir || m==StringFileDir)
       {
-        m_brDir = m_br->addAction(QIcon(QString::fromLatin1(":/images/folder.svg")),QString(),this,SLOT(browseDir()));
+        m_brDir = m_br->addAction(QIcon(QString::fromLatin1(":/images/folder.svg")),QString());
+        connect(m_brDir, &QAction::triggered, this, &InputString::browseDir);
         m_brDir->setToolTip(DoxygenWizard::msgBrowseToFolder());
       }
       rowLayout->addWidget( m_br);
@@ -98,14 +101,14 @@ InputString::InputString( QGridLayout *layout,int &row,
     row++;
   }
 
-  if (m_le)  connect( m_le,   SIGNAL(textChanged(const QString&)),
-                      this,   SLOT(setValue(const QString&)) );
-  if (m_com) connect( m_com,  SIGNAL(textActivated(const QString &)),
-                      this,   SLOT(setValue(const QString &)) );
+  if (m_le)  connect( m_le,   &QLineEdit::textChanged,
+                      this,   &InputString::setValue );
+  if (m_com) connect( m_com,  &QComboBox::textActivated,
+                      this,   &InputString::setValue );
   m_str = s+QChar::fromLatin1('!'); // force update
   setValue(s);
-  connect( m_lab, SIGNAL(enter()), SLOT(help()) );
-  connect( m_lab, SIGNAL(reset()), SLOT(reset()) );
+  connect( helpLabel, &HelpLabel::enter, this, &InputString::help );
+  connect( helpLabel, &HelpLabel::reset, this, &InputString::reset );
 }
 
 void InputString::help()

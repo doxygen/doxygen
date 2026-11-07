@@ -136,53 +136,50 @@ MainWindow::MainWindow()
   {
     QAction *a = file->addAction(tr("Open..."));
     a->setShortcut(QKeySequence{ Qt::CTRL | Qt::Key_O });
-    connect(a, SIGNAL(triggered()), this, SLOT(openConfig()));
+    connect(a, &QAction::triggered, this, &MainWindow::openConfig);
   }
   m_recentMenu = file->addMenu(tr("Open recent"));
   {
     QAction *a = file->addAction(tr("Save"));
     a->setShortcut(QKeySequence{ Qt::CTRL | Qt::Key_S });
-    connect(a, SIGNAL(triggered()), this, SLOT(saveConfig()));
+    connect(a, &QAction::triggered, this, qOverload<>(&MainWindow::saveConfig));
   }
   {
     QAction *a = file->addAction(tr("Save as..."));
     a->setShortcut(QKeySequence{ Qt::SHIFT | Qt::CTRL | Qt::Key_S });
-    connect(a, SIGNAL(triggered()), this, SLOT(saveConfigAs()));
+    connect(a, &QAction::triggered, this, &MainWindow::saveConfigAs);
   }
   {
     QAction *a = file->addAction(tr("Quit"));
     a->setShortcut(QKeySequence{ Qt::CTRL | Qt::Key_Q });
-    connect(a, SIGNAL(triggered()), this, SLOT(quit()));
+    connect(a, &QAction::triggered, this, &MainWindow::quit);
   }
 
   QMenu *settings = menuBar()->addMenu(tr("Settings"));
-  m_resetDefault = settings->addAction(tr("Reset to factory defaults"),
-                  this,SLOT(resetToDefaults()));
-  settings->addAction(tr("Use current settings at startup"),
-                  this,SLOT(makeDefaults()));
-  m_hideDocumentation = settings->addAction(tr("Hide documentation"),
-                  this,SLOT(setDocumentationVisibility()));
+  m_resetDefault = settings->addAction(tr("Reset to factory defaults"));
+  connect(m_resetDefault, &QAction::triggered, this, &MainWindow::resetToDefaults);
+  connect(settings->addAction(tr("Use current settings at startup")), &QAction::triggered, this, &MainWindow::makeDefaults);
+  m_hideDocumentation = settings->addAction(tr("Hide documentation"));
+  connect(m_hideDocumentation, &QAction::triggered, this, &MainWindow::setDocumentationVisibility);
   m_hideDocumentation->setCheckable(true);
   bool hidden = m_settings.value(QString::fromLatin1("documentation/hide")).toBool();
   m_hideDocumentation->setChecked(hidden);
-  settings->addAction(tr("Switch language..."),
-                  this,SLOT(switchLanguage()));
-  m_clearRecent = settings->addAction(tr("Clear recent list"),
-                  this,SLOT(clearRecent()));
+  connect(settings->addAction(tr("Switch language...")), &QAction::triggered, this, &MainWindow::switchLanguage);
+  m_clearRecent = settings->addAction(tr("Clear recent list"));
+  connect(m_clearRecent, &QAction::triggered, this, &MainWindow::clearRecent);
   settings->addSeparator();
   m_runMenu = settings->addAction(tr("Run doxygen"));
   m_runMenu->setShortcut(QKeySequence{ Qt::CTRL | Qt::Key_R });
-  connect(m_runMenu, SIGNAL(triggered()), this, SLOT(runDoxygenMenu()));
+  connect(m_runMenu, &QAction::triggered, this, &MainWindow::runDoxygenMenu);
   m_runMenu->setEnabled(false);
 
   QMenu *help = menuBar()->addMenu(tr("Help"));
   {
     QAction *a = help->addAction(tr("Online manual"));
     a->setShortcut(Qt::Key_F1);
-    connect(a, SIGNAL(triggered()), this, SLOT(manual()));
+    connect(a, &QAction::triggered, this, &MainWindow::manual);
   }
-  help->addAction(tr("About"),
-                  this, SLOT(about()) );
+  connect(help->addAction(tr("About")), &QAction::triggered, this, &MainWindow::about);
 
   m_expert = new Expert;
   m_wizard = new Wizard(m_expert->modelData());
@@ -284,20 +281,20 @@ MainWindow::MainWindow()
   m_timer = new QTimer;
 
   // connect signals and slots
-  connect(m_tabs,SIGNAL(currentChanged(int)),SLOT(selectTab(int)));
-  connect(m_selWorkingDir,SIGNAL(clicked()),SLOT(selectWorkingDir()));
-  connect(m_recentMenu,SIGNAL(triggered(QAction*)),SLOT(openRecent(QAction*)));
-  connect(m_workingDir,SIGNAL(returnPressed()),SLOT(updateWorkingDir()));
-  connect(m_runProcess,SIGNAL(readyReadStandardOutput()),SLOT(readStdout()));
-  connect(m_runProcess,SIGNAL(finished(int, QProcess::ExitStatus)),SLOT(runComplete()));
-  connect(m_timer,SIGNAL(timeout()),SLOT(readStdout()));
-  connect(m_run,SIGNAL(clicked()),SLOT(runDoxygen()));
-  connect(m_launchHtml,SIGNAL(clicked()),SLOT(showHtmlOutput()));
-  connect(m_saveLog,SIGNAL(clicked()),SLOT(saveLog()));
-  connect(showSettings,SIGNAL(clicked()),SLOT(showSettings()));
-  connect(m_expert,SIGNAL(changed()),SLOT(configChanged()));
-  connect(m_wizard,SIGNAL(done()),SLOT(selectRunTab()));
-  connect(m_expert,SIGNAL(done()),SLOT(selectRunTab()));
+  connect(m_tabs,&QTabWidget::currentChanged,this, &MainWindow::selectTab);
+  connect(m_selWorkingDir,&QPushButton::clicked,this, &MainWindow::selectWorkingDir);
+  connect(m_recentMenu,&QMenu::triggered,this, &MainWindow::openRecent);
+  connect(m_workingDir,&QLineEdit::returnPressed,this, &MainWindow::updateWorkingDir);
+  connect(m_runProcess,&QProcess::readyReadStandardOutput,this, &MainWindow::readStdout);
+  connect(m_runProcess,qOverload<int, QProcess::ExitStatus>(&QProcess::finished),this, &MainWindow::runComplete);
+  connect(m_timer,&QTimer::timeout,this, &MainWindow::readStdout);
+  connect(m_run,&QPushButton::clicked,this, &MainWindow::runDoxygen);
+  connect(m_launchHtml,&QPushButton::clicked,this, &MainWindow::showHtmlOutput);
+  connect(m_saveLog,&QPushButton::clicked,this, &MainWindow::saveLog);
+  connect(showSettings,&QPushButton::clicked,this, &MainWindow::showSettings);
+  connect(m_expert,&Expert::changed,this, &MainWindow::configChanged);
+  connect(m_wizard,&Wizard::done,this, &MainWindow::selectRunTab);
+  connect(m_expert,&Expert::done,this, &MainWindow::selectRunTab);
 
   loadSettings();
   updateLaunchButtonState();
