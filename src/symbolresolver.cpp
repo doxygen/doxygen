@@ -132,6 +132,15 @@ static bool isFileLocalStatic(const Definition *d)
   return md && md->isStatic() && md->getClassDef()==nullptr;
 }
 
+/** Returns the name of scope \a d to use in the key of the lookup caches.
+ *  The name of a member is not unique (two classes can both have a member
+ *  with the same name), so for a member the qualified name is used.
+ */
+static DString cacheKeyScopeName(const Definition *d)
+{
+  return d->definitionType()==Definition::TypeMember ? d->qualifiedName() : d->name();
+}
+
 //--------------------------------------------------------------------------------------
 
 /** Helper class representing the stack of items considered while resolving
@@ -369,16 +378,17 @@ const ClassDef *SymbolResolver::Private::getResolvedTypeRec(
   // result of a lookup is deterministic. As the key we use the concatenated
   // scope, the name to search for and the explicit scope prefix. The speedup
   // achieved by this simple cache can be enormous.
-  size_t scopeNameLen = scope->name().length()+1;
+  DString keyScopeName = cacheKeyScopeName(scope);
+  size_t scopeNameLen = keyScopeName.length()+1;
   size_t nameLen = name.length()+1;
   size_t explicitPartLen = explicitScopePart.length();
   size_t fileScopeLen = hasUsingStatements ? 1+m_fileScope->absFilePath().length() : 0;
 
   // below is a more efficient coding of
-  // DString key=scope->name()+"+"+name+"+"+explicitScopePart+args+typesOnly?'T':'F';
+  // DString key=keyScopeName+"+"+name+"+"+explicitScopePart+args+typesOnly?'T':'F';
   DString key(scopeNameLen+nameLen+explicitPartLen+fileScopeLen, DString::ExplicitSize);
   char *pk=key.rawData();
-  dstrcpy(pk,scope->name().data()); *(pk+scopeNameLen-1)='+';
+  dstrcpy(pk,keyScopeName.data()); *(pk+scopeNameLen-1)='+';
   pk+=scopeNameLen;
   dstrcpy(pk,name.data()); *(pk+nameLen-1)='+';
   pk+=nameLen;
@@ -533,7 +543,8 @@ const Definition *SymbolResolver::Private::getResolvedSymbolRec(
   // result of a lookup is deterministic. As the key we use the concatenated
   // scope, the name to search for and the explicit scope prefix. The speedup
   // achieved by this simple cache can be enormous.
-  size_t scopeNameLen = scope!=Doxygen::globalScope ? scope->name().length()+1 : 0;
+  DString keyScopeName = scope!=Doxygen::globalScope ? cacheKeyScopeName(scope) : DString();
+  size_t scopeNameLen = scope!=Doxygen::globalScope ? keyScopeName.length()+1 : 0;
   size_t nameLen = name.length()+1;
   size_t explicitPartLen = explicitScopePart.length();
   size_t strippedTemplateParamsLen = strippedTemplateParams.length();
@@ -543,12 +554,12 @@ const Definition *SymbolResolver::Private::getResolvedSymbolRec(
   size_t argsLen = args.length()+1;
 
   // below is a more efficient coding of
-  // DString key=scope->name()+"+"+name+"+"+explicitScopePart+args+typesOnly?'T':'F';
+  // DString key=keyScopeName+"+"+name+"+"+explicitScopePart+args+typesOnly?'T':'F';
   std::string key;
   key.reserve(scopeNameLen+nameLen+explicitPartLen+strippedTemplateParamsLen+fileScopeLen+argsLen);
   if (scope!=Doxygen::globalScope)
   {
-    key+=scope->name().str();
+    key+=keyScopeName.str();
     key+='+';
   }
   key+=name.str();
