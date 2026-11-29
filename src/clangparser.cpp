@@ -1088,16 +1088,13 @@ void ClangTUParser::writeSources(OutputCodeList &ol,const FileDef *fd)
               char const *s1 = clang_getCString(tokenString1);
               if (isDoxygenCPPC(s1))
               {
-                if (line+1 != l1)
+                for (unsigned int j = line+1; j < l1; j++)
                 {
-                  for (unsigned int j = line+1; j < l1; j++)
-                  {
-                    line++;
-                    l++;
-                    ol.endCodeLine();
-                    writeLineNumber(ol,fd,line,!inlineCodeFragment);
-                    ol.startCodeLine(line);
-                  }
+                  line++;
+                  l++;
+                  ol.endCodeLine();
+                  writeLineNumber(ol,fd,line,!inlineCodeFragment);
+                  ol.startCodeLine(line);
                 }
                 line++;
                 l++;
