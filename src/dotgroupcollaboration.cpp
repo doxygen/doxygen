@@ -31,7 +31,7 @@ DotGroupCollaboration::DotGroupCollaboration(const GroupDef* gd)
 {
   DString tmp_url = gd->getReference()+"$"+gd->getOutputFileBase();
   DString tooltip = gd->briefDescriptionAsTooltip();
-  m_rootNode = new DotNode(this, gd->groupTitle(), tooltip, tmp_url, true );
+  m_rootNode = new DotNode(this, gd->groupTitleAsText(), tooltip, tmp_url, true );
   m_rootNode->markAsVisible();
   m_usedNodes.emplace(gd->name().str(), m_rootNode);
 
@@ -75,7 +75,7 @@ void DotGroupCollaboration::buildGraph(const GroupDef* gd)
     { // add node
       makeURL(d,url);
       DString tooltip = d->briefDescriptionAsTooltip();
-      nnode = new DotNode(this, d->groupTitle(), tooltip, url );
+      nnode = new DotNode(this, d->groupTitleAsText(), tooltip, url );
       nnode->markAsVisible();
       m_usedNodes.emplace(d->name().str(), nnode);
     }
@@ -96,7 +96,7 @@ void DotGroupCollaboration::buildGraph(const GroupDef* gd)
     { // add node
       makeURL(def,url);
       DString tooltip = def->briefDescriptionAsTooltip();
-      nnode = new DotNode(this, def->groupTitle(), tooltip, url );
+      nnode = new DotNode(this, def->groupTitleAsText(), tooltip, url );
       nnode->markAsVisible();
       m_usedNodes.emplace(def->name().str(), nnode);
     }
@@ -203,7 +203,7 @@ void DotGroupCollaboration::addCollaborationMember(
       { // add node
         tmp_str = d->getReference()+"$"+d->getOutputFileBase();
         DString tooltip = d->briefDescriptionAsTooltip();
-        nnode = new DotNode(this, d->groupTitle(), tooltip, tmp_str );
+        nnode = new DotNode(this, d->groupTitleAsText(), tooltip, tmp_str );
         nnode->markAsVisible();
         m_usedNodes.emplace(d->name().str(), nnode);
       }
