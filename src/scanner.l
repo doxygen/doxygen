@@ -1354,6 +1354,18 @@ NONLopt [^\n]*
                                           yyextra->current->spec.setExplicit(true);
                                           lineCount(yyscanner);
                                         }
+<FindMembers>{B}*"explicit"{BN}*"("{BN}*"false"{BN}*")"  { // C++20 explicit(false) is not explicit
+                                          if (yyextra->insideJava) REJECT;
+                                          lineCount(yyscanner);
+                                        }
+<FindMembers>{B}*"explicit"{BN}*"("     { // C++20 conditionally explicit: explicit(expression)
+                                          if (yyextra->insideJava) REJECT;
+                                          yyextra->current->spec.setExplicit(true);
+                                          lineCount(yyscanner);
+                                          yyextra->lastSkipRoundContext = YY_START;
+                                          yyextra->roundCount=0;
+                                          BEGIN(SkipRound);
+                                        }
 <FindMembers>{B}*"local"{BN}+           { if (yyextra->insideJava || yyextra->insideCpp) REJECT;
                                           yyextra->current->spec.setLocal(true);
                                           lineCount(yyscanner);
