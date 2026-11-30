@@ -16,13 +16,13 @@
 #ifndef SCOPEDTYPEVARIANT_H
 #define SCOPEDTYPEVARIANT_H
 
+#include <unordered_map>
 #include <utility>
 #include <variant>
 #include <vector>
 
+#include "definition.h"
 #include "dstring.h"
-
-class Definition;
 
 //! Class representing a local class definition found while
 //! generating syntax highlighted code.
