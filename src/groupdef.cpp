@@ -981,7 +981,7 @@ void GroupDefImpl::writeGroupGraph(OutputList &ol)
       ol.disable(OutputType::Man);
       //ol.startParagraph();
       ol.startGroupCollaboration();
-      ol.parseText(theTranslator->trCollaborationDiagram(m_title));
+      ol.parseText(theTranslator->trCollaborationDiagram(m_titleAsText));
       ol.endGroupCollaboration(graph);
       //ol.endParagraph();
       ol.popGeneratorState();
