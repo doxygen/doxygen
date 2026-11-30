@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_holder161" kind="struct" language="C++" prot="public">
+    <compoundname>Holder161</compoundname>
+    <innerclass refid="struct_holder161_1_1_x" prot="public">Holder161::X</innerclass>
+    <templateparamlist>
+      <param>
+        <type>class T</type>
+      </param>
+    </templateparamlist>
+    <sectiondef kind="public-type">
+      <memberdef kind="typedef" id="struct_holder161_1a2c34236573eee4e6c379e6c2b20a9db2" prot="public" static="no">
+        <type>typename <ref refid="struct_dep161" kindref="compound">Dep161</ref>&lt; T &gt;<ref refid="struct_dep161_1_1_x" kindref="compound">::X</ref></type>
+        <definition>using Holder161&lt; T &gt;::Y = typename Dep161&lt;T&gt;::X</definition>
+        <argsstring/>
+        <name>Y</name>
+        <qualifiedname>Holder161::Y</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>alias to the <ref refid="struct_holder161_1_1_x" kindref="compound">X</ref> of <ref refid="struct_dep161" kindref="compound">Dep161</ref> </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="161_alias_dependent_scope.cpp" line="19" column="3" bodyfile="161_alias_dependent_scope.cpp" bodystart="19" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="typedef" id="struct_holder161_1a1f4845b0104193da0c54fa2e05f84ca9" prot="public" static="no">
+        <type>typename <ref refid="struct_dep161" kindref="compound">Dep161</ref>&lt; <ref refid="struct_dep161" kindref="compound">Dep161</ref>&lt; T &gt; &gt;<ref refid="struct_dep161_1_1_w" kindref="compound">::W</ref></type>
+        <definition>using Holder161&lt; T &gt;::Z = typename Dep161&lt;Dep161&lt;T&gt;&gt;::W</definition>
+        <argsstring/>
+        <name>Z</name>
+        <qualifiedname>Holder161::Z</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>alias with nested template arguments </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="161_alias_dependent_scope.cpp" line="21" column="3" bodyfile="161_alias_dependent_scope.cpp" bodystart="21" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="typedef" id="struct_holder161_1a1080e26c007445b31aa9f06a5afa249b" prot="public" static="no">
+        <type>typename <ref refid="struct_dep161" kindref="compound">Dep161</ref>&lt; int &gt; <ref refid="struct_dep161_1_1_x" kindref="compound">::X</ref></type>
+        <definition>using Holder161&lt; T &gt;::W = typename Dep161&lt;int&gt;   ::X</definition>
+        <argsstring/>
+        <name>W</name>
+        <qualifiedname>Holder161::W</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>alias with a tab between the class and the template arguments </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="161_alias_dependent_scope.cpp" line="23" column="3" bodyfile="161_alias_dependent_scope.cpp" bodystart="23" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>Class with its own <ref refid="struct_holder161_1_1_x" kindref="compound">X</ref> </para>
+    </detaileddescription>
+    <location file="161_alias_dependent_scope.cpp" line="14" column="11" bodyfile="161_alias_dependent_scope.cpp" bodystart="15" bodyend="24"/>
+    <listofallmembers>
+      <member refid="struct_holder161_1a1080e26c007445b31aa9f06a5afa249b" prot="public" virt="non-virtual">
+        <scope>Holder161</scope>
+        <name>W</name>
+      </member>
+      <member refid="struct_holder161_1a2c34236573eee4e6c379e6c2b20a9db2" prot="public" virt="non-virtual">
+        <scope>Holder161</scope>
+        <name>Y</name>
+      </member>
+      <member refid="struct_holder161_1a1f4845b0104193da0c54fa2e05f84ca9" prot="public" virt="non-virtual">
+        <scope>Holder161</scope>
+        <name>Z</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
