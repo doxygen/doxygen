@@ -1,7 +1,7 @@
 // objective: test various forms of backtick handling
 // config: MARKDOWN_STRICT = NO
 // check: indexpage.xml
-/** @mainpage
+/** @mainpage `Main` **Page** &amp; More
 Text with `single` backtick.  
 Text with `mixed' backtick.  
 Text `it's cool`. with embedded '  

@@ -3,7 +3,7 @@
 // check: class_user_manager.xml
 // check: class_test_user_authentication.xml
 
-/** @requirement REQ-001 User Authentication
+/** @requirement REQ-001 `User` **Authentication** &amp; Access
  *  The system shall provide a secure authentication mechanism for user login.
  *
  *  The authentication system must meet the following criteria:
@@ -38,3 +38,4 @@ class UserManager
  */
 class TestUserAuthentication {};
 
+// check: requirements.xml

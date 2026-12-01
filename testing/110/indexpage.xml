@@ -2,7 +2,7 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
   <compounddef id="indexpage" kind="page">
     <compoundname>index</compoundname>
-    <title>My Project</title>
+    <title><computeroutput>Main</computeroutput> <bold>Page</bold> &amp; More</title>
     <briefdescription>
     </briefdescription>
     <detaileddescription>

@@ -66,6 +66,7 @@ class RequirementIntf
     virtual DString file()              const = 0;
     virtual int      line()              const = 0;
     virtual DString title()             const = 0;
+    virtual DString titleWithMarkup()   const = 0;
     virtual DString doc()               const = 0;
     virtual DString getTagFile()        const = 0;
     virtual DString getExtPage()        const = 0;

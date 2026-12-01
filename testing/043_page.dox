@@ -1,13 +1,13 @@
 // objective: test \page, \subpage, \*section, \paragraph, and \ref commands
 // check: mypage.xml
 // check: another.xml
-/** \page mypage Page Title
+/** \page mypage **Page** `Title` &amp; More
  *  \brief Page brief description.
  *
  *  @tableofcontents{xml,html,latex,docbook}
  *
  *  Text at page level. See \ref mysect for more.
- *  \section mysect Section Title.
+ *  \section mysect **Section** Title.
  *  Text at section level. See \ref mysubsect for more.
  *  \subsection mysubsect Subsection Title.
  *  Text at subsection level. see \ref mysubsubsect for more.
@@ -19,8 +19,22 @@
  *  Text at section level.
  *
  *  \subpage another
+ *  \subpage plain
  */
 
-/** \page another Another Page
+/** \page another Another **Page** &amp; `More`
  *  Another page's text.
  */
+
+/** \page plain Plain Page
+ *  A plain page.
+ */
+
+/** \defgroup mygroup My group */
+
+/** \page grouped Grouped **page** &amp; `more`
+ *  \ingroup mygroup
+ *  Grouped page description.
+ */
+
+// check: group__mygroup.xml

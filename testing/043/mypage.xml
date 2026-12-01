@@ -2,13 +2,14 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
   <compounddef id="mypage" kind="page">
     <compoundname>mypage</compoundname>
-    <title>Page Title</title>
-    <innerpage refid="another">Another Page</innerpage>
+    <title><bold>Page</bold> <computeroutput>Title</computeroutput> &amp; More</title>
+    <innerpage refid="another">Another <bold>Page</bold> &amp; <computeroutput>More</computeroutput></innerpage>
+    <innerpage refid="plain">Plain Page</innerpage>
     <tableofcontents>
       <tocsect>
-        <name>Section Title.</name>
+        <name>&lt;strong&gt;Section&lt;/strong&gt; Title.</name>
         <docs>
-          <para>Section Title. </para>
+          <para><bold>Section</bold> Title. </para>
         </docs>
         <reference>mypage_1mysect</reference>
         <tableofcontents>
@@ -51,9 +52,9 @@
       <para>Page brief description. </para>
     </briefdescription>
     <detaileddescription>
-      <para>Text at page level. See <ref refid="mypage_1mysect" kindref="member">Section Title.</ref> for more. </para>
+      <para>Text at page level. See <ref refid="mypage_1mysect" kindref="member"><bold>Section</bold> Title.</ref> for more. </para>
       <sect1 id="mypage_1mysect">
-        <title>Section Title.</title>
+        <title><bold>Section</bold> Title.</title>
         <para>Text at section level. See <ref refid="mypage_1mysubsect" kindref="member">Subsection Title.</ref> for more. </para>
         <sect2 id="mypage_1mysubsect">
           <title>Subsection Title.</title>
@@ -72,7 +73,8 @@
         <title>Another Section Title.</title>
         <para>Text at section level.</para>
         <para>
-          <ref refid="another" kindref="compound">Another Page</ref>
+          <ref refid="another" kindref="compound">Another <bold>Page</bold> &amp; <computeroutput>More</computeroutput></ref>
+          <ref refid="plain" kindref="compound">Plain Page</ref>
         </para>
       </sect1>
     </detaileddescription>

@@ -491,6 +491,29 @@ static void writeXMLDocBlock(TextStream &t,
   }
 }
 
+static DString parseCommentAsXml(const Definition *scope,const DString &text,
+                                 const DString &fileName,int lineNr)
+{
+  auto parser { createDocParser() };
+  auto ast { validatingParseTitle(*parser,fileName,lineNr,text) };
+  auto astImpl = dynamic_cast<const DocNodeAST*>(ast.get());
+  const DocTitle *title = astImpl ? std::get_if<DocTitle>(&astImpl->root) : nullptr;
+  if (!title)
+  {
+    err("Cannot parse XML title at {}:{}\n",fileName,lineNr);
+    return DString();
+  }
+  TextStream t;
+  OutputCodeList xmlCodeList;
+  xmlCodeList.add<XMLCodeGenerator>(&t);
+  XmlDocVisitor visitor(t,xmlCodeList,scope ? scope->getDefFileExtension() : DString());
+  for (const auto &child : title->children())
+  {
+    std::visit(visitor,child);
+  }
+  return t.str();
+}
+
 void writeXMLCodeBlock(TextStream &t,FileDef *fd)
 {
   auto intf=Doxygen::parserManager->getCodeParser(fd->getDefFileExtension());
@@ -1454,7 +1477,7 @@ static void writeInnerPages(const PageLinkedRefMap &pl,TextStream &t)
     {
       t << "_" << pd->name();
     }
-    t << "\">" << convertToXML(pd->title()) << "</innerpage>\n";
+    t << "\">" << parseCommentAsXml(pd,pd->title(),pd->getDefFileName(),pd->getDefLine()) << "</innerpage>\n";
   }
 }
 
@@ -1463,7 +1486,7 @@ static void writeInnerGroups(const GroupList &gl,TextStream &t)
   for (const auto &sgd : gl)
   {
     t << "    <innergroup refid=\"" << sgd->getOutputFileBase()
-      << "\">" << convertToXML(sgd->groupTitle())
+      << "\">" << parseCommentAsXml(sgd,sgd->groupTitle(),sgd->getDefFileName(),sgd->getDefLine())
       << "</innergroup>\n";
   }
 }
@@ -2027,7 +2050,7 @@ static void generateXMLForGroup(const GroupDef *gd,TextStream &ti)
   t << "  <compounddef id=\""
     << gd->getOutputFileBase() << "\" kind=\"group\">\n";
   t << "    <compoundname>" << convertToXML(gd->name()) << "</compoundname>\n";
-  t << "    <title>" << convertToXML(gd->groupTitle()) << "</title>\n";
+  t << "    <title>" << parseCommentAsXml(gd,gd->groupTitle(),gd->getDefFileName(),gd->getDefLine()) << "</title>\n";
 
   writeInnerModules(gd->getModules(),t);
   writeInnerFiles(gd->getFiles(),t);
@@ -2145,7 +2168,7 @@ void generateXMLForRequirements(PageDef *pd,TextStream &ti)
         t << "\" tagfile=\"" << convertToXML(stripFromPath(tagFile)) << "\" page=\"" << convertToXML(req->getExtPage());
       }
       t << "\">\n";
-      t << "        <title>" << convertToXML(filterTitle(HtmlEntityMapper::instance().convertCharEntitiesToUTF8(req->title()))) << "</title>\n";
+      t << "        <title>" << parseCommentAsXml(pd,req->titleWithMarkup(),req->file(),req->line()) << "</title>\n";
       t << "        <location file=\"" << convertToXML(stripFromPath(req->file())) << "\" line=\"" << req->line() << "\"/>\n" ;
       writeDefsForReq(req->satisfiedBy(),"satisfiedby");
       writeDefsForReq(req->verifiedBy(),"verifiedby");
@@ -2209,21 +2232,20 @@ static void generateXMLForPage(PageDef *pd,TextStream &ti,bool isExample)
     DString title;
     if (mainPageHasTitle())
     {
-      title = filterTitle(HtmlEntityMapper::instance().convertCharEntitiesToUTF8(Doxygen::mainPage->title()));
+      title = parseCommentAsXml(pd,Doxygen::mainPage->title(),pd->getDefFileName(),pd->getDefLine());
     }
     else
     {
-      title = Config_getString(PROJECT_NAME);
+      title = convertToXML(HtmlEntityMapper::instance().convertCharEntitiesToUTF8(Config_getString(PROJECT_NAME)));
     }
-    t << "    <title>" << convertToXML(HtmlEntityMapper::instance().convertCharEntitiesToUTF8(title))
-      << "</title>\n";
+    t << "    <title>" << title << "</title>\n";
   }
   else
   {
     const SectionInfo *si = SectionManager::instance().find(pd->name());
     if (si)
     {
-      t << "    <title>" << convertToXML(filterTitle(HtmlEntityMapper::instance().convertCharEntitiesToUTF8(si->title())))
+      t << "    <title>" << parseCommentAsXml(pd,si->title(),si->fileName(),si->lineNr())
         << "</title>\n";
     }
   }
@@ -2342,7 +2364,7 @@ static void generateXMLForRequirement(const RequirementIntf *req,TextStream &ti)
   writeXMLHeader(t);
   t << "  <compounddef id=\"" << pageName << "\" kind=\"requirement\">\n";
   t << "    <compoundname>" << convertToXML(req->id()) << "</compoundname>\n";
-  t << "    <title>" << convertToXML(filterTitle(HtmlEntityMapper::instance().convertCharEntitiesToUTF8(req->title()))) << "</title>\n";
+  t << "    <title>" << parseCommentAsXml(RequirementManager::instance().requirementsPage(),req->titleWithMarkup(),req->file(),req->line()) << "</title>\n";
   t << "    <detaileddescription>\n";
   writeXMLDocBlock(t,req->file(),req->line(),RequirementManager::instance().requirementsPage(),nullptr,req->doc());
   t << "    </detaileddescription>\n";

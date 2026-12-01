@@ -1,4 +1,5 @@
 // objective: test the \defgroup, \addtogroup, and \ingroup command.
+// config: HAVE_DOT = YES
 // check: group__g1.xml
 // check: group__g2.xml
 // check: group__g3.xml
@@ -18,7 +19,7 @@ void func_g1();
 
 //--------------------------------
 
-/** \defgroup g2 Second Group
+/** \defgroup g2 **Second** Group
  *  Text for second group.
  */
 /// \{
@@ -28,7 +29,7 @@ void func_g2();
 
 /// \}
 
-/** \defgroup g3 Third Group
+/** \defgroup g3 `Third` Group &amp; more
  *  Text for third group.
  *  \ingroup g2
  *  \{

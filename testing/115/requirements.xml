@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="requirements" kind="requirements">
+    <compoundname>requirements</compoundname>
+    <requirementslist>
+      <requirement refid="REQ-001">
+        <title><computeroutput>User</computeroutput> <bold>Authentication</bold> &amp; Access</title>
+        <location file="115_requirements.cpp" line="6"/>
+        <satisfiedby refid="class_user_manager_1a15f2eb68a66115fe96f4fec7dcd12787">check_access</satisfiedby>
+        <satisfiedby refid="class_user_manager">UserManager</satisfiedby>
+        <verifiedby refid="class_test_user_authentication">TestUserAuthentication</verifiedby>
+      </requirement>
+    </requirementslist>
+  </compounddef>
+</doxygen>

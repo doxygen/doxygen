@@ -38,12 +38,13 @@
 struct Requirement : RequirementIntf
 {
   public:
-    Requirement(const DString &id_,const DString &file_,int line_,const DString &title_,const DString &doc_,const DString &tagFile_,const DString &extPage_) :
-      m_id(id_), m_file(file_), m_line(line_), m_title(title_), m_doc(doc_), m_tagFile(tagFile_), m_extPage(extPage_) {}
+    Requirement(const DString &id_,const DString &file_,int line_,const DString &title_,const DString &titleWithMarkup_,const DString &doc_,const DString &tagFile_,const DString &extPage_) :
+      m_id(id_), m_file(file_), m_line(line_), m_title(title_), m_titleWithMarkup(titleWithMarkup_), m_doc(doc_), m_tagFile(tagFile_), m_extPage(extPage_) {}
     DString id()                const override { return m_id;       }
     DString file()              const override { return m_file;     }
     int     line()              const override { return m_line;     }
     DString title()             const override { return m_title;    }
+    DString titleWithMarkup()   const override { return m_titleWithMarkup; }
     DString doc()               const override { return m_doc;      }
     DString getTagFile()        const override { return m_tagFile;  }
     DString getExtPage()        const override { return m_extPage;  }
@@ -84,6 +85,7 @@ struct Requirement : RequirementIntf
     DString         m_file;
     int              m_line;
     DString         m_title;
+    DString         m_titleWithMarkup;
     DString         m_doc;
     DString         m_tagFile;
     DString         m_extPage;
@@ -129,7 +131,7 @@ void RequirementManager::addRequirement(Entry *e)
       // done in commentscan.l in the comment block containing the @requirement command
       SectionManager::instance().add(e->name,"requirements",1,e->type,SectionType::Requirement,1);
     }
-    p->requirements.add(e->name, e->fileName, e->startLine, e->type, e->doc, tagFile, extPage);
+    p->requirements.add(e->name, e->fileName, e->startLine, e->type, e->type, e->doc, tagFile, extPage);
   }
   else
   {
@@ -161,7 +163,7 @@ void RequirementManager::addRequirement(Entry *e)
     {
       doc.prepend(e->brief+"\n<p>");
     }
-    p->requirements.add(e->name, e->fileName, e->startLine, title, doc, tagFile, extPage);
+    p->requirements.add(e->name, e->fileName, e->startLine, title, e->type, doc, tagFile, extPage);
 
     p->reqPageDef->setRefItems(e->sli);
   }

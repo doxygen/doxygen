@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="group__mygroup" kind="group">
+    <compoundname>mygroup</compoundname>
+    <title>My group</title>
+    <innerpage refid="group__mygroup_grouped">Grouped <bold>page</bold> &amp; <computeroutput>more</computeroutput></innerpage>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>
