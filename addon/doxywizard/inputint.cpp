@@ -34,7 +34,8 @@ InputInt::InputInt( QGridLayout *layout,int &row,
                     const QString & docs )
   : m_default(defVal), m_minVal(minVal), m_maxVal(maxVal), m_docs(docs), m_id(id)
 {
-  m_lab = new HelpLabel(id);
+  HelpLabel *helpLabel = new HelpLabel(id);
+  m_lab = helpLabel;
   m_sp  = new NoWheelSpinBox;
   m_sp->setMinimum(minVal);
   m_sp->setMaximum(maxVal);
@@ -45,10 +46,10 @@ InputInt::InputInt( QGridLayout *layout,int &row,
   layout->addWidget( m_lab, row, 0 );
   layout->addWidget( m_sp, row, 1 );
 
-  connect(m_sp, SIGNAL(valueChanged(int)),
-          this, SLOT(setValue(int)) );
-  connect( m_lab, SIGNAL(enter()), SLOT(help()) );
-  connect( m_lab, SIGNAL(reset()), SLOT(reset()) );
+  connect(m_sp, qOverload<int>(&QSpinBox::valueChanged),
+          this, &InputInt::setValue );
+  connect( helpLabel, &HelpLabel::enter, this, &InputInt::help );
+  connect( helpLabel, &HelpLabel::reset, this, &InputInt::reset );
   row++;
 }
 
