@@ -103,8 +103,13 @@ InputString::InputString( QGridLayout *layout,int &row,
 
   if (m_le)  connect( m_le,   &QLineEdit::textChanged,
                       this,   &InputString::setValue );
+#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
+  if (m_com) connect( m_com,  SIGNAL(textActivated(const QString &)),
+                      this,   SLOT(setValue(const QString &)) );
+#else
   if (m_com) connect( m_com,  &QComboBox::textActivated,
                       this,   &InputString::setValue );
+#endif
   m_str = s+QChar::fromLatin1('!'); // force update
   setValue(s);
   connect( helpLabel, &HelpLabel::enter, this, &InputString::help );
