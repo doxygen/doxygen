@@ -939,18 +939,15 @@ bool parseConfig(
 {
   yylineno = 1;
   config_open();
-  QHashIterator<QString, Input*> i(options);
   g_file = fopen(fileName.toLocal8Bit(),"r");
   if (g_file==nullptr) return false;
 
   // reset all values
-  i.toFront();
-  while (i.hasNext())
+  for (auto it = options.cbegin(); it != options.cend(); ++it)
   {
-    i.next();
-    if (i.value())
+    if (it.value())
     {
-      i.value()->reset();
+      it.value()->reset();
     }
   }
 
@@ -966,18 +963,16 @@ bool parseConfig(
   upgradeConfig(options);
 
   // update the values in the UI
-  i.toFront();
-  while (i.hasNext())
+  for (auto it = options.cbegin(); it != options.cend(); ++it)
   {
-    i.next();
-    if (i.value())
+    if (it.value())
     {
-      //printf("Updating: %s\n",qPrintable(i.key()));
-      i.value()->update();
+      //printf("Updating: %s\n",qPrintable(it.key()));
+      it.value()->update();
     }
     else
     {
-      printf("Invalid option: %s\n",qPrintable(i.key()));
+      printf("Invalid option: %s\n",qPrintable(it.key()));
     }
   }
   fclose(g_file);
