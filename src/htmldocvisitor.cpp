@@ -37,56 +37,57 @@
 #include "outputlist.h"
 #include "parserintf.h"
 #include "plantuml.h"
+#include "presentdocinclude.h"
 #include "portable.h"
 #include "reflist.h"
 #include "util.h"
 #include "vhdldocgen.h"
 
-static const int NUM_HTML_LIST_TYPES = 4;
-static const char g_types[][NUM_HTML_LIST_TYPES] = {"1", "a", "i", "A"};
+static const int  NUM_HTML_LIST_TYPES            = 4;
+static const char g_types[][NUM_HTML_LIST_TYPES] = { "1", "a", "i", "A" };
 enum class contexts_t
 {
-    NONE,      // 0
-    STARTLI,   // 1
-    STARTDD,   // 2
-    ENDLI,     // 3
-    ENDDD,     // 4
-    STARTTD,   // 5
-    ENDTD,     // 6
-    INTERLI,   // 7
-    INTERDD,   // 8
-    INTERTD    // 9
+  NONE,    // 0
+  STARTLI, // 1
+  STARTDD, // 2
+  ENDLI,   // 3
+  ENDDD,   // 4
+  STARTTD, // 5
+  ENDTD,   // 6
+  INTERLI, // 7
+  INTERDD, // 8
+  INTERTD  // 9
 };
 
 static constexpr const char *contexts(contexts_t type)
 {
   switch (type)
   {
-    case contexts_t::NONE:    return nullptr;
-    case contexts_t::STARTLI: return "startli";
-    case contexts_t::STARTDD: return "startdd";
-    case contexts_t::ENDLI:   return "endli";
-    case contexts_t::ENDDD:   return "enddd";
-    case contexts_t::STARTTD: return "starttd";
-    case contexts_t::ENDTD:   return "endtd";
-    case contexts_t::INTERLI: return "interli";
-    case contexts_t::INTERDD: return "interdd";
-    case contexts_t::INTERTD: return "intertd";
-    default:                  return nullptr;
+  case contexts_t::NONE: return nullptr;
+  case contexts_t::STARTLI: return "startli";
+  case contexts_t::STARTDD: return "startdd";
+  case contexts_t::ENDLI: return "endli";
+  case contexts_t::ENDDD: return "enddd";
+  case contexts_t::STARTTD: return "starttd";
+  case contexts_t::ENDTD: return "endtd";
+  case contexts_t::INTERLI: return "interli";
+  case contexts_t::INTERDD: return "interdd";
+  case contexts_t::INTERTD: return "intertd";
+  default: return nullptr;
   }
 }
-static const char *hex="0123456789ABCDEF";
+static const char *hex = "0123456789ABCDEF";
 
-static DString convertIndexWordToAnchor(const DString &word)
+static DString     convertIndexWordToAnchor(const DString &word)
 {
-  static int cnt = 0;
-  DString result="a";
-  DString cntStr;
+  static int cnt    = 0;
+  DString    result = "a";
+  DString    cntStr;
   result += cntStr.setNum(cnt);
   result += "_";
   cnt++;
-  const char *str = word.data();
-  unsigned char c = 0;
+  const char   *str = word.data();
+  unsigned char c   = 0;
   if (str)
   {
     while ((c = *str++))
@@ -95,8 +96,7 @@ static DString convertIndexWordToAnchor(const DString &word)
           (c >= 'A' && c <= 'Z') || // ALPHA
           (c >= '0' && c <= '9') || // DIGIT
           c == '-' ||
-          c == '.'
-         )
+          c == '.')
       {
         result += c;
       }
@@ -115,27 +115,26 @@ static DString convertIndexWordToAnchor(const DString &word)
 }
 
 
-
 static bool mustBeOutsideParagraph(const DocNodeVariant &n)
 {
   //printf("mustBeOutsideParagraph(%s)=",docNodeName(n));
-  if (holds_one_of_alternatives< /* <ul> */          DocHtmlList,   DocSimpleList, DocAutoList,
-                                 /* <dl> */          DocSimpleSect, DocParamSect,  DocHtmlDescList, DocXRefItem,
-                                 /* <table> */       DocHtmlTable,
-                                 /* <h?> */          DocSection,    DocHtmlHeader,
-                                 /* \internal */     DocInternal,
-                                 /* <div> */         DocInclude,    DocSecRefList,
-                                 /* <hr> */          DocHorRuler,
-                                 /* <blockquote> */  DocHtmlBlockQuote,
-                                 /* \parblock */     DocParBlock,
-                                 /* \dotfile */      DocDotFile,
-                                 /* \mscfile */      DocMscFile,
-                                 /* \diafile */      DocDiaFile,
-                                 /* \plantumlfile */ DocPlantUmlFile,
-                                 /* \mermaidfile */  DocMermaidFile,
-                                 /* <details> */     DocHtmlDetails,
-                                 /* <summary> */     DocHtmlSummary,
-                                                     DocIncOperator >(n))
+  if (holds_one_of_alternatives</* <ul> */ DocHtmlList, DocSimpleList, DocAutoList,
+                                /* <dl> */ DocSimpleSect, DocParamSect, DocHtmlDescList, DocXRefItem,
+                                /* <table> */ DocHtmlTable,
+                                /* <h?> */ DocSection, DocHtmlHeader,
+                                /* \internal */ DocInternal,
+                                /* <div> */ DocInclude, DocSecRefList,
+                                /* <hr> */ DocHorRuler,
+                                /* <blockquote> */ DocHtmlBlockQuote,
+                                /* \parblock */ DocParBlock,
+                                /* \dotfile */ DocDotFile,
+                                /* \mscfile */ DocMscFile,
+                                /* \diafile */ DocDiaFile,
+                                /* \plantumlfile */ DocPlantUmlFile,
+                                /* \mermaidfile */ DocMermaidFile,
+                                /* <details> */ DocHtmlDetails,
+                                /* <summary> */ DocHtmlSummary,
+                                DocIncOperator>(n))
   {
     return true;
   }
@@ -144,14 +143,14 @@ static bool mustBeOutsideParagraph(const DocNodeVariant &n)
   {
     DocVerbatim::Type t = dv->type();
     if (t == DocVerbatim::JavaDocCode || t == DocVerbatim::JavaDocLiteral) return false;
-    return t!=DocVerbatim::HtmlOnly || dv->isBlock();
+    return t != DocVerbatim::HtmlOnly || dv->isBlock();
   }
   const DocStyleChange *sc = std::get_if<DocStyleChange>(&n);
   if (sc)
   {
-    return sc->style()==DocStyleChange::Preformatted ||
-           sc->style()==DocStyleChange::Div ||
-           sc->style()==DocStyleChange::Center;
+    return sc->style() == DocStyleChange::Preformatted ||
+           sc->style() == DocStyleChange::Div ||
+           sc->style() == DocStyleChange::Center;
   }
   const DocFormula *df = std::get_if<DocFormula>(&n);
   if (df)
@@ -170,14 +169,14 @@ static bool isDocVerbatimVisible(const DocVerbatim &s)
 {
   switch (s.type())
   {
-    case DocVerbatim::ManOnly:
-    case DocVerbatim::LatexOnly:
-    case DocVerbatim::XmlOnly:
-    case DocVerbatim::RtfOnly:
-    case DocVerbatim::DocbookOnly:
-      return false;
-    default:
-      return true;
+  case DocVerbatim::ManOnly:
+  case DocVerbatim::LatexOnly:
+  case DocVerbatim::XmlOnly:
+  case DocVerbatim::RtfOnly:
+  case DocVerbatim::DocbookOnly:
+    return false;
+  default:
+    return true;
   }
 }
 
@@ -185,15 +184,15 @@ static bool isDocIncludeVisible(const DocInclude &s)
 {
   switch (s.type())
   {
-    case DocInclude::DontInclude:
-    case DocInclude::LatexInclude:
-    case DocInclude::RtfInclude:
-    case DocInclude::ManInclude:
-    case DocInclude::XmlInclude:
-    case DocInclude::DocbookInclude:
-      return false;
-    default:
-      return true;
+  case DocInclude::DontInclude:
+  case DocInclude::LatexInclude:
+  case DocInclude::RtfInclude:
+  case DocInclude::ManInclude:
+  case DocInclude::XmlInclude:
+  case DocInclude::DocbookInclude:
+    return false;
+  default:
+    return true;
   }
 }
 
@@ -201,10 +200,10 @@ static bool isDocIncOperatorVisible(const DocIncOperator &s)
 {
   switch (s.type())
   {
-    case DocIncOperator::Skip:
-      return false;
-    default:
-      return true;
+  case DocIncOperator::Skip:
+    return false;
+  default:
+    return true;
   }
 }
 
@@ -216,7 +215,7 @@ static bool isInvisibleNode(const DocNodeVariant &node)
   if (ws) return true;
   // skip over image nodes that are not for HTML output
   const DocImage *di = std::get_if<DocImage>(&node);
-  if (di) return di->type()!=DocImage::Html;
+  if (di) return di->type() != DocImage::Html;
   // skip over verbatim nodes that are not visible in the HTML output
   const DocVerbatim *dv = std::get_if<DocVerbatim>(&node);
   if (dv) return !isDocVerbatimVisible(*dv);
@@ -231,15 +230,14 @@ static bool isInvisibleNode(const DocNodeVariant &node)
 
 //-------------------------------------------------------------------------
 
-HtmlDocVisitor::HtmlDocVisitor(TextStream &t,OutputCodeList &ci,
-                               const Definition *ctx,const DString &fn)
-  : m_t(t), m_ci(ci), m_ctx(ctx), m_fileName(fn)
+HtmlDocVisitor::HtmlDocVisitor(TextStream &t, OutputCodeList &ci,
+                               const Definition *ctx, const DString &fn) : m_t(t), m_ci(ci), m_ctx(ctx), m_fileName(fn)
 {
-  if (ctx) m_langExt=ctx->getDefFileExtension();
+  if (ctx) m_langExt = ctx->getDefFileExtension();
 }
 
-template<class T>
-void HtmlDocVisitor::visitCaption(TextStream &t,const T &n)
+template <class T>
+void HtmlDocVisitor::visitCaption(TextStream &t, const T &n)
 {
   if (n.hasCaption())
   {
@@ -252,9 +250,9 @@ void HtmlDocVisitor::visitCaption(TextStream &t,const T &n)
   }
 }
 
-  //--------------------------------------
-  // visitor functions for leaf nodes
-  //--------------------------------------
+//--------------------------------------
+// visitor functions for leaf nodes
+//--------------------------------------
 
 void HtmlDocVisitor::operator()(const DocWord &w)
 {
@@ -266,7 +264,7 @@ void HtmlDocVisitor::operator()(const DocLinkedWord &w)
 {
   if (m_hide) return;
   //printf("linked word: %s\n",qPrint(w.word()));
-  startLink(w.ref(),w.file(),w.relPath(),w.anchor(),w.tooltip());
+  startLink(w.ref(), w.file(), w.relPath(), w.anchor(), w.tooltip());
   filter(w.word());
   endLink();
 }
@@ -288,7 +286,7 @@ void HtmlDocVisitor::operator()(const DocSymbol &s)
 {
   if (m_hide) return;
   if (m_insideTitle &&
-      (s.symbol()==HtmlEntityMapper::Sym_Quot || s.symbol()==HtmlEntityMapper::Sym_quot)) // escape "'s inside title="..."
+      (s.symbol() == HtmlEntityMapper::Sym_Quot || s.symbol() == HtmlEntityMapper::Sym_quot)) // escape "'s inside title="..."
   {
     m_t << "&quot;";
   }
@@ -302,7 +300,7 @@ void HtmlDocVisitor::operator()(const DocSymbol &s)
     else
     {
       err("HTML: non supported HTML-entity found: {}\n",
-          HtmlEntityMapper::instance().html(s.symbol(),true));
+          HtmlEntityMapper::instance().html(s.symbol(), true));
     }
   }
 }
@@ -332,17 +330,20 @@ void HtmlDocVisitor::writeObfuscatedMailAddress(const DString &url)
     m_t << "<a href=\"mailto:'";
     if (!url.empty())
     {
-      const char *p = url.data();
-      uint32_t size=3;
+      const char *p    = url.data();
+      uint32_t    size = 3;
       while (*p)
       {
         m_t << "+'";
-        for (uint32_t j=0;j<size && *p;j++)
+        for (uint32_t j = 0; j < size && *p; j++)
         {
-          p = writeUTF8Char(m_t,p);
+          p = writeUTF8Char(m_t, p);
         }
         m_t << "'";
-        if (size==3) size=2; else size=3;
+        if (size == 3)
+          size = 2;
+        else
+          size = 3;
       }
     }
     m_t << "\">";
@@ -363,17 +364,20 @@ void HtmlDocVisitor::operator()(const DocURL &u)
     }
     else
     {
-      const char *p = url.data();
+      const char *p    = url.data();
       // also obfuscate the address as shown on the web page
-      uint32_t size=5;
+      uint32_t    size = 5;
       while (*p)
       {
-        for (uint32_t j=0;j<size && *p;j++)
+        for (uint32_t j = 0; j < size && *p; j++)
         {
-          p = writeUTF8Char(m_t,p);
+          p = writeUTF8Char(m_t, p);
         }
         if (*p) m_t << "<span class=\"obfuscator\">.nosp@m.</span>";
-        if (size==5) size=4; else size=5;
+        if (size == 5)
+          size = 4;
+        else
+          size = 5;
       }
     }
     m_t << "</a>";
@@ -391,14 +395,14 @@ void HtmlDocVisitor::operator()(const DocURL &u)
 void HtmlDocVisitor::operator()(const DocLineBreak &br)
 {
   if (m_hide) return;
-  m_t << "<br "<< br.attribs().toString() << " />\n";
+  m_t << "<br " << br.attribs().toString() << " />\n";
 }
 
 void HtmlDocVisitor::operator()(const DocHorRuler &hr)
 {
   if (m_hide) return;
   forceEndParagraph(hr);
-  m_t << "<hr "<< hr.attribs().toString() << " />\n";
+  m_t << "<hr " << hr.attribs().toString() << " />\n";
   forceStartParagraph(hr);
 }
 
@@ -407,126 +411,162 @@ void HtmlDocVisitor::operator()(const DocStyleChange &s)
   if (m_hide) return;
   switch (s.style())
   {
-    case DocStyleChange::Bold:
-      if (s.enable()) m_t << "<b" << s.attribs().toString() << ">";      else m_t << "</b>";
-      break;
-    case DocStyleChange::S:
-      if (s.enable()) m_t << "<s" << s.attribs().toString() << ">";      else m_t << "</s>";
-      break;
-    case DocStyleChange::Strike:
-      if (s.enable()) m_t << "<strike" << s.attribs().toString() << ">"; else m_t << "</strike>";
-      break;
-    case DocStyleChange::Del:
-      if (s.enable()) m_t << "<del" << s.attribs().toString() << ">";    else m_t << "</del>";
-      break;
-    case DocStyleChange::Underline:
-      if (s.enable()) m_t << "<u" << s.attribs().toString() << ">";      else m_t << "</u>";
-      break;
-    case DocStyleChange::Ins:
-      if (s.enable()) m_t << "<ins" << s.attribs().toString() << ">";    else m_t << "</ins>";
-      break;
-    case DocStyleChange::Italic:
-      if (s.enable())
+  case DocStyleChange::Bold:
+    if (s.enable())
+      m_t << "<b" << s.attribs().toString() << ">";
+    else
+      m_t << "</b>";
+    break;
+  case DocStyleChange::S:
+    if (s.enable())
+      m_t << "<s" << s.attribs().toString() << ">";
+    else
+      m_t << "</s>";
+    break;
+  case DocStyleChange::Strike:
+    if (s.enable())
+      m_t << "<strike" << s.attribs().toString() << ">";
+    else
+      m_t << "</strike>";
+    break;
+  case DocStyleChange::Del:
+    if (s.enable())
+      m_t << "<del" << s.attribs().toString() << ">";
+    else
+      m_t << "</del>";
+    break;
+  case DocStyleChange::Underline:
+    if (s.enable())
+      m_t << "<u" << s.attribs().toString() << ">";
+    else
+      m_t << "</u>";
+    break;
+  case DocStyleChange::Ins:
+    if (s.enable())
+      m_t << "<ins" << s.attribs().toString() << ">";
+    else
+      m_t << "</ins>";
+    break;
+  case DocStyleChange::Italic:
+    if (s.enable())
+    {
+      auto attribs = s.attribs();
+      if (s.tagName() == "a")
       {
-        auto attribs = s.attribs();
-        if (s.tagName()=="a")
-        {
-          attribs.mergeAttribute("class","arg");
-        }
-        m_t << "<em" << attribs.toString() << ">";
+        attribs.mergeAttribute("class", "arg");
       }
-      else
+      m_t << "<em" << attribs.toString() << ">";
+    }
+    else
+    {
+      m_t << "</em>";
+    }
+    break;
+  case DocStyleChange::Kbd:
+    if (s.enable())
+      m_t << "<kbd" << s.attribs().toString() << ">";
+    else
+      m_t << "</kbd>";
+    break;
+  case DocStyleChange::Typewriter:
+    if (s.enable())
+    {
+      auto attribs = s.attribs();
+      attribs.mergeAttribute("class", "tt", true);
+      m_t << "<span" << attribs.toString() << ">";
+      m_insidePre = true;
+    }
+    else
+    {
+      m_t << "</span>";
+      m_insidePre = false;
+    }
+    break;
+  case DocStyleChange::Code:
+    if (s.enable())
+    {
+      auto attribs = s.attribs();
+      if (s.tagName() == "p")
       {
-        m_t << "</em>";
+        attribs.mergeAttribute("class", "param");
       }
-      break;
-    case DocStyleChange::Kbd:
-      if (s.enable()) m_t << "<kbd" << s.attribs().toString() << ">";    else m_t << "</kbd>";
-      break;
-    case DocStyleChange::Typewriter:
-      if (s.enable())
-      {
-        auto attribs = s.attribs();
-        attribs.mergeAttribute("class","tt", true);
-        m_t << "<span" << attribs.toString() << ">";
-        m_insidePre=true;
-      }
-      else
-      {
-        m_t << "</span>";
-        m_insidePre=false;
-      }
-      break;
-    case DocStyleChange::Code:
-      if (s.enable())
-      {
-        auto attribs = s.attribs();
-        if (s.tagName()=="p")
-        {
-          attribs.mergeAttribute("class","param");
-        }
-        m_t << "<code" << attribs.toString() << ">";
-        m_insidePre=true;
-      }
-      else
-      {
-        m_insidePre=false;
-        m_t << "</code>";
-      }
-      break;
-    case DocStyleChange::Subscript:
-      if (s.enable()) m_t << "<sub" << s.attribs().toString() << ">"; else m_t << "</sub>";
-      break;
-    case DocStyleChange::Superscript:
-      if (s.enable()) m_t << "<sup" << s.attribs().toString() << ">"; else m_t << "</sup>";
-      break;
-    case DocStyleChange::Center:
-      if (s.enable())
-      {
-        forceEndParagraph(s);
-        m_t << "<center" << s.attribs().toString() << ">";
-      }
-      else
-      {
-        m_t << "</center>";
-        forceStartParagraph(s);
-      }
-      break;
-    case DocStyleChange::Small:
-      if (s.enable()) m_t << "<small" << s.attribs().toString() << ">";  else m_t << "</small>";
-      break;
-    case DocStyleChange::Cite:
-      if (s.enable()) m_t << "<cite" << s.attribs().toString() << ">";  else m_t << "</cite>";
-      break;
-    case DocStyleChange::Preformatted:
-      if (s.enable())
-      {
-        forceEndParagraph(s);
-        m_t << "<pre" << s.attribs().toString() << ">";
-        m_insidePre=true;
-      }
-      else
-      {
-        m_insidePre=false;
-        m_t << "</pre>";
-        forceStartParagraph(s);
-      }
-      break;
-    case DocStyleChange::Div:
-      if (s.enable())
-      {
-        forceEndParagraph(s);
-        m_t << "<div" << s.attribs().toString() << ">";
-      }
-      else
-      {
-        m_t << "</div>";
-        forceStartParagraph(s);
-      }
-      break;
-    case DocStyleChange::Span:
-      if (s.enable()) m_t << "<span" << s.attribs().toString() << ">";  else m_t << "</span>";
-      break;
+      m_t << "<code" << attribs.toString() << ">";
+      m_insidePre = true;
+    }
+    else
+    {
+      m_insidePre = false;
+      m_t << "</code>";
+    }
+    break;
+  case DocStyleChange::Subscript:
+    if (s.enable())
+      m_t << "<sub" << s.attribs().toString() << ">";
+    else
+      m_t << "</sub>";
+    break;
+  case DocStyleChange::Superscript:
+    if (s.enable())
+      m_t << "<sup" << s.attribs().toString() << ">";
+    else
+      m_t << "</sup>";
+    break;
+  case DocStyleChange::Center:
+    if (s.enable())
+    {
+      forceEndParagraph(s);
+      m_t << "<center" << s.attribs().toString() << ">";
+    }
+    else
+    {
+      m_t << "</center>";
+      forceStartParagraph(s);
+    }
+    break;
+  case DocStyleChange::Small:
+    if (s.enable())
+      m_t << "<small" << s.attribs().toString() << ">";
+    else
+      m_t << "</small>";
+    break;
+  case DocStyleChange::Cite:
+    if (s.enable())
+      m_t << "<cite" << s.attribs().toString() << ">";
+    else
+      m_t << "</cite>";
+    break;
+  case DocStyleChange::Preformatted:
+    if (s.enable())
+    {
+      forceEndParagraph(s);
+      m_t << "<pre" << s.attribs().toString() << ">";
+      m_insidePre = true;
+    }
+    else
+    {
+      m_insidePre = false;
+      m_t << "</pre>";
+      forceStartParagraph(s);
+    }
+    break;
+  case DocStyleChange::Div:
+    if (s.enable())
+    {
+      forceEndParagraph(s);
+      m_t << "<div" << s.attribs().toString() << ">";
+    }
+    else
+    {
+      m_t << "</div>";
+      forceStartParagraph(s);
+    }
+    break;
+  case DocStyleChange::Span:
+    if (s.enable())
+      m_t << "<span" << s.attribs().toString() << ">";
+    else
+      m_t << "</span>";
+    break;
   }
 }
 
@@ -541,145 +581,145 @@ void HtmlDocVisitor::operator()(const DocVerbatim &s)
     lang = s.language();
   }
   SrcLangExt langExt = getLanguageFromCodeLang(lang);
-  switch(s.type())
+  switch (s.type())
   {
-    case DocVerbatim::Code:
-      forceEndParagraph(s);
-      m_ci.startCodeFragment("DoxyCode");
-      getCodeParser(lang).parseCode(m_ci,
-                                        s.context(),
-                                        s.text(),
-                                        langExt,
-                                        Config_getBool(STRIP_CODE_COMMENTS),
-                                        CodeParserOptions()
-                                        .setExample(s.isExample(), s.exampleFile())
-                                        .setInlineFragment(true)
-                                        .setSearchCtx(m_ctx)
-                                       );
-      m_ci.endCodeFragment("DoxyCode");
-      forceStartParagraph(s);
-      break;
-    case DocVerbatim::Verbatim:
-      forceEndParagraph(s);
-      m_t << "<pre class=\"fragment\">";
-      filter(s.text());
-      m_t << "</pre>";
-      forceStartParagraph(s);
-      break;
-    case DocVerbatim::JavaDocLiteral:
-      filter(s.text(), true);
-      break;
-    case DocVerbatim::JavaDocCode:
-      m_t << "<code class=\"JavaDocCode\">";
-      filter(s.text(), true);
-      m_t << "</code>";
-      break;
-    case DocVerbatim::HtmlOnly:
-      {
-        if (s.isBlock()) forceEndParagraph(s);
-        m_t << s.text();
-        if (s.isBlock()) forceStartParagraph(s);
-      }
-      break;
-    case DocVerbatim::ManOnly:
-    case DocVerbatim::LatexOnly:
-    case DocVerbatim::XmlOnly:
-    case DocVerbatim::RtfOnly:
-    case DocVerbatim::DocbookOnly:
-      /* nothing */
-      break;
+  case DocVerbatim::Code:
+    forceEndParagraph(s);
+    presentDocInclude(m_t, m_ci, s.text(), m_langExt, s.godboltOptions(),
+                      [&langExt, &lang, &s, this](OutputCodeList &ci) {
+                        getCodeParser(lang).parseCode(ci,
+                                                      s.context(),
+                                                      s.text(),
+                                                      langExt,
+                                                      Config_getBool(STRIP_CODE_COMMENTS),
+                                                      CodeParserOptions()
+                                                        .setExample(s.isExample(), s.exampleFile())
+                                                        .setInlineFragment(true)
+                                                        .setSearchCtx(m_ctx));
+                      });
+    forceStartParagraph(s);
+    break;
+  case DocVerbatim::Verbatim:
+    forceEndParagraph(s);
+    m_t << "<pre class=\"fragment\">";
+    filter(s.text());
+    m_t << "</pre>";
+    forceStartParagraph(s);
+    break;
+  case DocVerbatim::JavaDocLiteral:
+    filter(s.text(), true);
+    break;
+  case DocVerbatim::JavaDocCode:
+    m_t << "<code class=\"JavaDocCode\">";
+    filter(s.text(), true);
+    m_t << "</code>";
+    break;
+  case DocVerbatim::HtmlOnly:
+  {
+    if (s.isBlock()) forceEndParagraph(s);
+    m_t << s.text();
+    if (s.isBlock()) forceStartParagraph(s);
+  }
+  break;
+  case DocVerbatim::ManOnly:
+  case DocVerbatim::LatexOnly:
+  case DocVerbatim::XmlOnly:
+  case DocVerbatim::RtfOnly:
+  case DocVerbatim::DocbookOnly:
+    /* nothing */
+    break;
 
-    case DocVerbatim::Dot:
-      {
-        forceEndParagraph(s);
+  case DocVerbatim::Dot:
+  {
+    forceEndParagraph(s);
 
-        bool exists = false;
-        auto fileName = writeInlineGraph(Config_getString(HTML_OUTPUT)+"/inline_dotgraph_", // baseName
-                                         ".dot",                                            // extension
-                                         s.text(),                                          // contents
-                                         exists);
-        if (!fileName.empty())
-        {
-          m_t << "<div class=\"dotgraph\">\n";
-          writeDotFile(fileName,s.relPath(),s.context(),s.srcFile(),s.srcLine(),!exists);
-          visitCaption(m_t, s);
-          m_t << "</div>\n";
-        }
+    bool exists   = false;
+    auto fileName = writeInlineGraph(Config_getString(HTML_OUTPUT) + "/inline_dotgraph_", // baseName
+                                     ".dot",                                              // extension
+                                     s.text(),                                            // contents
+                                     exists);
+    if (!fileName.empty())
+    {
+      m_t << "<div class=\"dotgraph\">\n";
+      writeDotFile(fileName, s.relPath(), s.context(), s.srcFile(), s.srcLine(), !exists);
+      visitCaption(m_t, s);
+      m_t << "</div>\n";
+    }
 
-        forceStartParagraph(s);
-      }
-      break;
-    case DocVerbatim::Msc:
-      {
-        forceEndParagraph(s);
+    forceStartParagraph(s);
+  }
+  break;
+  case DocVerbatim::Msc:
+  {
+    forceEndParagraph(s);
 
-        bool exists = false;
-        auto fileName = writeInlineGraph(Config_getString(HTML_OUTPUT)+"/inline_mscgraph_", // baseName
-                                         ".msc",                                            // extension
-                                         "msc {"+s.text()+"}",                              // contents
-                                         exists);
-        if (!fileName.empty())
-        {
-          m_t << "<div class=\"mscgraph\">\n";
-          writeMscFile(fileName,s.relPath(),s.context(),s.srcFile(),s.srcLine(),!exists);
-          visitCaption(m_t, s);
-          m_t << "</div>\n";
-        }
+    bool exists   = false;
+    auto fileName = writeInlineGraph(Config_getString(HTML_OUTPUT) + "/inline_mscgraph_", // baseName
+                                     ".msc",                                              // extension
+                                     "msc {" + s.text() + "}",                            // contents
+                                     exists);
+    if (!fileName.empty())
+    {
+      m_t << "<div class=\"mscgraph\">\n";
+      writeMscFile(fileName, s.relPath(), s.context(), s.srcFile(), s.srcLine(), !exists);
+      visitCaption(m_t, s);
+      m_t << "</div>\n";
+    }
 
-        forceStartParagraph(s);
-      }
-      break;
-    case DocVerbatim::PlantUML:
-      {
-        forceEndParagraph(s);
-        DString htmlOutput = Config_getString(HTML_OUTPUT);
-        DString imgExt = getDotImageExtension();
-        PlantumlManager::OutputFormat format = PlantumlManager::PUML_BITMAP; // default : PUML_BITMAP
-        if (imgExt=="svg")
-        {
-          format = PlantumlManager::PUML_SVG;
-        }
-        auto baseNameVector = PlantumlManager::instance().writePlantUMLSource(
-                                    htmlOutput,s.exampleFile(),
-                                    s.text(),format,s.engine(),s.srcFile(),s.srcLine(),true);
-        for (const auto &baseName: baseNameVector)
-        {
-          m_t << "<div class=\"plantumlgraph\">\n";
-          writePlantUMLFile(baseName,s.relPath(),s.context(),s.srcFile(),s.srcLine());
-          visitCaption(m_t, s);
-          m_t << "</div>\n";
-        }
-        forceStartParagraph(s);
-      }
-      break;
-    case DocVerbatim::Mermaid:
-      {
-        forceEndParagraph(s);
-        if (Config_getEnum(MERMAID_RENDER_MODE)==MERMAID_RENDER_MODE_t::CLI) // CLI mode: pre-generate image via mmdc
-        {
-          auto htmlOutput = Config_getString(HTML_OUTPUT);
-          auto outputFormat = MermaidManager::OutputFormat::HTML;
-          auto imageFormat  = MermaidManager::convertToImageFormat(outputFormat);
-          DString baseName = MermaidManager::instance().writeMermaidSource(
-                                      htmlOutput,s.exampleFile(),
-                                      s.text(),imageFormat,s.srcFile(),s.srcLine());
-          m_t << "<div class=\"mermaidgraph\">\n";
-          writeMermaidFile(baseName,s.relPath(),s.context(),s.srcFile(),s.srcLine());
-          visitCaption(m_t, s);
-          m_t << "</div>\n";
-        }
-        else // CLIENT_SIDE or AUTO mode: embed for client-side rendering
-        {
-          m_t << "<div class=\"mermaidgraph\">\n";
-          m_t << "<pre class=\"mermaid\">\n";
-          m_t << convertToHtml(s.text());
-          m_t << "</pre>\n";
-          visitCaption(m_t, s);
-          m_t << "</div>\n";
-        }
-        forceStartParagraph(s);
-      }
-      break;
+    forceStartParagraph(s);
+  }
+  break;
+  case DocVerbatim::PlantUML:
+  {
+    forceEndParagraph(s);
+    DString                       htmlOutput = Config_getString(HTML_OUTPUT);
+    DString                       imgExt     = getDotImageExtension();
+    PlantumlManager::OutputFormat format     = PlantumlManager::PUML_BITMAP; // default : PUML_BITMAP
+    if (imgExt == "svg")
+    {
+      format = PlantumlManager::PUML_SVG;
+    }
+    auto baseNameVector = PlantumlManager::instance().writePlantUMLSource(
+      htmlOutput, s.exampleFile(),
+      s.text(), format, s.engine(), s.srcFile(), s.srcLine(), true);
+    for (const auto &baseName : baseNameVector)
+    {
+      m_t << "<div class=\"plantumlgraph\">\n";
+      writePlantUMLFile(baseName, s.relPath(), s.context(), s.srcFile(), s.srcLine());
+      visitCaption(m_t, s);
+      m_t << "</div>\n";
+    }
+    forceStartParagraph(s);
+  }
+  break;
+  case DocVerbatim::Mermaid:
+  {
+    forceEndParagraph(s);
+    if (Config_getEnum(MERMAID_RENDER_MODE) == MERMAID_RENDER_MODE_t::CLI) // CLI mode: pre-generate image via mmdc
+    {
+      auto    htmlOutput   = Config_getString(HTML_OUTPUT);
+      auto    outputFormat = MermaidManager::OutputFormat::HTML;
+      auto    imageFormat  = MermaidManager::convertToImageFormat(outputFormat);
+      DString baseName     = MermaidManager::instance().writeMermaidSource(
+        htmlOutput, s.exampleFile(),
+        s.text(), imageFormat, s.srcFile(), s.srcLine());
+      m_t << "<div class=\"mermaidgraph\">\n";
+      writeMermaidFile(baseName, s.relPath(), s.context(), s.srcFile(), s.srcLine());
+      visitCaption(m_t, s);
+      m_t << "</div>\n";
+    }
+    else // CLIENT_SIDE or AUTO mode: embed for client-side rendering
+    {
+      m_t << "<div class=\"mermaidgraph\">\n";
+      m_t << "<pre class=\"mermaid\">\n";
+      m_t << convertToHtml(s.text());
+      m_t << "</pre>\n";
+      visitCaption(m_t, s);
+      m_t << "</div>\n";
+    }
+    forceStartParagraph(s);
+  }
+  break;
   }
 }
 
@@ -693,83 +733,63 @@ void HtmlDocVisitor::operator()(const DocInclude &inc)
 {
   if (m_hide) return;
   SrcLangExt langExt = getLanguageFromFileName(inc.extension());
-  switch(inc.type())
+  switch (inc.type())
   {
-    case DocInclude::Include:
-      forceEndParagraph(inc);
-      m_ci.startCodeFragment("DoxyCode");
-      getCodeParser(inc.extension()).parseCode(m_ci,
-                                        inc.context(),
-                                        inc.text(),
-                                        langExt,
-                                        inc.stripCodeComments(),
-                                        CodeParserOptions()
-                                        .setExample(inc.isExample(), inc.exampleFile())
-                                        .setInlineFragment(true)
-                                        .setShowLineNumbers(false)
-                                        .setSearchCtx(m_ctx)
-                                       );
-      m_ci.endCodeFragment("DoxyCode");
-      forceStartParagraph(inc);
-      break;
-    case DocInclude::IncWithLines:
-      {
-         forceEndParagraph(inc);
-         m_ci.startCodeFragment("DoxyCode");
-         FileInfo cfi( inc.file().str() );
-         auto fd = createFileDef( cfi.dirPath(), cfi.fileName() );
-         getCodeParser(inc.extension()).parseCode(m_ci,
-                                           inc.context(),
-                                           inc.text(),
-                                           langExt,
-                                           inc.stripCodeComments(),
-                                           CodeParserOptions()
-                                           .setExample(inc.isExample(), inc.exampleFile())
-                                           .setFileDef(fd.get())
-                                           .setInlineFragment(true)
-                                           .setSearchCtx(m_ctx)
-                                           );
-         m_ci.endCodeFragment("DoxyCode");
-         forceStartParagraph(inc);
-      }
-      break;
-    case DocInclude::DontInclude:
-    case DocInclude::LatexInclude:
-    case DocInclude::RtfInclude:
-    case DocInclude::ManInclude:
-    case DocInclude::XmlInclude:
-    case DocInclude::DocbookInclude:
-    case DocInclude::DontIncWithLines:
-      break;
-    case DocInclude::HtmlInclude:
-      {
-        if (inc.isBlock()) forceEndParagraph(inc);
-        m_t << inc.text();
-        if (inc.isBlock()) forceStartParagraph(inc);
-      }
-      break;
-    case DocInclude::VerbInclude:
-      forceEndParagraph(inc);
-      m_t << "<pre class=\"fragment\">";
-      filter(inc.text());
-      m_t << "</pre>";
-      forceStartParagraph(inc);
-      break;
-    case DocInclude::Snippet:
-    case DocInclude::SnippetWithLines:
-      forceEndParagraph(inc);
-      m_ci.startCodeFragment("DoxyCode");
-      CodeFragmentManager::instance().parseCodeFragment(m_ci,
-                                       inc.file(),
-                                       inc.blockId(),
-                                       inc.context(),
-                                       inc.type()==DocInclude::SnippetWithLines,
-                                       inc.trimLeft(),
-                                       inc.stripCodeComments()
-                                      );
-      m_ci.endCodeFragment("DoxyCode");
-      forceStartParagraph(inc);
-      break;
+  case DocInclude::Include:
+    forceEndParagraph(inc);
+    presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(),
+                      [langExt, &inc, this](OutputCodeList &ci) {
+                        getCodeParser(inc.extension()).parseCode(ci, inc.context(), inc.text(), langExt, inc.stripCodeComments(), CodeParserOptions().setExample(inc.isExample(), inc.exampleFile()).setInlineFragment(true).setShowLineNumbers(false).setSearchCtx(m_ctx));
+                      });
+    forceStartParagraph(inc);
+    break;
+  case DocInclude::IncWithLines:
+    forceEndParagraph(inc);
+    presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(),
+                      [langExt, &inc, this](OutputCodeList &ci) {
+                        FileInfo cfi(inc.file().str());
+                        auto     fd = createFileDef(cfi.dirPath(), cfi.fileName());
+                        getCodeParser(inc.extension()).parseCode(ci, inc.context(), inc.text(), langExt, inc.stripCodeComments(), CodeParserOptions().setExample(inc.isExample(), inc.exampleFile()).setFileDef(fd.get()).setInlineFragment(true).setSearchCtx(m_ctx));
+                      });
+    forceStartParagraph(inc);
+    break;
+  case DocInclude::DontInclude:
+  case DocInclude::LatexInclude:
+  case DocInclude::RtfInclude:
+  case DocInclude::ManInclude:
+  case DocInclude::XmlInclude:
+  case DocInclude::DocbookInclude:
+  case DocInclude::DontIncWithLines:
+    break;
+  case DocInclude::HtmlInclude:
+  {
+    if (inc.isBlock()) forceEndParagraph(inc);
+    m_t << inc.text();
+    if (inc.isBlock()) forceStartParagraph(inc);
+  }
+  break;
+  case DocInclude::VerbInclude:
+    forceEndParagraph(inc);
+    m_t << "<pre class=\"fragment\">";
+    filter(inc.text());
+    m_t << "</pre>";
+    forceStartParagraph(inc);
+    break;
+  case DocInclude::Snippet:
+  case DocInclude::SnippetWithLines:
+    forceEndParagraph(inc);
+    presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(),
+                      [this, &inc](OutputCodeList &ci) {
+                        CodeFragmentManager::instance().parseCodeFragment(ci,
+                                                                          inc.file(),
+                                                                          inc.blockId(),
+                                                                          inc.context(),
+                                                                          inc.type() == DocInclude::SnippetWithLines,
+                                                                          inc.trimLeft(),
+                                                                          inc.stripCodeComments());
+                      });
+    forceStartParagraph(inc);
+    break;
   }
 }
 
@@ -782,12 +802,12 @@ void HtmlDocVisitor::operator()(const DocIncOperator &op)
     forceEndParagraph(op);
     if (!m_hide) m_ci.startCodeFragment("DoxyCode");
     pushHidden(m_hide);
-    m_hide=true;
+    m_hide = true;
   }
   DString locLangExt = getFileNameExtension(op.includeFileName());
   if (locLangExt.empty()) locLangExt = m_langExt;
   SrcLangExt langExt = getLanguageFromFileName(locLangExt);
-  if (op.type()!=DocIncOperator::Skip)
+  if (op.type() != DocIncOperator::Skip)
   {
     m_hide = popHidden();
     if (!m_hide)
@@ -795,25 +815,13 @@ void HtmlDocVisitor::operator()(const DocIncOperator &op)
       std::unique_ptr<FileDef> fd;
       if (!op.includeFileName().empty())
       {
-        FileInfo cfi( op.includeFileName().str() );
-        fd = createFileDef( cfi.dirPath(), cfi.fileName() );
+        FileInfo cfi(op.includeFileName().str());
+        fd = createFileDef(cfi.dirPath(), cfi.fileName());
       }
-      getCodeParser(locLangExt).parseCode(
-                                m_ci,
-                                op.context(),
-                                op.text(),
-                                langExt,
-                                op.stripCodeComments(),
-                                CodeParserOptions()
-                                .setExample(op.isExample(), op.exampleFile())
-                                .setFileDef(fd.get())
-                                .setStartLine(op.line())
-                                .setShowLineNumbers(op.showLineNo())
-                                .setSearchCtx(m_ctx)
-                               );
+      getCodeParser(locLangExt).parseCode(m_ci, op.context(), op.text(), langExt, op.stripCodeComments(), CodeParserOptions().setExample(op.isExample(), op.exampleFile()).setFileDef(fd.get()).setStartLine(op.line()).setShowLineNumbers(op.showLineNo()).setSearchCtx(m_ctx));
     }
     pushHidden(m_hide);
-    m_hide=true;
+    m_hide = true;
   }
   if (op.isLast())
   {
@@ -839,18 +847,18 @@ void HtmlDocVisitor::operator()(const DocFormula &f)
 
   if (Config_getBool(USE_MATHJAX))
   {
-    DString text = f.text();
-    bool closeInline = false;
-    if (!bDisplay && !text.empty() && text.at(0)=='$' &&
-                      text.at(text.length()-1)=='$')
+    DString text        = f.text();
+    bool    closeInline = false;
+    if (!bDisplay && !text.empty() && text.at(0) == '$' &&
+        text.at(text.length() - 1) == '$')
     {
-      closeInline=true;
-      text = text.mid(1,text.length()-2);
+      closeInline = true;
+      text        = text.mid(1, text.length() - 2);
       m_t << "\\(";
     }
     else if (!bDisplay && !text.empty())
     {
-      closeInline=true;
+      closeInline = true;
       m_t << "\\(";
     }
     m_t << convertToHtml(text);
@@ -863,17 +871,28 @@ void HtmlDocVisitor::operator()(const DocFormula &f)
   {
     const Formula *formula = FormulaManager::instance().findFormula(f.id());
 
-    enum class ImageType { Light, Dark };
-    enum class Visibility { Always, Dark, Light, AutoDark, AutoLight };
-    auto writeFormula = [&](ImageType imgType,Visibility visibility) -> DString {
+    enum class ImageType
+    {
+      Light,
+      Dark
+    };
+    enum class Visibility
+    {
+      Always,
+      Dark,
+      Light,
+      AutoDark,
+      AutoLight
+    };
+    auto writeFormula = [&](ImageType imgType, Visibility visibility) -> DString {
       // see https://chipcullen.com/how-to-have-dark-mode-image-that-works-with-user-choice for the design idea
       TextStream t;
-      DString extension = Config_getEnum(HTML_FORMULA_FORMAT)==HTML_FORMULA_FORMAT_t::svg ? ".svg":".png" ;
-      if (visibility==Visibility::AutoDark || visibility==Visibility::AutoLight)
+      DString    extension = Config_getEnum(HTML_FORMULA_FORMAT) == HTML_FORMULA_FORMAT_t::svg ? ".svg" : ".png";
+      if (visibility == Visibility::AutoDark || visibility == Visibility::AutoLight)
       {
         t << "<picture>";
         t << "<source srcset=\"" << f.relPath() << f.name();
-        if (visibility==Visibility::AutoDark)
+        if (visibility == Visibility::AutoDark)
         {
           t << extension;
           t << "\" media=\"(prefers-color-scheme: light)\"";
@@ -888,23 +907,25 @@ void HtmlDocVisitor::operator()(const DocFormula &f)
       }
       t << "<img class=\"formula";
       t << (bDisplay ? "Dsp" : "Inl");
-      if (visibility==Visibility::Light)     t << " light-mode-visible";
-      else if (visibility==Visibility::Dark) t << " dark-mode-visible";
+      if (visibility == Visibility::Light)
+        t << " light-mode-visible";
+      else if (visibility == Visibility::Dark)
+        t << " dark-mode-visible";
       t << "\" alt=\"" << filterQuotedCdataAttr(f.text()) << "\"" << " src=\"" << f.relPath() << f.name();
-      if (imgType==ImageType::Dark) t << "_dark";
+      if (imgType == ImageType::Dark) t << "_dark";
       t << extension;
-      if (formula && formula->width()!=-1)
+      if (formula && formula->width() != -1)
       {
         t << "\" width=\"";
         t << formula->width();
       }
-      if (formula && formula->height()!=-1)
+      if (formula && formula->height() != -1)
       {
         t << "\" height=\"";
         t << formula->height();
       }
       t << "\"/>";
-      if (visibility==Visibility::AutoDark || visibility==Visibility::AutoLight)
+      if (visibility == Visibility::AutoDark || visibility == Visibility::AutoLight)
       {
         t << "</picture>";
       }
@@ -912,25 +933,25 @@ void HtmlDocVisitor::operator()(const DocFormula &f)
     };
 
     auto colorStyle = Config_getEnum(HTML_COLORSTYLE);
-    switch(colorStyle)
+    switch (colorStyle)
     {
-      case HTML_COLORSTYLE_t::LIGHT:
-        m_t << writeFormula(ImageType::Light,Visibility::Always);
-        break;
-      case HTML_COLORSTYLE_t::DARK:
-        m_t << writeFormula(ImageType::Dark, Visibility::Always);
-        break;
-      case HTML_COLORSTYLE_t::AUTO_LIGHT:
-        m_t << writeFormula(ImageType::Light, Visibility::AutoLight);
-        break;
-      case HTML_COLORSTYLE_t::AUTO_DARK:
-        m_t << writeFormula(ImageType::Dark, Visibility::AutoDark);
-        break;
-      case HTML_COLORSTYLE_t::TOGGLE:
-        // write the image twice and use javascript (darkmode_toggle.js) to show only one of them
-        m_t << writeFormula(ImageType::Light,Visibility::Light);
-        m_t << writeFormula(ImageType::Dark, Visibility::Dark);
-        break;
+    case HTML_COLORSTYLE_t::LIGHT:
+      m_t << writeFormula(ImageType::Light, Visibility::Always);
+      break;
+    case HTML_COLORSTYLE_t::DARK:
+      m_t << writeFormula(ImageType::Dark, Visibility::Always);
+      break;
+    case HTML_COLORSTYLE_t::AUTO_LIGHT:
+      m_t << writeFormula(ImageType::Light, Visibility::AutoLight);
+      break;
+    case HTML_COLORSTYLE_t::AUTO_DARK:
+      m_t << writeFormula(ImageType::Dark, Visibility::AutoDark);
+      break;
+    case HTML_COLORSTYLE_t::TOGGLE:
+      // write the image twice and use javascript (darkmode_toggle.js) to show only one of them
+      m_t << writeFormula(ImageType::Light, Visibility::Light);
+      m_t << writeFormula(ImageType::Dark, Visibility::Dark);
+      break;
     }
   }
   if (bDisplay)
@@ -945,7 +966,7 @@ void HtmlDocVisitor::operator()(const DocIndexEntry &e)
   DString anchor = convertIndexWordToAnchor(e.entry());
   if (e.member())
   {
-    anchor.prepend(e.member()->anchor()+"_");
+    anchor.prepend(e.member()->anchor() + "_");
   }
   m_t << "<a id=\"" << anchor << "\" name=\"" << anchor << "\"></a>";
   //printf("*** DocIndexEntry: word='%s' scope='%s' member='%s'\n",
@@ -953,7 +974,7 @@ void HtmlDocVisitor::operator()(const DocIndexEntry &e)
   //       e.scope()  ? qPrint(e.scope()->name())  : "<null>",
   //       e.member() ? qPrint(e.member()->name()) : "<null>"
   //      );
-  Doxygen::indexList->addIndexItem(e.scope(),e.member(),anchor,e.entry());
+  Doxygen::indexList->addIndexItem(e.scope(), e.member(), anchor, e.entry());
 }
 
 void HtmlDocVisitor::operator()(const DocSimpleSectSep &)
@@ -968,7 +989,7 @@ void HtmlDocVisitor::operator()(const DocCite &cite)
   auto opt = cite.option();
   if (!cite.file().empty())
   {
-    if (!opt.noCite()) startLink(cite.ref(),cite.file(),cite.relPath(),cite.anchor());
+    if (!opt.noCite()) startLink(cite.ref(), cite.file(), cite.relPath(), cite.anchor());
     filter(cite.getText(), false, true);
     if (!opt.noCite()) endLink();
   }
@@ -1035,72 +1056,73 @@ void HtmlDocVisitor::operator()(const DocAutoListItem &li)
   if (m_hide) return;
   switch (li.itemNumber())
   {
-    case DocAutoList::Unchecked: // unchecked
-      m_t << "<li class=\"unchecked\">";
-      break;
-    case DocAutoList::Checked_x: // checked with x
-    case DocAutoList::Checked_X: // checked with X
-      m_t << "<li class=\"checked\">";
-      break;
-    default:
-      m_t << "<li>";
-      break;
+  case DocAutoList::Unchecked: // unchecked
+    m_t << "<li class=\"unchecked\">";
+    break;
+  case DocAutoList::Checked_x: // checked with x
+  case DocAutoList::Checked_X: // checked with X
+    m_t << "<li class=\"checked\">";
+    break;
+  default:
+    m_t << "<li>";
+    break;
   }
   visitChildren(li);
   m_t << "</li>";
   if (!li.isPreformatted()) m_t << "\n";
 }
 
-template<class Node>
-static bool holds_value(const Node *val,const DocNodeVariant &v)
+template <class Node>
+static bool holds_value(const Node *val, const DocNodeVariant &v)
 {
   bool b = std::visit([&](auto &&x) {
-      //printf("holds_value val=%s (%p) v=%s (%p)\n",
-      //        docNodeName(*val),(void*)val,docNodeName(v),(void *)&x);
-      return val==static_cast<const DocNode*>(&x);
-  }, v);
+    //printf("holds_value val=%s (%p) v=%s (%p)\n",
+    //        docNodeName(*val),(void*)val,docNodeName(v),(void *)&x);
+    return val == static_cast<const DocNode *>(&x);
+  },
+                      v);
   return b;
 }
 
-template<class T>
+template <class T>
 bool isFirstChildNode(const T *parent, const DocPara &node)
 {
-   return !parent->children().empty() && holds_value(&node,parent->children().front());
+  return !parent->children().empty() && holds_value(&node, parent->children().front());
 }
 
-template<class T>
+template <class T>
 bool isLastChildNode(const T *parent, const DocPara &node)
 {
-   return !parent->children().empty() && holds_value(&node,parent->children().back());
+  return !parent->children().empty() && holds_value(&node, parent->children().back());
 }
 
-bool isSeparatedParagraph(const DocSimpleSect &parent,const DocPara &par)
+bool isSeparatedParagraph(const DocSimpleSect &parent, const DocPara &par)
 {
   const DocNodeList &nodes = parent.children();
-  auto it = std::find_if(std::begin(nodes),std::end(nodes),[&par](const auto &n) { return holds_value(&par,n); });
-  if (it==std::end(nodes)) return false;
-  size_t count = parent.children().size();
-  auto isSeparator = [](auto &&it_) { return std::get_if<DocSimpleSectSep>(&(*it_))!=nullptr; };
-  if (count>1 && it==std::begin(nodes)) // it points to first node
+  auto               it    = std::find_if(std::begin(nodes), std::end(nodes), [&par](const auto &n) { return holds_value(&par, n); });
+  if (it == std::end(nodes)) return false;
+  size_t count       = parent.children().size();
+  auto   isSeparator = [](auto &&it_) { return std::get_if<DocSimpleSectSep>(&(*it_)) != nullptr; };
+  if (count > 1 && it == std::begin(nodes)) // it points to first node
   {
     return isSeparator(std::next(it));
   }
-  else if (count>1 && it==std::prev(std::end(nodes))) // it points to last node
+  else if (count > 1 && it == std::prev(std::end(nodes))) // it points to last node
   {
     return isSeparator(std::prev(it));
   }
-  else if (count>2 && it!=std::begin(nodes) && it!=std::prev(std::end(nodes))) // it points to intermediate node
+  else if (count > 2 && it != std::begin(nodes) && it != std::prev(std::end(nodes))) // it points to intermediate node
   {
     return isSeparator(std::prev(it)) && isSeparator(std::next(it));
   }
   return false;
 }
 
-static contexts_t getParagraphContext(const DocPara &p,bool &isFirst,bool &isLast)
+static contexts_t getParagraphContext(const DocPara &p, bool &isFirst, bool &isLast)
 {
-  contexts_t t=contexts_t::NONE;
-  isFirst=false;
-  isLast=false;
+  contexts_t t = contexts_t::NONE;
+  isFirst      = false;
+  isLast       = false;
   if (p.parent())
   {
     const auto &parBlock = std::get_if<DocParBlock>(p.parent());
@@ -1109,107 +1131,122 @@ static contexts_t getParagraphContext(const DocPara &p,bool &isFirst,bool &isLas
       // hierarchy: node N -> para -> parblock -> para
       // adapt return value to kind of N
       const DocNodeVariant *p3 = nullptr;
-      if (::parent(p.parent()) && ::parent(::parent(p.parent())) )
+      if (::parent(p.parent()) && ::parent(::parent(p.parent())))
       {
         p3 = ::parent(::parent(p.parent()));
       }
-      isFirst=isFirstChildNode(parBlock,p);
-      isLast =isLastChildNode (parBlock,p);
-      bool isLI = p3!=nullptr && holds_one_of_alternatives<DocHtmlListItem,DocSecRefItem>(*p3);
-      bool isDD = p3!=nullptr && holds_one_of_alternatives<DocHtmlDescData,DocXRefItem,DocSimpleSect>(*p3);
-      bool isTD = p3!=nullptr && holds_one_of_alternatives<DocHtmlCell,DocParamList>(*p3);
-      t=contexts_t::NONE;
+      isFirst   = isFirstChildNode(parBlock, p);
+      isLast    = isLastChildNode(parBlock, p);
+      bool isLI = p3 != nullptr && holds_one_of_alternatives<DocHtmlListItem, DocSecRefItem>(*p3);
+      bool isDD = p3 != nullptr && holds_one_of_alternatives<DocHtmlDescData, DocXRefItem, DocSimpleSect>(*p3);
+      bool isTD = p3 != nullptr && holds_one_of_alternatives<DocHtmlCell, DocParamList>(*p3);
+      t         = contexts_t::NONE;
       if (isFirst)
       {
-        if (isLI) t=contexts_t::STARTLI; else if (isDD) t=contexts_t::STARTDD; else if (isTD) t=contexts_t::STARTTD;
+        if (isLI)
+          t = contexts_t::STARTLI;
+        else if (isDD)
+          t = contexts_t::STARTDD;
+        else if (isTD)
+          t = contexts_t::STARTTD;
       }
       if (isLast)
       {
-        if (isLI) t=contexts_t::ENDLI;   else if (isDD) t=contexts_t::ENDDD;   else if (isTD) t=contexts_t::ENDTD;
+        if (isLI)
+          t = contexts_t::ENDLI;
+        else if (isDD)
+          t = contexts_t::ENDDD;
+        else if (isTD)
+          t = contexts_t::ENDTD;
       }
       if (!isFirst && !isLast)
       {
-        if (isLI) t=contexts_t::INTERLI; else if (isDD) t=contexts_t::INTERDD; else if (isTD) t=contexts_t::INTERTD;
+        if (isLI)
+          t = contexts_t::INTERLI;
+        else if (isDD)
+          t = contexts_t::INTERDD;
+        else if (isTD)
+          t = contexts_t::INTERTD;
       }
       return t;
     }
     const auto &docAutoListItem = std::get_if<DocAutoListItem>(p.parent());
     if (docAutoListItem)
     {
-      isFirst=isFirstChildNode(docAutoListItem,p);
-      isLast =isLastChildNode (docAutoListItem,p);
-      t=contexts_t::STARTLI; // not used
+      isFirst = isFirstChildNode(docAutoListItem, p);
+      isLast  = isLastChildNode(docAutoListItem, p);
+      t       = contexts_t::STARTLI; // not used
       return t;
     }
     const auto &docSimpleListItem = std::get_if<DocSimpleListItem>(p.parent());
     if (docSimpleListItem)
     {
-      isFirst=true;
-      isLast =true;
-      t=contexts_t::STARTLI; // not used
+      isFirst = true;
+      isLast  = true;
+      t       = contexts_t::STARTLI; // not used
       return t;
     }
     const auto &docParamList = std::get_if<DocParamList>(p.parent());
     if (docParamList)
     {
-      isFirst=true;
-      isLast =true;
-      t=contexts_t::STARTLI; // not used
+      isFirst = true;
+      isLast  = true;
+      t       = contexts_t::STARTLI; // not used
       return t;
     }
     const auto &docHtmlListItem = std::get_if<DocHtmlListItem>(p.parent());
     if (docHtmlListItem)
     {
-      isFirst=isFirstChildNode(docHtmlListItem,p);
-      isLast =isLastChildNode (docHtmlListItem,p);
-      if (isFirst) t=contexts_t::STARTLI;
-      if (isLast)  t=contexts_t::ENDLI;
+      isFirst = isFirstChildNode(docHtmlListItem, p);
+      isLast  = isLastChildNode(docHtmlListItem, p);
+      if (isFirst) t = contexts_t::STARTLI;
+      if (isLast) t = contexts_t::ENDLI;
       if (!isFirst && !isLast) t = contexts_t::INTERLI;
       return t;
     }
     const auto &docSecRefItem = std::get_if<DocSecRefItem>(p.parent());
     if (docSecRefItem)
     {
-      isFirst=isFirstChildNode(docSecRefItem,p);
-      isLast =isLastChildNode (docSecRefItem,p);
-      if (isFirst) t=contexts_t::STARTLI;
-      if (isLast)  t=contexts_t::ENDLI;
+      isFirst = isFirstChildNode(docSecRefItem, p);
+      isLast  = isLastChildNode(docSecRefItem, p);
+      if (isFirst) t = contexts_t::STARTLI;
+      if (isLast) t = contexts_t::ENDLI;
       if (!isFirst && !isLast) t = contexts_t::INTERLI;
       return t;
     }
     const auto &docHtmlDescData = std::get_if<DocHtmlDescData>(p.parent());
     if (docHtmlDescData)
     {
-      isFirst=isFirstChildNode(docHtmlDescData,p);
-      isLast =isLastChildNode (docHtmlDescData,p);
-      if (isFirst) t=contexts_t::STARTDD;
-      if (isLast)  t=contexts_t::ENDDD;
+      isFirst = isFirstChildNode(docHtmlDescData, p);
+      isLast  = isLastChildNode(docHtmlDescData, p);
+      if (isFirst) t = contexts_t::STARTDD;
+      if (isLast) t = contexts_t::ENDDD;
       if (!isFirst && !isLast) t = contexts_t::INTERDD;
       return t;
     }
     const auto &docXRefItem = std::get_if<DocXRefItem>(p.parent());
     if (docXRefItem)
     {
-      isFirst=isFirstChildNode(docXRefItem,p);
-      isLast =isLastChildNode (docXRefItem,p);
-      if (isFirst) t=contexts_t::STARTDD;
-      if (isLast)  t=contexts_t::ENDDD;
+      isFirst = isFirstChildNode(docXRefItem, p);
+      isLast  = isLastChildNode(docXRefItem, p);
+      if (isFirst) t = contexts_t::STARTDD;
+      if (isLast) t = contexts_t::ENDDD;
       if (!isFirst && !isLast) t = contexts_t::INTERDD;
       return t;
     }
     const auto &docSimpleSect = std::get_if<DocSimpleSect>(p.parent());
     if (docSimpleSect)
     {
-      isFirst=isFirstChildNode(docSimpleSect,p);
-      isLast =isLastChildNode (docSimpleSect,p);
-      if (isFirst) t=contexts_t::STARTDD;
-      if (isLast)  t=contexts_t::ENDDD;
-      if (isSeparatedParagraph(*docSimpleSect,p))
-        // if the paragraph is enclosed with separators it will
-        // be included in <dd>..</dd> so avoid addition paragraph
-        // markers
+      isFirst = isFirstChildNode(docSimpleSect, p);
+      isLast  = isLastChildNode(docSimpleSect, p);
+      if (isFirst) t = contexts_t::STARTDD;
+      if (isLast) t = contexts_t::ENDDD;
+      if (isSeparatedParagraph(*docSimpleSect, p))
+      // if the paragraph is enclosed with separators it will
+      // be included in <dd>..</dd> so avoid addition paragraph
+      // markers
       {
-        isFirst=isLast=true;
+        isFirst = isLast = true;
       }
       if (!isFirst && !isLast) t = contexts_t::INTERDD;
       return t;
@@ -1217,10 +1254,10 @@ static contexts_t getParagraphContext(const DocPara &p,bool &isFirst,bool &isLas
     const auto &docHtmlCell = std::get_if<DocHtmlCell>(p.parent());
     if (docHtmlCell)
     {
-      isFirst=isFirstChildNode(docHtmlCell,p);
-      isLast =isLastChildNode (docHtmlCell,p);
-      if (isFirst) t=contexts_t::STARTTD;
-      if (isLast)  t=contexts_t::ENDTD;
+      isFirst = isFirstChildNode(docHtmlCell, p);
+      isLast  = isLastChildNode(docHtmlCell, p);
+      if (isFirst) t = contexts_t::STARTTD;
+      if (isLast) t = contexts_t::ENDTD;
       if (!isFirst && !isLast) t = contexts_t::INTERTD;
       return t;
     }
@@ -1234,19 +1271,18 @@ static bool determineIfNeedsTag(const DocPara &p)
   if (p.parent())
   {
     if (holds_one_of_alternatives<DocSection,
-                         DocInternal,
-                         DocHtmlListItem,
-                         DocHtmlDescData,
-                         DocHtmlCell,
-                         DocSimpleListItem,
-                         DocAutoListItem,
-                         DocSimpleSect,
-                         DocXRefItem,
-                         DocHtmlBlockQuote,
-                         DocParBlock,
-                         DocHtmlDetails,
-                         DocHtmlSummary
-                         >(*p.parent()))
+                                  DocInternal,
+                                  DocHtmlListItem,
+                                  DocHtmlDescData,
+                                  DocHtmlCell,
+                                  DocSimpleListItem,
+                                  DocAutoListItem,
+                                  DocSimpleSect,
+                                  DocXRefItem,
+                                  DocHtmlBlockQuote,
+                                  DocParBlock,
+                                  DocHtmlDetails,
+                                  DocHtmlSummary>(*p.parent()))
     {
       needsTag = true;
     }
@@ -1265,7 +1301,7 @@ void HtmlDocVisitor::operator()(const DocPara &p)
   //printf("> DocPara\n");
   //dumpDocNodeList(p.children());
 
-  bool needsTag = determineIfNeedsTag(p);
+  bool needsTag       = determineIfNeedsTag(p);
   //printf("  needsTag=%d\n",needsTag);
   bool needsTagBefore = needsTag;
   bool needsTagAfter  = needsTag;
@@ -1275,9 +1311,9 @@ void HtmlDocVisitor::operator()(const DocPara &p)
   // paragraph and we don't need to do it here
   if (!p.children().empty())
   {
-    auto it = std::find_if(std::begin(p.children()),std::end(p.children()),
+    auto it = std::find_if(std::begin(p.children()), std::end(p.children()),
                            [](const auto &node) { return !isInvisibleNode(node); });
-    if (it!=std::end(p.children()))
+    if (it != std::end(p.children()))
     {
       const DocNodeVariant &n = *it;
       if (mustBeOutsideParagraph(n))
@@ -1290,11 +1326,11 @@ void HtmlDocVisitor::operator()(const DocPara &p)
   // check if this paragraph is the first or last or intermediate child of a <li> or <dd>.
   // this allows us to mark the tag with a special class so we can
   // fix the otherwise ugly spacing.
-  bool isFirst = false;
-  bool isLast  = false;
-  contexts_t t = getParagraphContext(p,isFirst,isLast);
+  bool       isFirst = false;
+  bool       isLast  = false;
+  contexts_t t       = getParagraphContext(p, isFirst, isLast);
   //printf("startPara first=%d last=%d\n",isFirst,isLast);
-  if (isFirst && isLast) needsTagBefore=false;
+  if (isFirst && isLast) needsTagBefore = false;
 
   //printf("  needsTagBefore=%d\n",needsTagBefore);
   // write the paragraph tag (if needed)
@@ -1326,7 +1362,7 @@ void HtmlDocVisitor::operator()(const DocPara &p)
         // stop searching if we found a node that is visible
         break;
       }
-      if (it==std::begin(p.children()))
+      if (it == std::begin(p.children()))
       {
         // stop searching if we are at the beginning of the list
         break;
@@ -1339,7 +1375,7 @@ void HtmlDocVisitor::operator()(const DocPara &p)
   }
 
   //printf("endPara first=%d last=%d\n",isFirst,isLast);
-  if (isFirst && isLast) needsTagAfter=false;
+  if (isFirst && isLast) needsTagAfter = false;
 
   //printf("  needsTagAfter=%d\n",needsTagAfter);
   if (needsTagAfter) m_t << "</p>\n";
@@ -1359,48 +1395,64 @@ void HtmlDocVisitor::operator()(const DocSimpleSect &s)
   if (m_hide) return;
   forceEndParagraph(s);
   m_t << "<dl class=\"section " << s.typeString() << "\"><dt>";
-  switch(s.type())
+  switch (s.type())
   {
-    case DocSimpleSect::See:
-      m_t << theTranslator->trSeeAlso(); break;
-    case DocSimpleSect::Return:
-      m_t << theTranslator->trReturns(); break;
-    case DocSimpleSect::Author:
-      m_t << theTranslator->trAuthor(true,true); break;
-    case DocSimpleSect::Authors:
-      m_t << theTranslator->trAuthor(true,false); break;
-    case DocSimpleSect::Version:
-      m_t << theTranslator->trVersion(); break;
-    case DocSimpleSect::Since:
-      m_t << theTranslator->trSince(); break;
-    case DocSimpleSect::Date:
-      m_t << theTranslator->trDate(); break;
-    case DocSimpleSect::Note:
-      m_t << theTranslator->trNote(); break;
-    case DocSimpleSect::Warning:
-      m_t << theTranslator->trWarning(); break;
-    case DocSimpleSect::Pre:
-      m_t << theTranslator->trPrecondition(); break;
-    case DocSimpleSect::Post:
-      m_t << theTranslator->trPostcondition(); break;
-    case DocSimpleSect::Copyright:
-      m_t << theTranslator->trCopyright(); break;
-    case DocSimpleSect::Invar:
-      m_t << theTranslator->trInvariant(); break;
-    case DocSimpleSect::Remark:
-      m_t << theTranslator->trRemarks(); break;
-    case DocSimpleSect::Attention:
-      m_t << theTranslator->trAttention(); break;
-    case DocSimpleSect::Important:
-      m_t << theTranslator->trImportant(); break;
-    case DocSimpleSect::User: break;
-    case DocSimpleSect::Rcs: break;
-    case DocSimpleSect::Unknown:  break;
+  case DocSimpleSect::See:
+    m_t << theTranslator->trSeeAlso();
+    break;
+  case DocSimpleSect::Return:
+    m_t << theTranslator->trReturns();
+    break;
+  case DocSimpleSect::Author:
+    m_t << theTranslator->trAuthor(true, true);
+    break;
+  case DocSimpleSect::Authors:
+    m_t << theTranslator->trAuthor(true, false);
+    break;
+  case DocSimpleSect::Version:
+    m_t << theTranslator->trVersion();
+    break;
+  case DocSimpleSect::Since:
+    m_t << theTranslator->trSince();
+    break;
+  case DocSimpleSect::Date:
+    m_t << theTranslator->trDate();
+    break;
+  case DocSimpleSect::Note:
+    m_t << theTranslator->trNote();
+    break;
+  case DocSimpleSect::Warning:
+    m_t << theTranslator->trWarning();
+    break;
+  case DocSimpleSect::Pre:
+    m_t << theTranslator->trPrecondition();
+    break;
+  case DocSimpleSect::Post:
+    m_t << theTranslator->trPostcondition();
+    break;
+  case DocSimpleSect::Copyright:
+    m_t << theTranslator->trCopyright();
+    break;
+  case DocSimpleSect::Invar:
+    m_t << theTranslator->trInvariant();
+    break;
+  case DocSimpleSect::Remark:
+    m_t << theTranslator->trRemarks();
+    break;
+  case DocSimpleSect::Attention:
+    m_t << theTranslator->trAttention();
+    break;
+  case DocSimpleSect::Important:
+    m_t << theTranslator->trImportant();
+    break;
+  case DocSimpleSect::User: break;
+  case DocSimpleSect::Rcs: break;
+  case DocSimpleSect::Unknown: break;
   }
 
   if (s.title())
   {
-    std::visit(*this,*s.title());
+    std::visit(*this, *s.title());
   }
   m_t << "</dt><dd>";
   visitChildren(s);
@@ -1432,7 +1484,7 @@ void HtmlDocVisitor::operator()(const DocSimpleListItem &li)
   m_t << "<li>";
   if (li.paragraph())
   {
-    visit(*this,*li.paragraph());
+    visit(*this, *li.paragraph());
   }
   m_t << "</li>";
   if (!li.isPreformatted()) m_t << "\n";
@@ -1447,7 +1499,7 @@ void HtmlDocVisitor::operator()(const DocSection &s)
   m_t << "\"></a>\n";
   if (s.title())
   {
-    std::visit(*this,*s.title());
+    std::visit(*this, *s.title());
   }
   m_t << "</h" << s.level() << ">\n";
   visitChildren(s);
@@ -1458,7 +1510,7 @@ void HtmlDocVisitor::operator()(const DocHtmlList &s)
 {
   if (m_hide) return;
   forceEndParagraph(s);
-  if (s.type()==DocHtmlList::Ordered)
+  if (s.type() == DocHtmlList::Ordered)
   {
     m_t << "<ol" << s.attribs().toString();
   }
@@ -1468,7 +1520,7 @@ void HtmlDocVisitor::operator()(const DocHtmlList &s)
   }
   m_t << ">\n";
   visitChildren(s);
-  if (s.type()==DocHtmlList::Ordered)
+  if (s.type() == DocHtmlList::Ordered)
   {
     m_t << "</ol>";
   }
@@ -1541,7 +1593,7 @@ void HtmlDocVisitor::operator()(const DocHtmlTable &t)
   }
   if (t.caption())
   {
-    std::visit(*this,*t.caption());
+    std::visit(*this, *t.caption());
   }
   visitChildren(t);
   m_t << "</table>\n";
@@ -1568,7 +1620,10 @@ void HtmlDocVisitor::operator()(const DocHtmlCell &c)
     m_t << "<td" << c.attribs().toString() << ">";
   }
   visitChildren(c);
-  if (c.isHeading()) m_t << "</th>"; else m_t << "</td>";
+  if (c.isHeading())
+    m_t << "</th>";
+  else
+    m_t << "</td>";
 }
 
 void HtmlDocVisitor::operator()(const DocHtmlCaption &c)
@@ -1594,8 +1649,8 @@ void HtmlDocVisitor::operator()(const DocHRef &href)
   }
   else
   {
-    DString url = correctURL(href.url(),href.relPath());
-    m_t << "<a href=\"" << convertToHtml(url)  << "\""
+    DString url = correctURL(href.url(), href.relPath());
+    m_t << "<a href=\"" << convertToHtml(url) << "\""
         << href.attribs().toString() << ">";
   }
   visitChildren(href);
@@ -1618,7 +1673,7 @@ void HtmlDocVisitor::operator()(const DocHtmlDetails &d)
   auto summary = d.summary();
   if (summary)
   {
-    std::visit(*this,*summary);
+    std::visit(*this, *summary);
   }
   visitChildren(d);
   m_t << "</details>\n";
@@ -1637,50 +1692,50 @@ void HtmlDocVisitor::operator()(const DocHtmlHeader &header)
 
 void HtmlDocVisitor::operator()(const DocImage &img)
 {
-  if (img.type()==DocImage::Html)
+  if (img.type() == DocImage::Html)
   {
-    bool inlineImage = img.isInlineImage();
-    bool typeSVG = img.isSVG();
-    DString url = img.url();
+    bool    inlineImage = img.isInlineImage();
+    bool    typeSVG     = img.isSVG();
+    DString url         = img.url();
 
     if (!inlineImage)
     {
       forceEndParagraph(img);
     }
     if (m_hide) return;
-    DString baseName=stripPath(img.name());
+    DString baseName = stripPath(img.name());
     if (!inlineImage) m_t << "<div class=\"image\">\n";
     DString sizeAttribs;
     if (!img.width().empty())
     {
-      sizeAttribs+=" width=\""+img.width()+"\"";
+      sizeAttribs += " width=\"" + img.width() + "\"";
     }
     if (!img.height().empty()) // link to local file
     {
-      sizeAttribs+=" height=\""+img.height()+"\"";
+      sizeAttribs += " height=\"" + img.height() + "\"";
     }
     // 16 cases: url.empty() | typeSVG | inlineImage | img.hasCaption()
 
     HtmlAttribList attribs = img.attribs();
     if (typeSVG)
     {
-      attribs.mergeAttribute("style","pointer-events: none;");
+      attribs.mergeAttribute("style", "pointer-events: none;");
     }
     DString alt;
     DString attrs = attribs.toString(&alt);
     DString src;
     if (url.empty())
     {
-      src = img.relPath()+img.name();
+      src = img.relPath() + img.name();
     }
     else
     {
-      src = correctURL(url,img.relPath());
+      src = correctURL(url, img.relPath());
     }
     if (typeSVG && !inlineImage && !src.startsWith("http://") && !src.startsWith("https://"))
     {
       m_t << "<object type=\"image/svg+xml\" data=\"" << convertToHtml(src)
-        << "\"" << sizeAttribs << attrs;
+          << "\"" << sizeAttribs << attrs;
       if (inlineImage)
       {
         // skip closing tag
@@ -1707,7 +1762,7 @@ void HtmlDocVisitor::operator()(const DocImage &img)
       if (inlineImage)
       {
         m_t << " title=\"";
-        m_insideTitle=true;
+        m_insideTitle = true;
       }
       else
       {
@@ -1726,7 +1781,7 @@ void HtmlDocVisitor::operator()(const DocImage &img)
       if (inlineImage)
       {
         m_t << "\"/>";
-        m_insideTitle=false;
+        m_insideTitle = false;
       }
       else // end <div class="caption">
       {
@@ -1748,18 +1803,18 @@ void HtmlDocVisitor::operator()(const DocDotFile &df)
 {
   if (m_hide) return;
   forceEndParagraph(df);
-  bool exists = false;
+  bool        exists = false;
   std::string inBuf;
-  if (readInputFile(df.file(),inBuf))
+  if (readInputFile(df.file(), inBuf))
   {
-    auto fileName = writeInlineGraph(Config_getString(HTML_OUTPUT)+"/"+stripPath(df.file())+"_", // baseName
-                                     ".dot",                                                     // extension
-                                     inBuf,                                                      // contents
+    auto fileName = writeInlineGraph(Config_getString(HTML_OUTPUT) + "/" + stripPath(df.file()) + "_", // baseName
+                                     ".dot",                                                           // extension
+                                     inBuf,                                                            // contents
                                      exists);
     if (!fileName.empty())
     {
       m_t << "<div class=\"dotgraph\">\n";
-      writeDotFile(fileName,df.relPath(),df.context(),df.srcFile(),df.srcLine(),!exists);
+      writeDotFile(fileName, df.relPath(), df.context(), df.srcFile(), df.srcLine(), !exists);
       if (df.hasCaption())
       {
         m_t << "<div class=\"caption\">\n";
@@ -1770,7 +1825,7 @@ void HtmlDocVisitor::operator()(const DocDotFile &df)
         m_t << "</div>\n";
       }
       m_t << "</div>\n";
-  }
+    }
   }
   forceStartParagraph(df);
 }
@@ -1779,18 +1834,18 @@ void HtmlDocVisitor::operator()(const DocMscFile &df)
 {
   if (m_hide) return;
   forceEndParagraph(df);
-  bool exists = false;
+  bool        exists = false;
   std::string inBuf;
-  if (readInputFile(df.file(),inBuf))
+  if (readInputFile(df.file(), inBuf))
   {
-    auto fileName = writeInlineGraph(Config_getString(HTML_OUTPUT)+"/"+stripPath(df.file())+"_", // baseName
-                                     ".msc",                                                     // extension
-                                     inBuf,                                                      // contents
-                                      exists);
+    auto fileName = writeInlineGraph(Config_getString(HTML_OUTPUT) + "/" + stripPath(df.file()) + "_", // baseName
+                                     ".msc",                                                           // extension
+                                     inBuf,                                                            // contents
+                                     exists);
     if (!fileName.empty())
     {
       m_t << "<div class=\"mscgraph\">\n";
-      writeMscFile(fileName,df.relPath(),df.context(),df.srcFile(),df.srcLine(),!exists);
+      writeMscFile(fileName, df.relPath(), df.context(), df.srcFile(), df.srcLine(), !exists);
       if (df.hasCaption())
       {
         m_t << "<div class=\"caption\">\n";
@@ -1810,18 +1865,18 @@ void HtmlDocVisitor::operator()(const DocDiaFile &df)
 {
   if (m_hide) return;
   forceEndParagraph(df);
-  bool exists = false;
+  bool        exists = false;
   std::string inBuf;
-  if (readInputFile(df.file(),inBuf,ReadInputFileOptions().setFilter(false).setBinary(true)))
+  if (readInputFile(df.file(), inBuf, ReadInputFileOptions().setFilter(false).setBinary(true)))
   {
-    auto fileName = writeInlineGraph(Config_getString(HTML_OUTPUT)+"/"+stripPath(df.file())+"_", // baseName
-                                     ".dia",                                                     // extension
-                                     inBuf,                                                      // contents
+    auto fileName = writeInlineGraph(Config_getString(HTML_OUTPUT) + "/" + stripPath(df.file()) + "_", // baseName
+                                     ".dia",                                                           // extension
+                                     inBuf,                                                            // contents
                                      exists);
     if (!fileName.empty())
     {
       m_t << "<div class=\"diagraph\">\n";
-      writeDiaFile(fileName,df.relPath(),df.context(),df.srcFile(),df.srcLine(),!exists);
+      writeDiaFile(fileName, df.relPath(), df.context(), df.srcFile(), df.srcLine(), !exists);
       if (df.hasCaption())
       {
         m_t << "<div class=\"caption\">\n";
@@ -1840,24 +1895,24 @@ void HtmlDocVisitor::operator()(const DocDiaFile &df)
 void HtmlDocVisitor::operator()(const DocPlantUmlFile &df)
 {
   if (m_hide) return;
-  if (!Config_getBool(DOT_CLEANUP)) copyFile(df.file(),Config_getString(HTML_OUTPUT)+"/"+stripPath(df.file()));
+  if (!Config_getBool(DOT_CLEANUP)) copyFile(df.file(), Config_getString(HTML_OUTPUT) + "/" + stripPath(df.file()));
   forceEndParagraph(df);
-  DString htmlOutput = Config_getString(HTML_OUTPUT);
-  DString imgExt = getDotImageExtension();
-  PlantumlManager::OutputFormat format = PlantumlManager::PUML_BITMAP; // default : PUML_BITMAP
-  if (imgExt=="svg")
+  DString                       htmlOutput = Config_getString(HTML_OUTPUT);
+  DString                       imgExt     = getDotImageExtension();
+  PlantumlManager::OutputFormat format     = PlantumlManager::PUML_BITMAP; // default : PUML_BITMAP
+  if (imgExt == "svg")
   {
     format = PlantumlManager::PUML_SVG;
   }
   std::string inBuf;
-  readInputFile(df.file(),inBuf);
-  auto baseNameVector = PlantumlManager::instance().writePlantUMLSource(htmlOutput,DString(),
-                                    inBuf,format,DString(),df.srcFile(),df.srcLine(),false);
-  for (const auto &bName: baseNameVector)
+  readInputFile(df.file(), inBuf);
+  auto baseNameVector = PlantumlManager::instance().writePlantUMLSource(htmlOutput, DString(),
+                                                                        inBuf, format, DString(), df.srcFile(), df.srcLine(), false);
+  for (const auto &bName : baseNameVector)
   {
-    DString baseName=makeBaseName(bName,".pu");
+    DString baseName = makeBaseName(bName, ".pu");
     m_t << "<div class=\"plantumlgraph\">\n";
-    writePlantUMLFile(baseName,df.relPath(),DString(),df.srcFile(),df.srcLine());
+    writePlantUMLFile(baseName, df.relPath(), DString(), df.srcFile(), df.srcLine());
     if (df.hasCaption())
     {
       m_t << "<div class=\"caption\">\n";
@@ -1875,19 +1930,19 @@ void HtmlDocVisitor::operator()(const DocPlantUmlFile &df)
 void HtmlDocVisitor::operator()(const DocMermaidFile &df)
 {
   if (m_hide) return;
-  if (!Config_getBool(DOT_CLEANUP)) copyFile(df.file(),Config_getString(HTML_OUTPUT)+"/"+stripPath(df.file()));
+  if (!Config_getBool(DOT_CLEANUP)) copyFile(df.file(), Config_getString(HTML_OUTPUT) + "/" + stripPath(df.file()));
   forceEndParagraph(df);
-  if (Config_getEnum(MERMAID_RENDER_MODE)==MERMAID_RENDER_MODE_t::CLI)
+  if (Config_getEnum(MERMAID_RENDER_MODE) == MERMAID_RENDER_MODE_t::CLI)
   {
     std::string inBuf;
-    readInputFile(df.file(),inBuf);
-    auto htmlOutput   = Config_getString(HTML_OUTPUT);
-    auto outputFormat = MermaidManager::OutputFormat::HTML;
-    auto imageFormat  = MermaidManager::convertToImageFormat(outputFormat);
-    DString baseName = MermaidManager::instance().writeMermaidSource(htmlOutput,DString(),
-                                      inBuf,imageFormat,df.srcFile(),df.srcLine());
+    readInputFile(df.file(), inBuf);
+    auto    htmlOutput   = Config_getString(HTML_OUTPUT);
+    auto    outputFormat = MermaidManager::OutputFormat::HTML;
+    auto    imageFormat  = MermaidManager::convertToImageFormat(outputFormat);
+    DString baseName     = MermaidManager::instance().writeMermaidSource(htmlOutput, DString(),
+                                                                         inBuf, imageFormat, df.srcFile(), df.srcLine());
     m_t << "<div class=\"mermaidgraph\">\n";
-    writeMermaidFile(baseName,df.relPath(),DString(),df.srcFile(),df.srcLine());
+    writeMermaidFile(baseName, df.relPath(), DString(), df.srcFile(), df.srcLine());
     if (df.hasCaption())
     {
       m_t << "<div class=\"caption\">\n";
@@ -1903,7 +1958,7 @@ void HtmlDocVisitor::operator()(const DocMermaidFile &df)
   {
     // CLIENT_SIDE or AUTO: embed mermaid source for client-side rendering
     std::string inBuf;
-    readInputFile(df.file(),inBuf);
+    readInputFile(df.file(), inBuf);
     m_t << "<div class=\"mermaidgraph\">\n";
     m_t << "<pre class=\"mermaid\">\n";
     m_t << convertToHtml(inBuf);
@@ -1925,7 +1980,7 @@ void HtmlDocVisitor::operator()(const DocMermaidFile &df)
 void HtmlDocVisitor::operator()(const DocLink &lnk)
 {
   if (m_hide) return;
-  startLink(lnk.ref(),lnk.file(),lnk.relPath(),lnk.anchor());
+  startLink(lnk.ref(), lnk.file(), lnk.relPath(), lnk.anchor());
   visitChildren(lnk);
   endLink();
 }
@@ -1937,7 +1992,7 @@ void HtmlDocVisitor::operator()(const DocRef &ref)
   {
     // when ref.isSubPage()==true we use ref.file() for HTML and
     // ref.anchor() for LaTeX/RTF
-    startLink(ref.ref(),ref.file(),ref.relPath(),ref.isSubPage() ? DString() : ref.anchor(), ref.targetTitle());
+    startLink(ref.ref(), ref.file(), ref.relPath(), ref.isSubPage() ? DString() : ref.anchor(), ref.targetTitle());
   }
   if (!ref.hasLinkText()) filter(ref.targetTitle());
   visitChildren(ref);
@@ -1951,7 +2006,7 @@ void HtmlDocVisitor::operator()(const DocSecRefItem &ref)
   if (!ref.file().empty())
   {
     m_t << "<li>";
-    startLink(ref.ref(),ref.file(),ref.relPath(),ref.isSubPage() ? DString() : ref.anchor());
+    startLink(ref.ref(), ref.file(), ref.relPath(), ref.isSubPage() ? DString() : ref.anchor());
   }
   visitChildren(ref);
   if (!ref.file().empty())
@@ -1979,26 +2034,26 @@ void HtmlDocVisitor::operator()(const DocParamSect &s)
   forceEndParagraph(s);
   DString className;
   DString heading;
-  switch(s.type())
+  switch (s.type())
   {
-    case DocParamSect::Param:
-      heading=theTranslator->trParameters();
-      className="params";
-      break;
-    case DocParamSect::RetVal:
-      heading=theTranslator->trReturnValues();
-      className="retval";
-      break;
-    case DocParamSect::Exception:
-      heading=theTranslator->trExceptions();
-      className="exception";
-      break;
-    case DocParamSect::TemplateParam:
-      heading=theTranslator->trTemplateParameters();
-      className="tparams";
-      break;
-    default:
-      ASSERT(0);
+  case DocParamSect::Param:
+    heading   = theTranslator->trParameters();
+    className = "params";
+    break;
+  case DocParamSect::RetVal:
+    heading   = theTranslator->trReturnValues();
+    className = "retval";
+    break;
+  case DocParamSect::Exception:
+    heading   = theTranslator->trExceptions();
+    className = "exception";
+    break;
+  case DocParamSect::TemplateParam:
+    heading   = theTranslator->trTemplateParameters();
+    className = "tparams";
+    break;
+  default:
+    ASSERT(0);
   }
   m_t << "<dl class=\"" << className << "\"><dt>";
   m_t << heading;
@@ -2026,18 +2081,18 @@ void HtmlDocVisitor::operator()(const DocParamList &pl)
   if (sect && sect->hasInOutSpecifier())
   {
     m_t << "<td class=\"paramdir\">";
-    if (pl.direction()!=DocParamSect::Unspecified)
+    if (pl.direction() != DocParamSect::Unspecified)
     {
       m_t << "[";
-      if (pl.direction()==DocParamSect::In)
+      if (pl.direction() == DocParamSect::In)
       {
         m_t << "in";
       }
-      else if (pl.direction()==DocParamSect::Out)
+      else if (pl.direction() == DocParamSect::Out)
       {
         m_t << "out";
       }
-      else if (pl.direction()==DocParamSect::InOut)
+      else if (pl.direction() == DocParamSect::InOut)
       {
         m_t << "in,out";
       }
@@ -2050,21 +2105,24 @@ void HtmlDocVisitor::operator()(const DocParamList &pl)
     m_t << "<td class=\"paramtype\">";
     for (const auto &type : pl.paramTypes())
     {
-      std::visit(*this,type);
+      std::visit(*this, type);
     }
     m_t << "</td>";
   }
   m_t << "<td class=\"paramname\">";
-  bool first=true;
+  bool first = true;
   for (const auto &param : pl.parameters())
   {
-    if (!first) m_t << ","; else first=false;
-    std::visit(*this,param);
+    if (!first)
+      m_t << ",";
+    else
+      first = false;
+    std::visit(*this, param);
   }
   m_t << "</td><td>";
   for (const auto &par : pl.paragraphs())
   {
-    std::visit(*this,par);
+    std::visit(*this, par);
   }
   m_t << "</td></tr>\n";
 }
@@ -2075,8 +2133,8 @@ void HtmlDocVisitor::operator()(const DocXRefItem &x)
   if (x.title().empty()) return;
 
   forceEndParagraph(x);
-  bool anonymousEnum = x.file()=="@";
-  DString key = x.key();
+  bool    anonymousEnum = x.file() == "@";
+  DString key           = x.key();
   key.stripPrefix(doxygenList);
   if (!anonymousEnum)
   {
@@ -2102,7 +2160,7 @@ void HtmlDocVisitor::operator()(const DocXRefItem &x)
 void HtmlDocVisitor::operator()(const DocInternalRef &ref)
 {
   if (m_hide) return;
-  startLink(DString(),ref.file(),ref.relPath(),ref.anchor());
+  startLink(DString(), ref.file(), ref.relPath(), ref.anchor());
   visitChildren(ref);
   endLink();
   m_t << " ";
@@ -2129,7 +2187,7 @@ void HtmlDocVisitor::operator()(const DocVhdlFlow &vf)
   if (VhdlDocGen::getFlowMember()) // use VHDL flow chart creator
   {
     forceEndParagraph(vf);
-    DString fname=FlowChart::convertNameToFileName();
+    DString fname = FlowChart::convertNameToFileName();
     m_t << "<p>";
     m_t << theTranslator->trFlowchart();
     m_t << " ";
@@ -2160,42 +2218,49 @@ void HtmlDocVisitor::operator()(const DocParBlock &pb)
 void HtmlDocVisitor::filter(const DString &str, bool retainNewline, bool citeEntry)
 {
   if (str.empty()) return;
-  const char *p=str.data();
+  const char *p = str.data();
   while (*p)
   {
-    char c=*p++;
-    switch(c)
+    char c = *p++;
+    switch (c)
     {
-      case '\n': if(retainNewline) m_t << "<br/>"; m_t << c; break;
-      case '<':  m_t << "&lt;"; break;
-      case '>':  m_t << "&gt;"; break;
-      case '&':  // possibility to have a special symbol
-        if (!citeEntry) {m_t << "&amp;"; break;}
-        p = HtmlEntityMapper::instance().writeHtmlEntity(
-            m_t,
-            p-1,
-            [](HtmlEntityMapper::SymType symType) { return HtmlEntityMapper::instance().html(symType); },
-            "&amp;");
+    case '\n':
+      if (retainNewline) m_t << "<br/>";
+      m_t << c;
+      break;
+    case '<': m_t << "&lt;"; break;
+    case '>': m_t << "&gt;"; break;
+    case '&': // possibility to have a special symbol
+      if (!citeEntry)
+      {
+        m_t << "&amp;";
         break;
-      case '\\':
-        if ((*p == '(') || (*p == ')') || (*p == '[') || (*p == ']'))
-          m_t << "\\&zwj;" << *p++;
-        else
-          m_t << c;
-        break;
-      default:
-        {
-          uint8_t uc = static_cast<uint8_t>(c);
-          if (uc<32 && !isspace(c)) // non-printable control characters
-          {
-            m_t << "&#x24" << hex[uc>>4] << hex[uc&0xF] << ";";
-          }
-          else
-          {
-            m_t << c;
-          }
-        }
-        break;
+      }
+      p = HtmlEntityMapper::instance().writeHtmlEntity(
+        m_t,
+        p - 1,
+        [](HtmlEntityMapper::SymType symType) { return HtmlEntityMapper::instance().html(symType); },
+        "&amp;");
+      break;
+    case '\\':
+      if ((*p == '(') || (*p == ')') || (*p == '[') || (*p == ']'))
+        m_t << "\\&zwj;" << *p++;
+      else
+        m_t << c;
+      break;
+    default:
+    {
+      uint8_t uc = static_cast<uint8_t>(c);
+      if (uc < 32 && !isspace(c)) // non-printable control characters
+      {
+        m_t << "&#x24" << hex[uc >> 4] << hex[uc & 0xF] << ";";
+      }
+      else
+      {
+        m_t << c;
+      }
+    }
+    break;
     }
   }
 }
@@ -2206,51 +2271,51 @@ DString HtmlDocVisitor::filterQuotedCdataAttr(const DString &str)
 {
   if (str.empty()) return str;
   DString result;
-  result.reserve(str.length()+8);
-  const char *p=str.data();
+  result.reserve(str.length() + 8);
+  const char *p = str.data();
   while (*p)
   {
-    char c=*p++;
-    switch(c)
+    char c = *p++;
+    switch (c)
     {
-      case '&':  result+="&amp;"; break;
-      case '"':  result+="&quot;"; break;
-      case '<':  result+="&lt;"; break;
-      case '>':  result+="&gt;"; break;
-      case '\\':
-        if ((*p == '(') || (*p == ')') || (*p == '[') || (*p == ']'))
-        {
-          result+="\\&zwj;";
-          result+=*p++;
-        }
-        else
-        {
-          result+=c;
-        }
-        break;
-      default:
-        {
-          uint8_t uc = static_cast<uint8_t>(c);
-          if (uc<32 && !isspace(c)) // non-printable control characters
-          {
-            result+="&#x24";
-            result+=hex[uc>>4];
-            result+=hex[uc&0xF];
-            result+=";";
-          }
-          else
-          {
-            result+=c;
-          }
-        }
-        break;
+    case '&': result += "&amp;"; break;
+    case '"': result += "&quot;"; break;
+    case '<': result += "&lt;"; break;
+    case '>': result += "&gt;"; break;
+    case '\\':
+      if ((*p == '(') || (*p == ')') || (*p == '[') || (*p == ']'))
+      {
+        result += "\\&zwj;";
+        result += *p++;
+      }
+      else
+      {
+        result += c;
+      }
+      break;
+    default:
+    {
+      uint8_t uc = static_cast<uint8_t>(c);
+      if (uc < 32 && !isspace(c)) // non-printable control characters
+      {
+        result += "&#x24";
+        result += hex[uc >> 4];
+        result += hex[uc & 0xF];
+        result += ";";
+      }
+      else
+      {
+        result += c;
+      }
+    }
+    break;
     }
   }
   return result;
 }
 
-void HtmlDocVisitor::startLink(const DString &ref,const DString &file,
-                               const DString &relPath,const DString &anchor,
+void HtmlDocVisitor::startLink(const DString &ref, const DString &file,
+                               const DString &relPath, const DString &anchor,
                                const DString &tooltip)
 {
   //printf("HtmlDocVisitor: file=%s anchor=%s\n",qPrint(file),qPrint(anchor));
@@ -2266,8 +2331,8 @@ void HtmlDocVisitor::startLink(const DString &ref,const DString &file,
   m_t << "href=\"";
   DString fn = file;
   addHtmlExtensionIfMissing(fn);
-  m_t << createHtmlUrl(relPath,ref,
-                       m_fileName == Config_getString(HTML_OUTPUT)+"/"+fn,
+  m_t << createHtmlUrl(relPath, ref,
+                       m_fileName == Config_getString(HTML_OUTPUT) + "/" + fn,
                        fn,
                        anchor);
   m_t << "\"";
@@ -2280,48 +2345,48 @@ void HtmlDocVisitor::endLink()
   m_t << "</a>";
 }
 
-void HtmlDocVisitor::writeDotFile(const DString &fileName,const DString &relPath,
-                                  const DString &context,const DString &srcFile,int srcLine,bool newFile)
+void HtmlDocVisitor::writeDotFile(const DString &fileName, const DString &relPath,
+                                  const DString &context, const DString &srcFile, int srcLine, bool newFile)
 {
-  DString baseName=makeBaseName(fileName,".dot");
+  DString baseName = makeBaseName(fileName, ".dot");
   baseName.prepend("dot_");
   DString outDir = Config_getString(HTML_OUTPUT);
-  if (newFile) writeDotGraphFromFile(fileName,outDir,baseName,GraphOutputFormat::BITMAP,srcFile,srcLine,true);
-  writeDotImageMapFromFile(m_t,fileName,outDir,relPath,baseName,context,-1,srcFile,srcLine,newFile);
+  if (newFile) writeDotGraphFromFile(fileName, outDir, baseName, GraphOutputFormat::BITMAP, srcFile, srcLine, true);
+  writeDotImageMapFromFile(m_t, fileName, outDir, relPath, baseName, context, -1, srcFile, srcLine, newFile);
 }
 
-void HtmlDocVisitor::writeMscFile(const DString &fileName,const DString &relPath,
-                                  const DString &context,const DString &srcFile,int srcLine, bool newFile)
+void HtmlDocVisitor::writeMscFile(const DString &fileName, const DString &relPath,
+                                  const DString &context, const DString &srcFile, int srcLine, bool newFile)
 {
-  DString baseName=makeBaseName(fileName,".msc");
+  DString baseName = makeBaseName(fileName, ".msc");
   baseName.prepend("msc_");
-  DString outDir = Config_getString(HTML_OUTPUT);
-  DString imgExt = getDotImageExtension();
-  MscOutputFormat mscFormat = imgExt=="svg" ? MscOutputFormat::SVG : MscOutputFormat::BITMAP;
-  if (newFile) writeMscGraphFromFile(fileName,outDir,baseName,mscFormat,srcFile,srcLine,true);
-  writeMscImageMapFromFile(m_t,fileName,outDir,relPath,baseName,context,mscFormat,srcFile,srcLine);
+  DString         outDir    = Config_getString(HTML_OUTPUT);
+  DString         imgExt    = getDotImageExtension();
+  MscOutputFormat mscFormat = imgExt == "svg" ? MscOutputFormat::SVG : MscOutputFormat::BITMAP;
+  if (newFile) writeMscGraphFromFile(fileName, outDir, baseName, mscFormat, srcFile, srcLine, true);
+  writeMscImageMapFromFile(m_t, fileName, outDir, relPath, baseName, context, mscFormat, srcFile, srcLine);
 }
 
 void HtmlDocVisitor::writeDiaFile(const DString &fileName, const DString &relPath,
-                                  const DString &,const DString &srcFile,int srcLine, bool newFile)
+                                  const DString &, const DString &srcFile, int srcLine, bool newFile)
 {
-  DString baseName=makeBaseName(fileName,".dia");
+  DString baseName = makeBaseName(fileName, ".dia");
   baseName.prepend("dia_");
   DString outDir = Config_getString(HTML_OUTPUT);
-  if (newFile) writeDiaGraphFromFile(fileName,outDir,baseName,DiaOutputFormat::BITMAP,srcFile,srcLine,true);
+  if (newFile) writeDiaGraphFromFile(fileName, outDir, baseName, DiaOutputFormat::BITMAP, srcFile, srcLine, true);
 
   m_t << "<img src=\"" << relPath << baseName << ".png" << "\" />\n";
 }
 
 void HtmlDocVisitor::writePlantUMLFile(const DString &fileName, const DString &relPath,
-                                       const DString &,const DString &/* srcFile */,int /* srcLine */)
+                                       const DString &, const DString & /* srcFile */, int /* srcLine */)
 {
-  DString baseName=makeBaseName(fileName,".pu");
-  DString outDir = Config_getString(HTML_OUTPUT);
-  DString imgExt = getDotImageExtension();
-  if (imgExt=="svg")
+  DString baseName = makeBaseName(fileName, ".pu");
+  DString outDir   = Config_getString(HTML_OUTPUT);
+  DString imgExt   = getDotImageExtension();
+  if (imgExt == "svg")
   {
-    PlantumlManager::instance().generatePlantUMLOutput(fileName,outDir,PlantumlManager::PUML_SVG,true);
+    PlantumlManager::instance().generatePlantUMLOutput(fileName, outDir, PlantumlManager::PUML_SVG, true);
     //m_t << "<iframe scrolling=\"no\" frameborder=\"0\" src=\"" << relPath << baseName << ".svg" << "\" />\n";
     //m_t << "<p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p>";
     //m_t << "</iframe>\n";
@@ -2329,20 +2394,20 @@ void HtmlDocVisitor::writePlantUMLFile(const DString &fileName, const DString &r
   }
   else
   {
-    PlantumlManager::instance().generatePlantUMLOutput(fileName,outDir,PlantumlManager::PUML_BITMAP,true);
+    PlantumlManager::instance().generatePlantUMLOutput(fileName, outDir, PlantumlManager::PUML_BITMAP, true);
     m_t << "<img src=\"" << relPath << baseName << ".png" << "\" />\n";
   }
 }
 
 void HtmlDocVisitor::writeMermaidFile(const DString &fileName, const DString &relPath,
-                                      const DString &,const DString &/* srcFile */,int /* srcLine */)
+                                      const DString &, const DString & /* srcFile */, int /* srcLine */)
 {
-  auto baseName     = makeBaseName(fileName,".mmd");
+  auto baseName     = makeBaseName(fileName, ".mmd");
   auto outDir       = Config_getString(HTML_OUTPUT);
   auto outputFormat = MermaidManager::OutputFormat::HTML;
   auto imageFormat  = MermaidManager::convertToImageFormat(outputFormat);
   auto imgExt       = MermaidManager::imageExtension(imageFormat);
-  MermaidManager::instance().generateMermaidOutput(fileName,outDir,imageFormat,true);
+  MermaidManager::instance().generateMermaidOutput(fileName, outDir, imageFormat, true);
   if (imageFormat == MermaidManager::ImageFormat::SVG)
   {
     m_t << "<object type=\"image/svg+xml\" data=\"" << relPath << baseName << "." << imgExt << "\"></object>\n";
@@ -2358,34 +2423,33 @@ void HtmlDocVisitor::writeMermaidFile(const DString &fileName, const DString &re
     must be located outside of a paragraph, i.e. it is a center, div, or pre tag.
     See also bug746162.
  */
-static bool insideStyleChangeThatIsOutsideParagraph(const DocPara *para,
+static bool insideStyleChangeThatIsOutsideParagraph(const DocPara              *para,
                                                     DocNodeList::const_iterator it)
 {
   //printf("insideStyleChangeThatIsOutputParagraph(index=%d)\n",nodeIndex);
-  int styleMask=0;
-  bool styleOutsideParagraph=false;
+  int  styleMask             = 0;
+  bool styleOutsideParagraph = false;
   while (!styleOutsideParagraph)
   {
-    const DocNodeVariant *n = &(*it);
+    const DocNodeVariant *n  = &(*it);
     const DocStyleChange *sc = std::get_if<DocStyleChange>(n);
     if (sc)
     {
       if (!sc->enable()) // remember styles that has been closed already
       {
-        styleMask|=static_cast<int>(sc->style());
+        styleMask |= static_cast<int>(sc->style());
       }
-      bool paraStyle = sc->style()==DocStyleChange::Center ||
-                       sc->style()==DocStyleChange::Div    ||
-                       sc->style()==DocStyleChange::Preformatted;
+      bool paraStyle = sc->style() == DocStyleChange::Center ||
+                       sc->style() == DocStyleChange::Div ||
+                       sc->style() == DocStyleChange::Preformatted;
       //printf("Found style change %s enabled=%d\n",sc->styleString(),sc->enable());
-      if (sc->enable() && (styleMask&static_cast<int>(sc->style()))==0 && // style change that is still active
-          paraStyle
-         )
+      if (sc->enable() && (styleMask & static_cast<int>(sc->style())) == 0 && // style change that is still active
+          paraStyle)
       {
-        styleOutsideParagraph=true;
+        styleOutsideParagraph = true;
       }
     }
-    if (it!=std::begin(para->children()))
+    if (it != std::begin(para->children()))
     {
       --it;
     }
@@ -2401,10 +2465,10 @@ static bool insideStyleChangeThatIsOutsideParagraph(const DocPara *para,
  *  have to be outside of the paragraph. This method will forcefully end
  *  the current paragraph and forceStartParagraph() will restart it.
  */
-template<class Node>
+template <class Node>
 void HtmlDocVisitor::forceEndParagraph(const Node &n)
 {
-  const DocPara *para=std::get_if<DocPara>(n.parent());
+  const DocPara *para = std::get_if<DocPara>(n.parent());
   if (para)
   {
     const DocNodeList &children = para->children();
@@ -2412,17 +2476,17 @@ void HtmlDocVisitor::forceEndParagraph(const Node &n)
     //printf("forceEndParagraph\n");
     //dumpDocNodeList(children);
 
-    auto it = std::find_if(std::begin(children),std::end(children),
-        [&n](const auto &np) { return holds_value(&n,np); });
-    if (it==std::end(children))   return;
-    if (it==std::begin(children)) return; // first node in paragraph
-    it = std::prev(it);
-    bool found=false;
+    auto               it       = std::find_if(std::begin(children), std::end(children),
+                                               [&n](const auto &np) { return holds_value(&n, np); });
+    if (it == std::end(children)) return;
+    if (it == std::begin(children)) return; // first node in paragraph
+    it         = std::prev(it);
+    bool found = false;
     while (!found)
     {
       found = !isInvisibleNode(*it);
       if (found) break;
-      if (it!=std::begin(children))
+      if (it != std::begin(children))
       {
         --it;
       }
@@ -2434,15 +2498,15 @@ void HtmlDocVisitor::forceEndParagraph(const Node &n)
     if (!found) return; // first visible node in paragraph
     const DocNodeVariant &v = *it;
     if (mustBeOutsideParagraph(v)) return; // previous node already outside paragraph context
-    bool styleOutsideParagraph=false;
-    if (it!=std::begin(children))
+    bool styleOutsideParagraph = false;
+    if (it != std::begin(children))
     {
-      it = std::prev(it);
-      styleOutsideParagraph=insideStyleChangeThatIsOutsideParagraph(para,it);
+      it                    = std::prev(it);
+      styleOutsideParagraph = insideStyleChangeThatIsOutsideParagraph(para, it);
     }
     bool isFirst = false;
-    bool isLast = false;
-    getParagraphContext(*para,isFirst,isLast);
+    bool isLast  = false;
+    getParagraphContext(*para, isFirst, isLast);
     //printf("forceEnd first=%d last=%d styleOutsideParagraph=%d\n",isFirst,isLast,styleOutsideParagraph);
     if (isFirst && isLast) return;
     if (styleOutsideParagraph) return;
@@ -2456,30 +2520,29 @@ void HtmlDocVisitor::forceEndParagraph(const Node &n)
  *  have to be outside of the paragraph. This method will forcefully start
  *  the paragraph, that was previously ended by forceEndParagraph().
  */
-template<class Node>
+template <class Node>
 void HtmlDocVisitor::forceStartParagraph(const Node &n)
 {
   //printf("> forceStartParagraph(%s)\n",docNodeName(n));
-  const DocPara *para=nullptr;
+  const DocPara *para = nullptr;
   if (n.parent() && (para = std::get_if<DocPara>(n.parent()))) // if we are inside a paragraph
   {
     const DocNodeList &children = para->children();
 
-    auto it = std::find_if(std::begin(children),
-                           std::end(children),
-                           [&n](const auto &np)
-                           { return holds_value(&n,np); });
-    if (it==std::end(children)) return;
-    bool styleOutsideParagraph=insideStyleChangeThatIsOutsideParagraph(para,it);
+    auto               it       = std::find_if(std::begin(children),
+                                               std::end(children),
+                                               [&n](const auto &np) { return holds_value(&n, np); });
+    if (it == std::end(children)) return;
+    bool styleOutsideParagraph = insideStyleChangeThatIsOutsideParagraph(para, it);
     //printf("it=%s (%p) styleOutsideParagraph=%d\n",
     //    docNodeName(*it), (void *)&*it, styleOutsideParagraph);
     if (styleOutsideParagraph) return;
     it = std::next(it);
-    while (it!=std::end(children) && isInvisibleNode(*it))
+    while (it != std::end(children) && isInvisibleNode(*it))
     {
       ++it;
     }
-    if (it!=std::end(children))
+    if (it != std::end(children))
     {
       const DocNodeVariant &v = *it;
       if (mustBeOutsideParagraph(v)) return; // next element also outside paragraph
@@ -2490,13 +2553,12 @@ void HtmlDocVisitor::forceStartParagraph(const Node &n)
     }
 
     bool needsTag = true;
-    bool isFirst = false;
-    bool isLast = false;
-    getParagraphContext(*para,isFirst,isLast);
-    if (isFirst && isLast)  needsTag = false;
+    bool isFirst  = false;
+    bool isLast   = false;
+    getParagraphContext(*para, isFirst, isLast);
+    if (isFirst && isLast) needsTag = false;
     //printf("forceStart first=%d last=%d needsTag=%d\n",isFirst,isLast,needsTag);
 
     if (needsTag) m_t << "<p>";
   }
 }
-

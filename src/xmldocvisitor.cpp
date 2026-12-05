@@ -29,6 +29,7 @@
 #include "message.h"
 #include "outputgen.h"
 #include "parserintf.h"
+#include "presentdocinclude.h"
 #include "util.h"
 
 static void startSimpleSect(TextStream &t,const DocSimpleSect &s)
@@ -319,9 +320,13 @@ void XmlDocVisitor::operator()(const DocVerbatim &s)
           m_t << " filename=\"" << lang << "\">";
       else
           m_t << ">";
-      getCodeParser(lang).parseCode(m_ci,s.context(),s.text(),langExt,
-                                    Config_getBool(STRIP_CODE_COMMENTS),
-                                    CodeParserOptions().setExample(s.isExample(),s.exampleFile()));
+      presentDocInclude(m_t, m_ci, s.text(), m_langExt, s.godboltOptions(), 
+        [&langExt, &lang, &s, this](OutputCodeList &ci)
+        { 
+          getCodeParser(lang).parseCode(m_ci,s.context(),s.text(),langExt,
+                                        Config_getBool(STRIP_CODE_COMMENTS),
+                                        CodeParserOptions().setExample(s.isExample(),s.exampleFile()));
+        }, tagContent::No);
       m_t << "</programlisting>";
       break;
     case DocVerbatim::JavaDocLiteral:
@@ -415,7 +420,10 @@ void XmlDocVisitor::operator()(const DocInclude &inc)
          m_t << "<programlisting filename=\"" << inc.file() << "\">";
          FileInfo cfi( inc.file().str() );
          auto fd = createFileDef( cfi.dirPath(), cfi.fileName());
-         getCodeParser(inc.extension()).parseCode(m_ci,inc.context(),
+        presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(), 
+          [langExt, &fd, &inc, this](OutputCodeList &ci)
+          { 
+            getCodeParser(inc.extension()).parseCode(m_ci,inc.context(),
                                            inc.text(),
                                            langExt,
                                            inc.stripCodeComments(),
@@ -424,12 +432,16 @@ void XmlDocVisitor::operator()(const DocInclude &inc)
                                            .setFileDef(fd.get())
                                            .setInlineFragment(true)
                                                  );
+           }, tagContent::No);
          m_t << "</programlisting>";
       }
       break;
     case DocInclude::Include:
       m_t << "<programlisting filename=\"" << inc.file() << "\">";
-      getCodeParser(inc.extension()).parseCode(m_ci,inc.context(),
+      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(), 
+        [langExt, &inc, this](OutputCodeList &ci)
+        { 
+          getCodeParser(inc.extension()).parseCode(m_ci,inc.context(),
                                         inc.text(),
                                         langExt,
                                         inc.stripCodeComments(),
@@ -438,6 +450,7 @@ void XmlDocVisitor::operator()(const DocInclude &inc)
                                         .setInlineFragment(true)
                                         .setShowLineNumbers(false)
                                               );
+        }, tagContent::No);
       m_t << "</programlisting>";
       break;
     case DocInclude::DontInclude:
@@ -486,7 +499,10 @@ void XmlDocVisitor::operator()(const DocInclude &inc)
     case DocInclude::Snippet:
     case DocInclude::SnippetWithLines:
       m_t << "<programlisting filename=\"" << inc.file() << "\">";
-      CodeFragmentManager::instance().parseCodeFragment(m_ci,
+      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(), 
+        [this,&inc](OutputCodeList &ci)
+        { 
+          CodeFragmentManager::instance().parseCodeFragment(m_ci,
                                        inc.file(),
                                        inc.blockId(),
                                        inc.context(),
@@ -494,6 +510,7 @@ void XmlDocVisitor::operator()(const DocInclude &inc)
                                        inc.trimLeft(),
                                        inc.stripCodeComments()
                                       );
+        }, tagContent::No);
       m_t << "</programlisting>";
       break;
   }
