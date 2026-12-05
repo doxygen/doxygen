@@ -1773,8 +1773,8 @@ Token DocIndexEntry::parse()
           case CommandType::CMD_EXCLAMATION: m_entry+='!'; break;
           case CommandType::CMD_QUESTION: m_entry+='?';  break;
           default:
-               warn_doc_error(parser()->context.fileName,parser()->tokenizer.getLineNr(),"Unexpected command {} found as argument of \\addindex",
-                              parser()->context.token->name);
+               warn_doc_error(parser()->context.fileName,parser()->tokenizer.getLineNr(),"Unexpected command {}{} found as argument of \\addindex",
+                              (tok.value() == TokenRetval::TK_COMMAND_AT? '@' : '\\'),parser()->context.token->name);
                break;
         }
       break;
