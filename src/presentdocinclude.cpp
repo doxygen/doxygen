@@ -41,10 +41,12 @@ void presentDocInclude(
     }
     else
     {
-      ci.startCodeFragment("CompilerExplorer");
+      if (tag == tagContent::Yes)
+        ci.startCodeFragment("CompilerExplorer");
       parseCode(ci);
       t << CompilerExplorer::LinkHtml(clientState, text, extension);
-      ci.endCodeFragment("CompilerExplorer");
+      if (tag == tagContent::Yes)
+        ci.endCodeFragment("CompilerExplorer");
     }
   }
   else
