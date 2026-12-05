@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="namespacea_1_1b" kind="namespace" language="C++">
+    <compoundname>a::b</compoundname>
+    <innerclass refid="structa_1_1b_1_1_n" prot="public">a::b::N</innerclass>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="162__relatesalso__same__namespace_8cpp_1ad98af80df5ed488ec890045cd6278b9d" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>void</type>
+        <definition>void nested_func</definition>
+        <argsstring>(N &amp;)</argsstring>
+        <name>nested_func</name>
+        <qualifiedname>a::b::nested_func</qualifiedname>
+        <param>
+          <type><ref refid="structa_1_1b_1_1_n" kindref="compound">N</ref> &amp;</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Function related to the nested class. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="162_relatesalso_same_namespace.cpp" line="27" column="17" bodyfile="162_relatesalso_same_namespace.cpp" bodystart="27" bodyend="27"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="162_relatesalso_same_namespace.cpp" line="19" column="3"/>
+  </compounddef>
+</doxygen>
