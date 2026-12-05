@@ -1,0 +1,30 @@
+{
+  "sessions": [
+    {
+      "id": 1,
+      "language": "c++",
+      "source": "$$godbolt$$",
+      "compilers": [],
+      "executors": [
+        {
+          "compilerVisible": true,
+          "compilerOutputVisible": true,
+          "compiler": {
+            "id": "gsnapshot",
+            "options": "-lCatch2Main -std=c++23",
+            "libs": [
+              {
+                "name": "anyxx",
+                "ver": "081"
+              },
+              {
+                "name": "catch2",
+                "ver": "300-preview2"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

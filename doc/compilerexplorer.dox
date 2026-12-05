@@ -1,0 +1,228 @@
+/******************************************************************************
+ *
+ *
+ *
+ * Copyright (C) 1997-2015 by Dimitri van Heesch.
+ *
+ * Permission to use, copy, modify, and distribute this software and its
+ * documentation under the terms of the GNU General Public License is hereby
+ * granted. No representations are made about the suitability of this software
+ * for any purpose. It is provided "as is" without express or implied warranty.
+ * See the GNU General Public License for more details.
+ *
+ * Documents produced by Doxygen are derivative works derived from the
+ * input used in their production; they are not affected by this license.
+ *
+ */
+/*! \page compilerexplorerbridge Showing code on <em>Compiler Explorer</em>
+\tableofcontents{html,latex}
+
+This chapter covers:
+1. Why you may be interested in that topic.
+2. How to get this done
+
+\section whyitmaybeinteresting Why should I care?
+
+As an author of an open-source library, you want your code to be as accessible as possible. 
+It is therefore considered a "best practice" to provide examples of your library on <em>Compiler Explorer</em>.
+
+To do this, you can integrate your library into <em>Compiler Explorer</em> ([see here](https://github.com/compiler-explorer/compiler-explorer/blob/main/docs/AddingALibrary.md)).
+**If your library is not a single header, this step is a prerequisite for this feature to be used effectively!**
+
+Without this feature, you would have to include the code manually:
+
+<ol>
+<li> Copy example code into <em>Compiler Explorer</em>
+<li> Configure the desired settings
+<li> Create a permanent link (permalink)
+<li> Insert the link into your own documentation
+</ol>
+
+This is tedious, and keeping both the code and the corresponding link in sync is a real maintenance nightmare.
+
+Showing usage examples live, has become an integral part of daily workflows. See for example:
+<ol>
+<li> [CppReference](https://cppreference.com/cpp/meta/info), as well as
+<li> [Rust documentation](https://doc.rust-lang.org/rust-by-example/trait.html). 
+</ol>
+
+To ease that task, Doxygen has an integrated <em>Compiler Explorer Bridge</em>. 
+<ol>
+<li> This allows us to ensure that the code snippets in the documentation are tested and kept up to date. 
+<li> the code is sent to [Compiler Explorer](https://www.godbolt.org) using the environment you define directly within the source code via the <em>Compiler Explorer</em> configuration file (“Client State”) . So you are sure, the code runs under the condition you tested it!
+</ol>
+
+\section howtodo How to do?
+
+\subsection enableinddoxyfile \a Doxyfile settings
+
+First, you have to enable this feature in your \a Doxyfile:
+
+\verbatim
+COMPILER_EXPLORER = YES
+\endverbatim
+
+> [!NOTE]
+> If you have a custom build, you can disable this option with the CMake option `build_godbolt_bridge` `OFF`.
+
+\subsection simplehref Add a \\href for a \a \\code block to be executed on <em>Compiler Explorer</em>
+
+Now you are set up for the simplest way to show your code on <em>Compiler Explorer</em>:
+
+\verbatim
+ * \code{.cpp,compiler_explorer}
+ * // comment in a code block
+ * #include <print>
+ * int main() {
+ *  std::println("Hello world!");
+ * }
+ * \endcode
+\endverbatim
+
+will look like this:
+
+ * \code{.cpp,compiler_explorer}
+ * // comment in a code block
+ * #include <print>
+ * int main() {
+ *  std::println("Hello world!");
+ * }
+ * \endcode
+
+When you click on the <code>Run on Compiler Explorer</code> button, you see your code live!
+
+\subsection simpleiframe Embedding \a Compiler Explorer directly in the \a HTML page
+
+\verbatim
+ * \code{.cpp,compiler_explorer=iframe}
+ * // comment in a code block
+ * #include <print>
+ * int main() {
+ *  std::println("Hello world!");
+ * }
+ * \endcode
+\endverbatim
+
+will produce HTML code, which renders in the browser like this:
+
+ * \code{.cpp,compiler_explorer=iframe}
+ * // comment in a code block
+ * #include <print>
+ * int main() {
+ *  std::println("Hello world!");
+ * }
+ * \endcode
+
+
+\subsection useclientstate Specifying the build settings for the example code 
+
+So far our presented code was only dependent on the standard library. In real life, our code depends on our own and maybe on third-party libraries.
+Here we show an example from the [Any++](https://github.com/bitfactory-software/anyxx) library documentation.
+
+\verbatim
+ * \code{.cpp,compiler_explorer}
+ * #include <bit_factory/anyxx.hpp>
+ * #include <catch2/catch_test_macros.hpp>
+ * #include <string>
+ * 
+ * namespace {
+ * struct circle {
+ *   [[nodiscard]] std::string draw() const { return "Hello"; }
+ * };
+ * struct square {
+ *   [[nodiscard]] std::string draw() const { return "World"; }
+ * };
+ * 
+ * TRAIT(drawable, anyxx::dynamic_copyable, (FN(std::string, draw, (), const)))
+ * 
+ * void draw(std::stringstream& os,
+ *           std::vector<anyxx::any<drawable>> const& drawables) {
+ *   for (auto const& drawable : drawables) os << drawable.draw() << "\n";
+ * }
+ * 
+ * TEST_CASE("Showcase1") {
+ *   std::stringstream ss;
+ *   draw(ss, {circle{}, square{}});
+ *   CHECK(ss.str() == "Hello\nWorld\n");
+ * }
+ * }  // namespace
+ * \endcode
+\endverbatim
+
+The example has two external dependencies:
+- The one to <em>Any++</em> itself, and
+- to the unit testing framework (Catch2)[https://catch2.org/].
+
+To run these libraries on <em>Compiler Explorer</em>, they must be registered there. 
+This is an [easy task](https://github.com/compiler-explorer/compiler-explorer/blob/main/docs/AddingALibrary.md), especially easy for header only libraries.
+Most of the well-known libraries are already available there.
+
+We can tell \a Doxygen which libraries we want with a special \a JSON file describing the [Compiler Explorer Client State](https://github.com/compiler-explorer/compiler-explorer/blob/main/docs/API.md).
+The one <em>Any++</em> uses is this:
+\include{lineno} anyxx_ce.json
+For our purposes, only the build option and the libraries sections are relevant.
+- Line 14: `"options": "-lCatch2Main -std=c++23"`
+  - Link with the `main` provided by the \a Catch2 library.
+  - Use <em>C++ 23</em> standard. 
+- Line 17/18: Use Any++ Version 0.8.1
+- Line 21/22: Use Catch2 Version 3.0 preview 2
+
+The simplest way to get such a "Client State" is to set up the scene interactively and obtain a short link via "Share". 
+This short link can then be easily transformed into JSON via https://godbolt.org/api/shortlinkinfo/`last part of short link`. 
+
+This file is found on the COMPILER_EXPLORER_PATH, specified in the doxyfile like this:
+\code
+COMPILER_EXPLORER_PATH = ../examples
+\endcode
+We can now specify the <em>CompilerExplorer Client State</em> for our code example:
+\verbatim
+ * \code{.cpp,compiler_explorer=anyxx_ce.json}
+ * ...
+\endverbatim
+This is presented now with the well-known <em>Compiler Explorer</em> link:
+ * \code{.cpp,compiler_explorer=anyxx_ce}
+ * #include <bit_factory/anyxx.hpp>
+ * #include <catch2/catch_test_macros.hpp>
+ * #include <string>
+ * 
+ * namespace {
+ * struct circle {
+ *   [[nodiscard]] std::string draw() const { return "Hello"; }
+ * };
+ * struct square {
+ *   [[nodiscard]] std::string draw() const { return "World"; }
+ * };
+ * 
+ * TRAIT(drawable, anyxx::dynamic_copyable, (FN(std::string, draw, (), const)))
+ * 
+ * void draw(std::stringstream& os,
+ *           std::vector<anyxx::any<drawable>> const& drawables) {
+ *   for (auto const& drawable : drawables) os << drawable.draw() << "\n";
+ * }
+ * 
+ * TEST_CASE("Showcase1") {
+ *   std::stringstream ss;
+ *   draw(ss, {circle{}, square{}});
+ *   CHECK(ss.str() == "Hello\nWorld\n");
+ * }
+ * }  // namespace
+ * \endcode
+
+
+\subsection ensurecorrectsample Showing only correct code in your documentation
+
+
+While using \a \\code blocks is handy, the shown code is not compiled and run in your test suite. 
+To counter this problem, \a Doxygen provides the \ref cmdexample, \ref cmdinclude and \ref cmdsnippet 
+- \ref cmdexample 
+- \ref cmdinclude and 
+- \ref cmdsnippet 
+commands. 
+You can apply to these commands also the option <em>compiler_explorer[=param|{param[;param]]</em> to enable the <em>CompilerExplorer Bridge</em>. 
+
+\htmlonly
+Go to the <a href="markdown.html">next</a> section or return to the
+ <a href="index.html">index</a>.
+\endhtmlonly
+
+*/

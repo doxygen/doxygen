@@ -2307,7 +2307,7 @@ static void generateXMLForPage(PageDef *pd,TextStream &ti,bool isExample)
   if (isExample)
   {
     writeXMLDocBlock(t,pd->docFile(),pd->docLine(),pd,nullptr,
-        pd->documentation()+"\n\\include "+pd->name());
+        pd->documentation()+"\n\\include"+CompilerExplorer::asDoxygenOption(pd->getGodbolt())+" "+pd->name());
   }
   else
   {
