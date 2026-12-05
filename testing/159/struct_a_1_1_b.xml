@@ -17,7 +17,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="161_nested_class_template_definition.cpp" line="16" column="5" bodyfile="161_nested_class_template_definition.cpp" bodystart="16" bodyend="-1"/>
+        <location file="159_nested_class_template_definition.cpp" line="16" column="5" bodyfile="159_nested_class_template_definition.cpp" bodystart="16" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-attrib">
@@ -34,7 +34,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="161_nested_class_template_definition.cpp" line="17" column="9" bodyfile="161_nested_class_template_definition.cpp" bodystart="17" bodyend="-1"/>
+        <location file="159_nested_class_template_definition.cpp" line="17" column="9" bodyfile="159_nested_class_template_definition.cpp" bodystart="17" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -42,7 +42,7 @@
     </briefdescription>
     <detaileddescription>
     </detaileddescription>
-    <location file="161_nested_class_template_definition.cpp" line="14" column="1" bodyfile="161_nested_class_template_definition.cpp" bodystart="15" bodyend="19"/>
+    <location file="159_nested_class_template_definition.cpp" line="14" column="1" bodyfile="159_nested_class_template_definition.cpp" bodystart="15" bodyend="19"/>
     <listofallmembers>
       <member refid="struct_a_1_1_b_1aa9d9d23691d2ee724fd7be45021b061e" prot="public" virt="non-virtual">
         <scope>A::B</scope>
