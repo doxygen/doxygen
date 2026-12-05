@@ -398,7 +398,7 @@ void Expert::createGroups(const QDomElement &rootElem)
     if (groupElem.tagName() == SA("group"))
     {
       QString setting = groupElem.attribute(SA("setting"));
-      if (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1()))
+      if (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1().constData()))
       {
         GroupEntry group;
         group.name = groupElem.attribute(SA("name"));
@@ -454,7 +454,7 @@ void Expert::createGroups(const QDomElement &rootElem)
 void Expert::createOptionCard(GroupEntry &group, const QDomElement &child, const QString &mode)
 {
   QString setting = child.attribute(SA("setting"));
-  if (!setting.isEmpty() && !IS_SUPPORTED(setting.toLatin1())) return;
+  if (!setting.isEmpty() && !IS_SUPPORTED(setting.toLatin1().constData())) return;
 
   QString type = child.attribute(SA("type"));
   QString id   = child.attribute(SA("id"));
@@ -656,7 +656,7 @@ void Expert::wireDependencies()
         QString dependsOn = optElem.attribute(SA("depends"));
         QString id        = optElem.attribute(SA("id"));
         if (!dependsOn.isEmpty() &&
-            (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1())))
+            (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1().constData())))
         {
           Input *parentOption = m_options.value(dependsOn);
           Input *thisOption   = m_options.value(id);
@@ -1387,7 +1387,7 @@ void Expert::saveTopic(QTextStream &t,QDomElement &elem,TextCodecAdapter *codec,
     QString setting = childElem.attribute(SA("setting"));
     QString type = childElem.attribute(SA("type"));
     QString name = childElem.attribute(SA("id"));
-    if (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1()))
+    if (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1().constData()))
     {
       QHash<QString,Input*>::const_iterator i = m_options.find(name);
       if (i!=m_options.end())

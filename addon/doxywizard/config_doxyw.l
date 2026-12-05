@@ -309,7 +309,7 @@ static FILE *tryPath(const QString &path,const QString &fileName)
   QFileInfo fi(absName);
   if (fi.exists() && fi.isFile())
   {
-    FILE *f = fopen(absName.toLocal8Bit(),"r");
+    FILE *f = fopen(absName.toLocal8Bit().constData(),"r");
     if (f==nullptr)
       config_err("could not open file %s for reading\n",qPrintable(absName));
     else
@@ -621,7 +621,7 @@ static void substEnvVarsInString(QString &s)
   {
     l = match.capturedLength();
     //printf("Found environment var s.mid(%d,%d)='%s'\n",i+2,l-3,qPrintable(s.mid(i+2,l-3)));
-    QString env=g_codec->decode(getenv(s.mid(i+2,l-3).toLatin1()));
+    QString env=g_codec->decode(getenv(s.mid(i+2,l-3).toLatin1().constData()));
     substEnvVarsInString(env); // recursively expand variables if needed.
     s = s.left(i)+env+s.right(s.length()-i-l);
     p=i+env.length(); // next time start at the end of the expanded string
@@ -939,7 +939,7 @@ bool parseConfig(
 {
   yylineno = 1;
   config_open();
-  g_file = fopen(fileName.toLocal8Bit(),"r");
+  g_file = fopen(fileName.toLocal8Bit().constData(),"r");
   if (g_file==nullptr) return false;
 
   // reset all values

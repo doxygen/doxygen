@@ -53,7 +53,7 @@ class TextCodecAdapter
   public:
     TextCodecAdapter(const QByteArray &name)
     {
-      auto encodingOpt = QStringConverter::encodingForName(name);
+      auto encodingOpt = QStringConverter::encodingForName(name.constData());
       if (encodingOpt)
       {
         m_encoding = *encodingOpt;
