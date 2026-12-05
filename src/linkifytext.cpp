@@ -227,6 +227,79 @@ void linkifyText(const TextGeneratorIntf &out, const DString &text,
     }
     //printf("linkifyText word=%s matchWord=%s scope=%s\n",
     //    qPrint(word),qPrint(matchWord),scope ? qPrint(scope->name()) : "<none>");
+    SymbolResolver resolver(fileScope);
+    // A scope operator directly following a template argument list, as in D<T>::X, refers to a member
+    // of that (possibly dependent) type. When the class named before the matching '<' can be resolved,
+    // look X up in that class instead of in the current scope. In all other cases the regular lookup is kept.
+    size_t prefixEnd = newIndex; // end of the text before the scope operator, ignoring white space
+    while (prefixEnd>0 && isspace(static_cast<unsigned char>(txtStr.at(prefixEnd-1)))) prefixEnd--;
+    auto endsWithWord = [&](size_t end,const char *w,size_t len)
+    {
+      if (end<len || txtStr.compare(end-len,len,w)!=0) return false;
+      if (end>len)
+      {
+        unsigned char c = static_cast<unsigned char>(txtStr.at(end-len-1));
+        if (isalnum(c) || c=='_' || c>=0x80) return false; // not a whole word
+      }
+      return true;
+    };
+    if (!insideString && !found && matchLen>2 && txtStr.at(newIndex)==':' && txtStr.at(newIndex+1)==':' &&
+        prefixEnd>1 && txtStr.at(prefixEnd-1)=='>' && txtStr.at(prefixEnd-2)!='-')
+    {
+      const ClassDef *prefixCd = nullptr;
+      size_t j = prefixEnd-1;
+      int depth = 0;      // nesting of <...>
+      int parenDepth = 0; // nesting of (...), '>' inside parentheses is an operator and not counted
+      for (;;)
+      {
+        char c = txtStr.at(j);
+        if (c==';' || c=='{' || c=='}') { j = std::string::npos; break; }
+        if (c==')') parenDepth++;
+        else if (c=='(')
+        {
+          if (parenDepth==0) { j = std::string::npos; break; } // unmatched '(', stop
+          parenDepth--;
+        }
+        else if (parenDepth==0)
+        {
+          if (c=='>')
+          {
+            bool isArrow = j>0 && txtStr.at(j-1)=='-';
+            bool isCompare = j+1<txtStr.length() && txtStr.at(j+1)=='=';
+            size_t k = j;
+            while (k>0 && isspace(static_cast<unsigned char>(txtStr.at(k-1)))) k--;
+            bool isOperator = endsWithWord(k,"operator",8);
+            if (!isArrow && !isCompare && !isOperator) depth++;
+          }
+          else if (c=='<' && --depth==0) break;
+        }
+        if (j==0) { j = std::string::npos; break; }
+        j--;
+      }
+      if (j!=std::string::npos)
+      {
+        size_t e = j;
+        while (e>0 && isspace(static_cast<unsigned char>(txtStr.at(e-1)))) e--;
+        size_t b = e;
+        while (b>0 && (isalnum(static_cast<unsigned char>(txtStr.at(b-1))) || txtStr.at(b-1)=='_' || txtStr.at(b-1)==':' ||
+                       static_cast<unsigned char>(txtStr.at(b-1))>=0x80)) b--;
+        size_t pb = b;
+        while (pb>0 && isspace(static_cast<unsigned char>(txtStr.at(pb-1)))) pb--;
+        // a name that starts with '::' or follows 'template' is not resolvable here, e.g. A<int>::C<T>::X
+        bool qualified = endsWithWord(pb,"template",8);
+        if (b<e && txtStr.at(b)!=':' && !qualified) prefixCd = resolver.resolveClass(scope,DString(txtStr.substr(b,e-b)));
+      }
+      if (prefixCd && prefixCd!=scope)
+      {
+        // only use the prefixed name if it can be found, otherwise keep the regular lookup
+        DString candidate = prefixCd->name()+matchWord;
+        SymbolResolver probe(fileScope);
+        if (getClass(candidate) || getClass(candidate+"-p") || getConcept(candidate) || probe.resolveSymbol(scope,candidate))
+        {
+          matchWord = candidate;
+        }
+      }
+    }
     if (!insideString && !found)
     {
       const ClassDef     *cd=nullptr;
@@ -234,7 +307,6 @@ void linkifyText(const TextGeneratorIntf &out, const DString &text,
       const Definition   *d=nullptr;
       //printf("** Match word '%s'\n",qPrint(matchWord));
 
-      SymbolResolver resolver(fileScope);
       cd=resolver.resolveClass(scope,matchWord);
       const MemberDef *typeDef = resolver.getTypedef();
       if (typeDef) // First look at typedef then class, see bug 584184.
