@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_explicit_test" kind="struct" language="C++" prot="public">
+    <compoundname>ExplicitTest</compoundname>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="struct_explicit_test_1a74535d8231f1ed167e058cb81f206c0a" prot="public" static="no" const="no" explicit="yes" inline="no" virt="non-virtual">
+        <type/>
+        <definition>ExplicitTest::ExplicitTest</definition>
+        <argsstring>(int)</argsstring>
+        <name>ExplicitTest</name>
+        <qualifiedname>ExplicitTest::ExplicitTest</qualifiedname>
+        <param>
+          <type>int</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>plain explicit constructor </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="160_explicit_condition.cpp" line="8" column="12"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_explicit_test_1a42a96b809e9730ecae3c87003e4b4705" prot="public" static="no" const="no" explicit="yes" inline="no" virt="non-virtual">
+        <type/>
+        <definition>ExplicitTest::ExplicitTest</definition>
+        <argsstring>(long)</argsstring>
+        <name>ExplicitTest</name>
+        <qualifiedname>ExplicitTest::ExplicitTest</qualifiedname>
+        <param>
+          <type>long</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>conditionally explicit constructor </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="160_explicit_condition.cpp" line="10" column="13"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_explicit_test_1a05717067ed5337656a7e0653b6cbf72b" prot="public" static="no" const="no" explicit="yes" inline="no" virt="non-virtual">
+        <type/>
+        <definition>ExplicitTest::ExplicitTest</definition>
+        <argsstring>(char)</argsstring>
+        <name>ExplicitTest</name>
+        <qualifiedname>ExplicitTest::ExplicitTest</qualifiedname>
+        <param>
+          <type>char</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>conditionally explicit constructor with a string in the condition </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="160_explicit_condition.cpp" line="12" column="13"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_explicit_test_1a39c8e44b4a55290af3137f19f3b831bc" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type/>
+        <definition>ExplicitTest::ExplicitTest</definition>
+        <argsstring>(short)</argsstring>
+        <name>ExplicitTest</name>
+        <qualifiedname>ExplicitTest::ExplicitTest</qualifiedname>
+        <param>
+          <type>short</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>explicit(false) constructor </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="160_explicit_condition.cpp" line="14" column="19"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_explicit_test_1add3fcad626acb8e66b6d4cd9abb491a0" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type/>
+        <definition>ExplicitTest::operator bool</definition>
+        <argsstring>() const</argsstring>
+        <name>operator bool</name>
+        <qualifiedname>ExplicitTest::operator bool</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>explicit(false) conversion operator </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="160_explicit_condition.cpp" line="16" column="19"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>A test struct </para>
+    </detaileddescription>
+    <location file="160_explicit_condition.cpp" line="5" column="1" bodyfile="160_explicit_condition.cpp" bodystart="6" bodyend="17"/>
+    <listofallmembers>
+      <member refid="struct_explicit_test_1a74535d8231f1ed167e058cb81f206c0a" prot="public" virt="non-virtual">
+        <scope>ExplicitTest</scope>
+        <name>ExplicitTest</name>
+      </member>
+      <member refid="struct_explicit_test_1a42a96b809e9730ecae3c87003e4b4705" prot="public" virt="non-virtual">
+        <scope>ExplicitTest</scope>
+        <name>ExplicitTest</name>
+      </member>
+      <member refid="struct_explicit_test_1a05717067ed5337656a7e0653b6cbf72b" prot="public" virt="non-virtual">
+        <scope>ExplicitTest</scope>
+        <name>ExplicitTest</name>
+      </member>
+      <member refid="struct_explicit_test_1a39c8e44b4a55290af3137f19f3b831bc" prot="public" virt="non-virtual">
+        <scope>ExplicitTest</scope>
+        <name>ExplicitTest</name>
+      </member>
+      <member refid="struct_explicit_test_1add3fcad626acb8e66b6d4cd9abb491a0" prot="public" virt="non-virtual">
+        <scope>ExplicitTest</scope>
+        <name>operator bool</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

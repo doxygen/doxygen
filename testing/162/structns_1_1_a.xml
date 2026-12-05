@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="structns_1_1_a" kind="struct" language="C++" prot="public">
+    <compoundname>ns::A</compoundname>
+    <sectiondef kind="related">
+      <memberdef kind="function" id="structns_1_1_a_1a1eb6f7fe36a94feba775355f264a7578" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>void</type>
+        <definition>void make_impl</definition>
+        <argsstring>(A &amp;)</argsstring>
+        <name>make_impl</name>
+        <qualifiedname>ns::A::make_impl</qualifiedname>
+        <param>
+          <type><ref refid="structns_1_1_a" kindref="compound">A</ref> &amp;</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Function related to class <ref refid="structns_1_1_a" kindref="compound">A</ref>. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="162_relatesalso_same_namespace.cpp" line="14" column="15" bodyfile="162_relatesalso_same_namespace.cpp" bodystart="14" bodyend="14"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para><ref refid="structns_1_1_a" kindref="compound">A</ref> class </para>
+    </detaileddescription>
+    <location file="162_relatesalso_same_namespace.cpp" line="9" column="3" bodyfile="162_relatesalso_same_namespace.cpp" bodystart="9" bodyend="9"/>
+    <listofallmembers>
+      <member refid="structns_1_1_a_1a1eb6f7fe36a94feba775355f264a7578" prot="public" virt="non-virtual">
+        <scope>ns::A</scope>
+        <name>make_impl</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

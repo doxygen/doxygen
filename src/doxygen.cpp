@@ -7528,7 +7528,17 @@ static void findMember(const Entry *root,
             auto mmd = toMemberDefMutable(md.get());
 
             // also insert the member as an alias in the parent's scope, so it can be referenced also without cd's scope
-            insertMemberAlias(cd->getOuterScope(),md.get());
+            // for \relatesalso the function is also documented in its own scope, so do not
+            // add an alias to that same scope as well, as this would list the function twice
+            const Definition *outerScope = cd->getOuterScope();
+            bool sameScopeAsFunction = root->relatesType==RelatesType::Duplicate &&
+                                       outerScope && root->parent() && root->parent()->section.isNamespace() &&
+                                       outerScope->definitionType()==Definition::TypeNamespace &&
+                                       outerScope->name()==root->parent()->name;
+            if (!sameScopeAsFunction)
+            {
+              insertMemberAlias(cd->getOuterScope(),md.get());
+            }
 
             // we still have the problem that
             // MemberDef::writeDocumentation() in memberdef.cpp
