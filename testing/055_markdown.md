@@ -29,3 +29,7 @@ Dashes in links shouldn't cause out-of-bounds assertions:
 ## Markdown in HTML
 
 <h3>**Header3** blah _blah_ `blah`</h3>
+
+\anchor markdown_reference
+
+**see \ref markdown_reference for more information**

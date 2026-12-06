@@ -827,6 +827,10 @@ size_t Markdown::Private::findEmphasisChar(std::string_view data, char c, size_t
           i++;
         }
       }
+      else if (size_t endPos = isSpecialCommand(data.substr(i),i); endPos>0)
+      {
+        i+=endPos;
+      }
       else if (i+1<size && isIdChar(data[i+1])) // @cmd, stop processing, see bug 690385
       {
         return 0;
