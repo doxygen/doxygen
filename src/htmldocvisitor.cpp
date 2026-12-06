@@ -1152,8 +1152,8 @@ static contexts_t getParagraphContext(const DocPara &p,bool &isFirst,bool &isLas
     const auto &docParamList = std::get_if<DocParamList>(p.parent());
     if (docParamList)
     {
-      isFirst=holds_value(&p,docParamList->paragraphs().front());
-      isLast =holds_value(&p,docParamList->paragraphs().back());
+      isFirst=p.isFirst();
+      isLast =p.isLast();
       if (isFirst) t=contexts_t::STARTTD;
       if (isLast)  t=contexts_t::ENDTD;
       if (!isFirst && !isLast) t=contexts_t::INTERTD;

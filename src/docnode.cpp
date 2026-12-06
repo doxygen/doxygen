@@ -3510,20 +3510,6 @@ Token DocParamList::parseXml(const DString &paramName)
       m_paragraphs.pop_back();
       break;
     }
-    else // append the paragraph to the list
-    {
-      if (!m_paragraphs.empty())
-      {
-        m_paragraphs.get_last<DocPara>()->markLast(false);
-      }
-      bool markFirst = m_paragraphs.empty();
-      par = &std::get<DocPara>(m_paragraphs.back());
-      if (markFirst)
-      {
-        par->markFirst();
-      }
-      par->markLast();
-    }
 
     if (retval.is_any_of(TokenRetval::TK_NONE,TokenRetval::TK_EOF)) break;
 
@@ -3531,6 +3517,12 @@ Token DocParamList::parseXml(const DString &paramName)
            Mappers::htmlTagMapper->map(parser()->context.token->name)!=HtmlTagType::XML_PARAM &&
            Mappers::htmlTagMapper->map(parser()->context.token->name)!=HtmlTagType::XML_TYPEPARAM &&
            Mappers::htmlTagMapper->map(parser()->context.token->name)!=HtmlTagType::XML_EXCEPTION);
+
+  if (!m_paragraphs.empty())
+  {
+    std::get<DocPara>(m_paragraphs.front()).markFirst();
+    m_paragraphs.get_last<DocPara>()->markLast();
+  }
 
   if (retval.is_any_of(TokenRetval::TK_NONE,TokenRetval::TK_EOF)) /* premature end of comment block */
   {
