@@ -35,6 +35,12 @@
 #include <QStackedWidget>
 #include <qdrawutil.h>
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+static constexpr auto checkBoxStateChanged = &QCheckBox::checkStateChanged;
+#else
+static constexpr auto checkBoxStateChanged = &QCheckBox::stateChanged;
+#endif
+
 
 // options configurable via the wizard
 #define STR_PROJECT_NAME          QString::fromLatin1("PROJECT_NAME")
@@ -602,7 +608,7 @@ Step1::Step1(Wizard *wizard,const QHash<QString,Input*> &modelData) : m_wizard(w
   connect(m_projBrief,&QLineEdit::textChanged,this, &Step1::setProjectBrief);
   connect(m_projNumber,&QLineEdit::textChanged,this, &Step1::setProjectNumber);
   connect(m_sourceDir,&QLineEdit::textChanged,this, &Step1::setSourceDir);
-  connect(m_recursive,&QCheckBox::stateChanged,this, &Step1::setRecursiveScan);
+  connect(m_recursive,checkBoxStateChanged,this, &Step1::setRecursiveScan);
   connect(m_destDir,&QLineEdit::textChanged,this, &Step1::setDestinationDir);
 }
 
@@ -874,7 +880,7 @@ Step2::Step2(Wizard *wizard,const QHash<QString,Input*> &modelData)
   layout->addWidget(m_optimizeLang);
   layout->addStretch(1);
 
-  connect(m_crossRef,&QCheckBox::stateChanged,
+  connect(m_crossRef,checkBoxStateChanged,
           this, &Step2::changeCrossRefState);
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
   connect(m_optimizeLangGroup,qOverload<int>(&QButtonGroup::buttonClicked),
@@ -1008,11 +1014,11 @@ Step3::Step3(Wizard *wizard,const QHash<QString,Input*> &modelData)
   gbox->setRowStretch(7,1);
   connect(m_htmlOptions,&QGroupBox::toggled,this, &Step3::setHtmlEnabled);
   connect(m_texOptions,&QGroupBox::toggled,this, &Step3::setLatexEnabled);
-  connect(m_manEnabled,&QCheckBox::stateChanged,this, &Step3::setManEnabled);
-  connect(m_rtfEnabled,&QCheckBox::stateChanged,this, &Step3::setRtfEnabled);
-  connect(m_xmlEnabled,&QCheckBox::stateChanged,this, &Step3::setXmlEnabled);
-  connect(m_docbookEnabled,&QCheckBox::stateChanged,this, &Step3::setDocbookEnabled);
-  connect(m_searchEnabled,&QCheckBox::stateChanged,this, &Step3::setSearchEnabled);
+  connect(m_manEnabled,checkBoxStateChanged,this, &Step3::setManEnabled);
+  connect(m_rtfEnabled,checkBoxStateChanged,this, &Step3::setRtfEnabled);
+  connect(m_xmlEnabled,checkBoxStateChanged,this, &Step3::setXmlEnabled);
+  connect(m_docbookEnabled,checkBoxStateChanged,this, &Step3::setDocbookEnabled);
+  connect(m_searchEnabled,checkBoxStateChanged,this, &Step3::setSearchEnabled);
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
   connect(m_htmlOptionsGroup,qOverload<int>(&QButtonGroup::buttonClicked),this, &Step3::setHtmlOptions);
   connect(m_texOptionsGroup,qOverload<int>(&QButtonGroup::buttonClicked),this, &Step3::setLatexOptions);
@@ -1215,19 +1221,19 @@ Step4::Step4(Wizard *wizard,const QHash<QString,Input*> &modelData)
   connect(m_diagramModeGroup,&QButtonGroup::idClicked,
           this,&Step4::diagramModeChanged);
 #endif
-  connect(m_dotClass,&QCheckBox::stateChanged,
+  connect(m_dotClass,checkBoxStateChanged,
           this,&Step4::setClassGraphEnabled);
-  connect(m_dotCollaboration,&QCheckBox::stateChanged,
+  connect(m_dotCollaboration,checkBoxStateChanged,
           this,&Step4::setCollaborationGraphEnabled);
-  connect(m_dotInheritance,&QCheckBox::stateChanged,
+  connect(m_dotInheritance,checkBoxStateChanged,
           this,&Step4::setGraphicalHierarchyEnabled);
-  connect(m_dotInclude,&QCheckBox::stateChanged,
+  connect(m_dotInclude,checkBoxStateChanged,
           this,&Step4::setIncludeGraphEnabled);
-  connect(m_dotIncludedBy,&QCheckBox::stateChanged,
+  connect(m_dotIncludedBy,checkBoxStateChanged,
           this,&Step4::setIncludedByGraphEnabled);
-  connect(m_dotCall,&QCheckBox::stateChanged,
+  connect(m_dotCall,checkBoxStateChanged,
           this,&Step4::setCallGraphEnabled);
-  connect(m_dotCaller,&QCheckBox::stateChanged,
+  connect(m_dotCaller,checkBoxStateChanged,
           this,&Step4::setCallerGraphEnabled);
 }
 

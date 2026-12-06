@@ -383,11 +383,9 @@ Expert::Expert()
 
 Expert::~Expert()
 {
-  QHashIterator<QString,Input*> i(m_options);
-  while (i.hasNext())
+  for (auto it = m_options.cbegin(); it != m_options.cend(); ++it)
   {
-    i.next();
-    delete i.value();
+    delete it.value();
   }
 }
 
@@ -400,7 +398,7 @@ void Expert::createGroups(const QDomElement &rootElem)
     if (groupElem.tagName() == SA("group"))
     {
       QString setting = groupElem.attribute(SA("setting"));
-      if (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1()))
+      if (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1().constData()))
       {
         GroupEntry group;
         group.name = groupElem.attribute(SA("name"));
@@ -456,7 +454,7 @@ void Expert::createGroups(const QDomElement &rootElem)
 void Expert::createOptionCard(GroupEntry &group, const QDomElement &child, const QString &mode)
 {
   QString setting = child.attribute(SA("setting"));
-  if (!setting.isEmpty() && !IS_SUPPORTED(setting.toLatin1())) return;
+  if (!setting.isEmpty() && !IS_SUPPORTED(setting.toLatin1().constData())) return;
 
   QString type = child.attribute(SA("type"));
   QString id   = child.attribute(SA("id"));
@@ -658,7 +656,7 @@ void Expert::wireDependencies()
         QString dependsOn = optElem.attribute(SA("depends"));
         QString id        = optElem.attribute(SA("id"));
         if (!dependsOn.isEmpty() &&
-            (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1())))
+            (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1().constData())))
         {
           Input *parentOption = m_options.value(dependsOn);
           Input *thisOption   = m_options.value(id);
@@ -745,11 +743,9 @@ void Expert::ensureAllGroupsCreated(const QString &mode)
   }
 
   // Re-run update so cross-group dependencies are fully applied
-  QHashIterator<QString,Input*> i(m_options);
-  while (i.hasNext())
+  for (auto it = m_options.cbegin(); it != m_options.cend(); ++it)
   {
-    i.next();
-    if (i.value()) i.value()->updateDependencies();
+    if (it.value()) it.value()->updateDependencies();
   }
 }
 
@@ -1339,16 +1335,14 @@ void Expert::groupSelected(QTreeWidgetItem *item, QTreeWidgetItem *)
 void Expert::loadSettings(QSettings *s)
 {
   //ensureAllGroupsCreated();
-  QHashIterator<QString,Input*> i(m_options);
-  while (i.hasNext())
+  for (auto it = m_options.cbegin(); it != m_options.cend(); ++it)
   {
-    i.next();
-    QVariant var = s->value(SA("config/")+i.key());
-    if (i.value() && var.isValid())
+    QVariant var = s->value(SA("config/")+it.key());
+    if (it.value() && var.isValid())
     {
-      //printf("Loading key %s: type=%d value='%s'\n",qPrintable(i.key()),var.type(),qPrintable(var.toString()));
-      i.value()->value() = var;
-      i.value()->update();
+      //printf("Loading key %s: type=%d value='%s'\n",qPrintable(it.key()),var.type(),qPrintable(var.toString()));
+      it.value()->value() = var;
+      it.value()->update();
     }
   }
 }
@@ -1356,14 +1350,12 @@ void Expert::loadSettings(QSettings *s)
 void Expert::saveSettings(QSettings *s)
 {
   //ensureAllGroupsCreated();
-  QHashIterator<QString,Input*> i(m_options);
-  while (i.hasNext())
+  for (auto it = m_options.cbegin(); it != m_options.cend(); ++it)
   {
-    i.next();
-    //printf("Saving key %s: type=%d value='%s'\n",qPrintable(i.key()),i.value()->value().type(),qPrintable(i.value()->value().toString()));
-    if (i.value())
+    //printf("Saving key %s: type=%d value='%s'\n",qPrintable(it.key()),it.value()->value().type(),qPrintable(it.value()->value().toString()));
+    if (it.value())
     {
-      s->setValue(SA("config/")+i.key(),i.value()->value());
+      s->setValue(SA("config/")+it.key(),it.value()->value());
     }
   }
 }
@@ -1395,7 +1387,7 @@ void Expert::saveTopic(QTextStream &t,QDomElement &elem,TextCodecAdapter *codec,
     QString setting = childElem.attribute(SA("setting"));
     QString type = childElem.attribute(SA("type"));
     QString name = childElem.attribute(SA("id"));
-    if (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1()))
+    if (setting.isEmpty() || IS_SUPPORTED(setting.toLatin1().constData()))
     {
       QHash<QString,Input*>::const_iterator i = m_options.find(name);
       if (i!=m_options.end())
@@ -1466,13 +1458,11 @@ void Expert::resetToDefaults()
 {
   //ensureAllGroupsCreated();
   //printf("Expert::makeDefaults()\n");
-  QHashIterator<QString,Input*> i(m_options);
-  while (i.hasNext())
+  for (auto it = m_options.cbegin(); it != m_options.cend(); ++it)
   {
-    i.next();
-    if (i.value())
+    if (it.value())
     {
-      i.value()->reset();
+      it.value()->reset();
     }
   }
 }
@@ -1597,22 +1587,20 @@ void Expert::dump()
     out.setEncoding(QStringConverter::Utf8);
 #endif
     // Regular documentation
-    QHashIterator<QString, Input*> i(m_options);
     std::vector<QString> v;
-    while (i.hasNext())
+    for (auto it = m_options.cbegin(); it != m_options.cend(); ++it)
     {
-      i.next();
-      if (!i.value())
+      if (!it.value())
       {
         // no value  present, like for not compiled in settings (CLANG_...)
       }
-      else if (i.value()->docs().isEmpty())
+      else if (it.value()->docs().isEmpty())
       {
         // no documentation present, like for Obsolete items
       }
       else
       {
-        v.push_back(i.key());
+        v.push_back(it.key());
       }
     }
     std::sort(v.begin(),v.end(),compareFunction);
@@ -1625,12 +1613,10 @@ void Expert::dump()
     out << SA("\n\n");
 
     // Generated documentation
-    QHashIterator<QString, QString> g(m_messages);
     std::vector<QString> vg;
-    while (g.hasNext())
+    for (auto it = m_messages.cbegin(); it != m_messages.cend(); ++it)
     {
-      g.next();
-      vg.push_back(g.key());
+      vg.push_back(it.key());
     }
     std::sort(vg.begin(),vg.end(),compareFunction);
     for (const auto & n : vg)

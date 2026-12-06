@@ -309,7 +309,7 @@ static FILE *tryPath(const QString &path,const QString &fileName)
   QFileInfo fi(absName);
   if (fi.exists() && fi.isFile())
   {
-    FILE *f = fopen(absName.toLocal8Bit(),"r");
+    FILE *f = fopen(absName.toLocal8Bit().constData(),"r");
     if (f==nullptr)
       config_err("could not open file %s for reading\n",qPrintable(absName));
     else
@@ -621,7 +621,7 @@ static void substEnvVarsInString(QString &s)
   {
     l = match.capturedLength();
     //printf("Found environment var s.mid(%d,%d)='%s'\n",i+2,l-3,qPrintable(s.mid(i+2,l-3)));
-    QString env=g_codec->decode(getenv(s.mid(i+2,l-3).toLatin1()));
+    QString env=g_codec->decode(getenv(s.mid(i+2,l-3).toLatin1().constData()));
     substEnvVarsInString(env); // recursively expand variables if needed.
     s = s.left(i)+env+s.right(s.length()-i-l);
     p=i+env.length(); // next time start at the end of the expanded string
@@ -939,18 +939,15 @@ bool parseConfig(
 {
   yylineno = 1;
   config_open();
-  QHashIterator<QString, Input*> i(options);
-  g_file = fopen(fileName.toLocal8Bit(),"r");
+  g_file = fopen(fileName.toLocal8Bit().constData(),"r");
   if (g_file==nullptr) return false;
 
   // reset all values
-  i.toFront();
-  while (i.hasNext())
+  for (auto it = options.cbegin(); it != options.cend(); ++it)
   {
-    i.next();
-    if (i.value())
+    if (it.value())
     {
-      i.value()->reset();
+      it.value()->reset();
     }
   }
 
@@ -966,18 +963,16 @@ bool parseConfig(
   upgradeConfig(options);
 
   // update the values in the UI
-  i.toFront();
-  while (i.hasNext())
+  for (auto it = options.cbegin(); it != options.cend(); ++it)
   {
-    i.next();
-    if (i.value())
+    if (it.value())
     {
-      //printf("Updating: %s\n",qPrintable(i.key()));
-      i.value()->update();
+      //printf("Updating: %s\n",qPrintable(it.key()));
+      it.value()->update();
     }
     else
     {
-      printf("Invalid option: %s\n",qPrintable(i.key()));
+      printf("Invalid option: %s\n",qPrintable(it.key()));
     }
   }
   fclose(g_file);
