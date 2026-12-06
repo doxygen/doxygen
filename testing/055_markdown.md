@@ -32,4 +32,9 @@ Dashes in links shouldn't cause out-of-bounds assertions:
 
 \anchor markdown_reference
 
-**see \ref markdown_reference for more information**
+**see \ref markdown_reference for more information **
+**see markdown_reference for more information**
+
+**see \ref markdown_reference for more information **
+
+**see markdown_reference for more information**

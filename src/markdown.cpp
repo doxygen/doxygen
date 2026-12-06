@@ -883,7 +883,7 @@ int Markdown::Private::processEmphasis1(std::string_view data, char c)
       i++;
       continue;
     }
-    if (data[i]==c && data[i-1]!=' ' && data[i-1]!='\n')
+    if (data[i]==c && data[i-1]!='\n')
     {
       out+="<em>";
       processInline(data.substr(0,i));
@@ -910,7 +910,7 @@ int Markdown::Private::processEmphasis2(std::string_view data, char c)
       return 0;
     }
     i += len;
-    if (i+1<size && data[i]==c && data[i+1]==c && i && data[i-1]!=' ' && data[i-1]!='\n')
+    if (i+1<size && data[i]==c && data[i+1]==c && i && data[i-1]!='\n')
     {
       if (c == '~') out+="<strike>";
       else out+="<strong>";
@@ -944,7 +944,7 @@ int Markdown::Private::processEmphasis3(std::string_view data,char c)
     i+=len;
 
     /* skip whitespace preceded symbols */
-    if (data[i]!=c || data[i-1]==' ' || data[i-1]=='\n')
+    if (data[i]!=c || data[i-1]=='\n')
     {
       continue;
     }

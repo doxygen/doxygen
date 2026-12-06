@@ -33,7 +33,14 @@
           </para>
           <para>
             <anchor id="md_055__markdown_1markdown_reference"/>
-            <bold>see <ref refid="md_055__markdown_1markdown_reference" kindref="member">markdown_reference</ref> for more information</bold>
+            <bold>see <ref refid="md_055__markdown_1markdown_reference" kindref="member">markdown_reference</ref> for more information </bold>
+            <bold>see markdown_reference for more information</bold>
+          </para>
+          <para>
+            <bold>see <ref refid="md_055__markdown_1markdown_reference" kindref="member">markdown_reference</ref> for more information </bold>
+          </para>
+          <para>
+            <bold>see markdown_reference for more information</bold>
           </para>
         </sect2>
       </sect1>
