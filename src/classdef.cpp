@@ -3822,13 +3822,14 @@ void ClassDefImpl::mergeMembersFromBaseClasses(bool mergeVirtualBaseClass)
   bool inlineInheritedMembers = Config_getBool(INLINE_INHERITED_MEMB);
   bool extractPrivate         = Config_getBool(EXTRACT_PRIVATE);
 
-  auto insertMember = [&](const ClassDef *cd,MemberDef *md,Protection prot)
+  auto insertMember = [&](MemberDef *md,Protection prot)
   {
     if (inlineInheritedMembers && !isStandardFunc(md))
     {
       //printf("      %s::insertMember(%s)\n",qPrint(name()),qPrint(srcMd->name()));
       internalInsertMember(md,prot,false);
-      if (!cd->isLinkable()) // if the base is not linkable then move the member to this class
+      const ClassDef *memberClass = md->getClassDef();
+      if (memberClass && !memberClass->isLinkable()) // if the declaring class is not linkable then move the member to this class
       {
         MemberDefMutable *mdm = toMemberDefMutable(md);
         mdm->moveTo(this);
@@ -3960,7 +3961,7 @@ void ClassDefImpl::mergeMembersFromBaseClasses(bool mergeVirtualBaseClass)
                 prot = bcd.prot;
               }
 
-              insertMember(bClass,srcMd,prot);
+              insertMember(srcMd,prot);
 
               Specifier virt=srcMi->virt();
               if (virt==Specifier::Normal && bcd.virt!=Specifier::Normal) virt=bcd.virt;
@@ -4031,7 +4032,7 @@ void ClassDefImpl::mergeMembersFromBaseClasses(bool mergeVirtualBaseClass)
 
               if (prot!=Protection::Private || extractPrivate)
               {
-                insertMember(bClass,mi->memberDef(),prot);
+                insertMember(mi->memberDef(),prot);
 
                 //printf("Adding!\n");
                 std::unique_ptr<MemberInfo> newMi = std::make_unique<MemberInfo>(mi->memberDef(),prot,virt,true,virtualBaseClass);

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="class_middle" kind="class" language="C++" prot="public">
+    <compoundname>Middle</compoundname>
+    <basecompoundref refid="class_root" prot="public" virt="non-virtual">Root</basecompoundref>
+    <derivedcompoundref refid="classimpl_1_1_hidden" prot="public" virt="non-virtual">impl::Hidden</derivedcompoundref>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="class_middle_1ab932f58443f2dbc53942823055359505" prot="public" static="no" const="no" explicit="no" inline="yes" virt="virtual">
+        <type>void</type>
+        <definition>void Middle::Method</definition>
+        <argsstring>() override</argsstring>
+        <name>Method</name>
+        <qualifiedname>Middle::Method</qualifiedname>
+        <reimplements refid="class_root_1a88ac94bc64ddcf6b6eaa602514a04554">Method</reimplements>
+        <briefdescription>
+          <para><ref refid="class_middle" kindref="compound">Middle</ref> version of Method. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="163_excluded_base_inherited_member.cpp" line="22" column="10" bodyfile="163_excluded_base_inherited_member.cpp" bodystart="22" bodyend="22"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para><ref refid="class_middle" kindref="compound">Middle</ref> class. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="4">
+        <label>Derived&lt; T &gt;</label>
+        <link refid="class_derived"/>
+        <childnode refid="3" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>Middle</label>
+        <link refid="class_middle"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>Root</label>
+        <link refid="class_root"/>
+      </node>
+      <node id="3">
+        <label>impl::Hidden</label>
+        <childnode refid="1" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>Middle</label>
+        <link refid="class_middle"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>Root</label>
+        <link refid="class_root"/>
+      </node>
+    </collaborationgraph>
+    <location file="163_excluded_base_inherited_member.cpp" line="18" column="1" bodyfile="163_excluded_base_inherited_member.cpp" bodystart="19" bodyend="23"/>
+    <listofallmembers>
+      <member refid="class_middle_1ab932f58443f2dbc53942823055359505" prot="public" virt="virtual">
+        <scope>Middle</scope>
+        <name>Method</name>
+      </member>
+      <member refid="class_root_1a3d5892b9e74d3c39b6f66d3eac0b340a" prot="public" virt="virtual">
+        <scope>Middle</scope>
+        <name>~Root</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
