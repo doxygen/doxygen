@@ -2242,12 +2242,14 @@ void MemberDefImpl::writeDeclaration(OutputList &ol,
   // are explicitly grouped.
   if (!inGroup && m_mtype==MemberType::EnumValue) return;
 
-  const Definition *d=nullptr;
   ASSERT (cd!=nullptr || nd!=nullptr || fd!=nullptr || gd!=nullptr || mod!=nullptr); // member should belong to something
-  if (cd) d=cd;
-  else if (nd) d=nd;
-  else if (fd) d=fd;
-  else d=gd;
+  const Definition *page=nullptr;
+  if (cd) page=cd;
+  else if (nd) page=nd;
+  else if (fd) page=fd;
+  else if (mod) page=mod;
+  else if (gd) page=gd;
+  const Definition *d=page;
   if (d==gd || d==mod) // see bug 753608
   {
     if (getClassDef())          d = getClassDef();
@@ -2266,7 +2268,7 @@ void MemberDefImpl::writeDeclaration(OutputList &ol,
 
   DString cname  = d->name();
   DString cdname = d->displayName();
-  DString cfname = getOutputFileBase();
+  DString cfname = page->getOutputFileBase();
 
   // search for the last anonymous scope in the member type
   const ClassDef *annoClassDef=getClassDefOfAnonymousType();
@@ -3531,7 +3533,7 @@ void MemberDefImpl::writeDocumentation(const MemberList *ml,
   }
 
   DString cname   = container->name();
-  DString cfname  = getOutputFileBase();
+  DString cfname  = container->getOutputFileBase();
 
   // get member name
   DString doxyName=name();
@@ -4055,7 +4057,7 @@ void MemberDefImpl::writeMemberDocSimple(OutputList &ol, const Definition *conta
   DString doxyName  = name();
   DString doxyArgs  = argsString();
   DString memAnchor = anchor();
-  DString cfname    = getOutputFileBase();
+  DString cfname    = container ? container->getOutputFileBase() : getOutputFileBase();
   DString cname;
   if (scope) cname   = scope->name();
   if (doxyName.at(0)=='@')
