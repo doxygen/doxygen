@@ -1,0 +1,39 @@
+// objective: test the \code command
+// check: indexpage.xml
+// config: COMPILER_EXPLORER = YES
+// config: COMPILER_EXPLORER_PATH = $INPUTDIR
+/** \mainpage
+ * \code{.py,compiler_explorer}
+ * # comment in Python
+ * class Python:
+ *   pass
+ * \endcode
+ *
+ * \code{.cpp,compiler_explorer}
+ * // comment in a code block
+ * #include <print>
+ * int main() {
+ *  std::println("Hello wordl!");
+ * }
+ * \endcode
+ *
+ * \code{.cpp,compiler_explorer=(link;simple_on_ce)}
+ * // comment in a code block
+ * #include <print>
+ * int main() {
+ *  std::println("Hello wordl!");
+ * }
+ * \endcode
+ *
+ * \code{.cpp,compiler_explorer=(iframe)}
+ * // comment in a code block
+ * #include <print>
+ * int main() {
+ *  std::println("Hello wordl!");
+ * }
+ * \endcode
+ *
+ * \code
+ * // implicit code language
+ * \endcode
+ */

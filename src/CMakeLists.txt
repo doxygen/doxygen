@@ -1,11 +1,13 @@
 # vim:ts=4:sw=4:expandtab:autoindent:
 
 include_directories(
+    ${PROJECT_SOURCE_DIR}/deps/cpp-base64
     ${PROJECT_SOURCE_DIR}/deps/TinyDeflate
     ${PROJECT_SOURCE_DIR}/deps/filesystem
     ${PROJECT_SOURCE_DIR}/deps/libmd5
     ${PROJECT_SOURCE_DIR}/deps/liblodepng
     ${PROJECT_SOURCE_DIR}/deps/libmscgen
+    ${PROJECT_SOURCE_DIR}/deps/nlohmann
     ${PROJECT_SOURCE_DIR}/libversion
     ${PROJECT_SOURCE_DIR}/libxml
     ${PROJECT_SOURCE_DIR}/vhdlparser
@@ -229,6 +231,7 @@ add_library(doxymain STATIC
     classdef.cpp
     classlist.cpp
     cmdmapper.cpp
+    compilerexplorer.cpp
     codefragment.cpp
     conceptdef.cpp
     condparser.cpp
@@ -299,6 +302,7 @@ add_library(doxymain STATIC
     perlmodgen.cpp
     plantuml.cpp
     qhp.cpp
+    presentdocinclude.cpp
     reflist.cpp
     regex.cpp
     requirement.cpp
@@ -326,6 +330,7 @@ add_library(doxymain STATIC
 )
 target_link_libraries(doxymain PRIVATE
     spdlog::spdlog
+    cpp-base64
 )
 add_sanitizers(doxymain)
 add_dependencies(doxymain generate_configvalues_header)
