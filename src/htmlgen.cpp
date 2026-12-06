@@ -1959,8 +1959,8 @@ void HtmlGenerator::writeStartAnnoItem(const DString &,const DString &f,
   m_t << "</a> ";
 }
 
-void HtmlGenerator::writeObjectLink(const DString &ref,const DString &f,
-                                    const DString &anchor, const DString &name)
+void HtmlGenerator::writeObjectLinkStart(const DString &ref,const DString &f,
+                                         const DString &anchor)
 {
   if (!ref.empty())
   {
@@ -1979,8 +1979,17 @@ void HtmlGenerator::writeObjectLink(const DString &ref,const DString &f,
                        fn,
                        anchor);
   m_t << "\">";
-  docify(name);
+}
+void HtmlGenerator::writeObjectLinkEnd()
+{
   m_t << "</a>";
+}
+void HtmlGenerator::writeObjectLink(const DString &ref,const DString &f,
+                                    const DString &anchor, const DString &name)
+{
+  writeObjectLinkStart(ref,f,anchor);
+  docify(name);
+  writeObjectLinkEnd();
 }
 
 void HtmlGenerator::startTextLink(const DString &f,const DString &anchor)

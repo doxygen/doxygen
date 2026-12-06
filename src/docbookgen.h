@@ -155,6 +155,8 @@ class DocbookGenerator final : public OutputGenerator, public OutputGenIntf
     void startParagraph(const DString &) override;
     void endParagraph() override;
     void writeObjectLink(const DString &,const DString &,const DString &,const DString &) override;
+    void writeObjectLinkStart(const DString &,const DString &,const DString &) override {DB_GEN_NEW}
+    void writeObjectLinkEnd() override {DB_GEN_NEW}
     void startBold() override;
     void endBold() override;
     void startTypewriter() override;
