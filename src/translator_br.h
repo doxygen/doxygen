@@ -20,6 +20,8 @@
  *    Thanks to Jorge Ramos, Fernando Carijo and others for their contributions.
  *
  * History:
+ * 20261206:
+ *  - Updated to 1.19.0;
  * 20260112:
  *  - Updated to 1.16.0;
  * 20240204:
@@ -171,7 +173,7 @@ namespace PortugueseTranslatorUtils
     }
 }
 
-class TranslatorBrazilian : public TranslatorAdapter_1_19_0
+class TranslatorBrazilian : public Translator
 {
   public:
 
@@ -746,7 +748,7 @@ class TranslatorBrazilian : public TranslatorAdapter_1_19_0
       {
         case ClassDef::Class:      result+="Classe "; break;
         case ClassDef::Struct:     result+="Estrutura "; break;
-        case ClassDef::Record:     return english.trCompoundReference(clName,compType,isTemplate);
+        case ClassDef::Record:     result+="Registro "; break;
         case ClassDef::Union:      result+="União "; break;
         case ClassDef::Interface:  result+="Interface "; break;
         case ClassDef::Protocol:   result+="Protocolo "; break;
@@ -932,7 +934,7 @@ class TranslatorBrazilian : public TranslatorAdapter_1_19_0
       {
         case ClassDef::Class:      result+=vhdlOpt?"Unidade de Design ":"classe "; break;
         case ClassDef::Struct:     result+="estrutura "; break;
-        case ClassDef::Record:     return english.trGeneratedFromFiles(compType,single);
+        case ClassDef::Record:     result+="registro "; break;
         case ClassDef::Union:      result+="união "; break;
         case ClassDef::Interface:  result+="interface "; break;
         case ClassDef::Protocol:   result+="protocolo "; break;
@@ -2553,7 +2555,7 @@ class TranslatorBrazilian : public TranslatorAdapter_1_19_0
           else result=trClass(true,true);
           break;
         case ClassDef::Struct:     result="Estrutura"; break;
-        case ClassDef::Record:     return english.trCompoundType(compType,lang);
+        case ClassDef::Record:     result="Registro"; break;
         case ClassDef::Union:      result="União"; break;
         case ClassDef::Interface:  result="Interface"; break;
         case ClassDef::Protocol:   result="Protocolo"; break;
@@ -2892,6 +2894,30 @@ class TranslatorBrazilian : public TranslatorAdapter_1_19_0
       return singular ?
         "O requisito "+list+" não possui a relação 'verificado por'." :
         "Os requisitos "+list+" não possuem a relação 'verificado por'.";
+    }
+
+//////////////////////////////////////////////////////////////////////////
+// new since 1.19.0
+//////////////////////////////////////////////////////////////////////////
+    DString trRecords() override
+    {
+        return "Registros";
+    }
+    DString trRecordIndex() override
+    {
+        return "Índice de Registros";
+    }
+    DString trRecordList() override
+    {
+        return "Lista de Registros";
+    }
+    DString trRecordListDescription() override
+    {
+        return "Aqui estão os registros e suas breves descrições:";
+    }
+    DString trRecordDocumentation() override
+    {
+        return "Documentação do Registro";
     }
 };
 
