@@ -233,12 +233,12 @@ void linkifyText(const TextGeneratorIntf &out, const DString &text,
     // look X up in that class instead of in the current scope. In all other cases the regular lookup is kept.
     size_t prefixEnd = newIndex; // end of the text before the scope operator, ignoring white space
     while (prefixEnd>0 && isspace(static_cast<unsigned char>(txtStr.at(prefixEnd-1)))) prefixEnd--;
-    auto endsWithWord = [&](size_t end,const char *w,size_t len)
+    auto endsWithWord = [&](size_t endIdx,const char *w,size_t len)
     {
-      if (end<len || txtStr.compare(end-len,len,w)!=0) return false;
-      if (end>len)
+      if (endIdx<len || txtStr.compare(endIdx-len,len,w)!=0) return false;
+      if (endIdx>len)
       {
-        unsigned char c = static_cast<unsigned char>(txtStr.at(end-len-1));
+        unsigned char c = static_cast<unsigned char>(txtStr.at(endIdx-len-1));
         if (isalnum(c) || c=='_' || c>=0x80) return false; // not a whole word
       }
       return true;
