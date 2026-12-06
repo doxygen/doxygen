@@ -3325,8 +3325,17 @@ Token DocSimpleSect::parseXml()
 
     // parse the contents of the paragraph
     retval = par->parse();
+    if (par->empty() && par->attribs().empty())
+    {
+      children().pop_back();
+      if (!children().empty() && std::holds_alternative<DocPara>(children().back()))
+      {
+        std::get<DocPara>(children().back()).markLast();
+      }
+    }
     if (retval.is_any_of(TokenRetval::TK_NONE,TokenRetval::TK_EOF)) break;
-    if (retval.is(TokenRetval::RetVal_CloseXml))
+    if (retval.is(TokenRetval::RetVal_CloseXml) &&
+        Mappers::htmlTagMapper->map(parser()->context.token->name)!=HtmlTagType::XML_PARA)
     {
       retval = Token::make_RetVal_OK();
       break;
