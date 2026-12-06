@@ -435,6 +435,11 @@ class OutputList
     void writeObjectLink(const DString &ref,const DString &file,
                          const DString &anchor, const DString &name)
     { foreach(&OutputGenIntf::writeObjectLink,ref,file,anchor,name); }
+    void writeObjectLinkStart(const DString &ref,const DString &file,
+                         const DString &anchor)
+    { foreach(&OutputGenIntf::writeObjectLinkStart,ref,file,anchor); }
+    void writeObjectLinkEnd()
+    { foreach(&OutputGenIntf::writeObjectLinkEnd); }
     void startTextLink(const DString &file,const DString &anchor)
     { foreach(&OutputGenIntf::startTextLink,file,anchor); }
     void endTextLink()
