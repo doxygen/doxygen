@@ -358,7 +358,8 @@ void PageDefImpl::writeDocumentation(OutputList &ol)
                    .setIndexWords(true)
                    .setSingleLine(true)
                    .setAutolinkSupport(false));
-    ol.endTitleHead(getOutputFileBase(),title);
+    DString titleAsText = parseCommentAsText(this,nullptr,title,docFile(),getStartBodyLine());;
+    ol.endTitleHead(getOutputFileBase(),titleAsText);
     ol.endHeaderSection();
   }
   else

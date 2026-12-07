@@ -121,6 +121,8 @@ class ManGenerator final : public OutputGenerator, public OutputGenIntf
     void docify(const DString &text) override;
     void writeObjectLink(const DString &ref,const DString &file,
                          const DString &anchor,const DString &name) override;
+    void writeObjectLinkStart(const DString &,const DString &,const DString &) override {}
+    void writeObjectLinkEnd() override {}
     void startTextLink(const DString &,const DString &) override {}
     void endTextLink() override {}
     void startTypewriter() override { m_t << "\\fR"; m_firstCol=false; }

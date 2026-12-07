@@ -1159,7 +1159,12 @@ void GroupDefImpl::writePageDocumentation(OutputList &ol)
           (si=SectionManager::instance().find(pd->name()))!=nullptr)
       {
         ol.startSection(si->label(),si->title(),SectionType::Subsection);
-        ol.docify(si->title());
+        ol.generateDoc(pd->docFile(),
+                       pd->docLine(),
+                       pd,
+                       nullptr,
+                       si->title(),
+                       DocOptions().setSingleLine(true).setAutolinkSupport(false));
         ol.endSection(si->label(),SectionType::Subsection);
       }
       ol.startTextBlock();

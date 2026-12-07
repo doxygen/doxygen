@@ -4030,7 +4030,10 @@ static bool recursivelyAddGroupListToTitle(OutputList &ol,const Definition *d,bo
       {
         ol.writeString(" &raquo; ");
       }
-      ol.writeObjectLink(gd->getReference(),gd->getOutputFileBase(),DString(),gd->groupTitle());
+      ol.writeObjectLinkStart(gd->getReference(),gd->getOutputFileBase(),DString());
+      ol.generateDoc(gd->docFile(),gd->docLine(),gd,nullptr,gd->groupTitle(),
+                     DocOptions().setSingleLine(true).setAutolinkSupport(false));
+      ol.writeObjectLinkEnd();
     }
     if (root)
     {

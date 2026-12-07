@@ -159,6 +159,8 @@ class OutputGenIntf
     virtual void docify(const DString &s) = 0;
     virtual void writeObjectLink(const DString &ref,const DString &file,
                          const DString &anchor, const DString &name) = 0;
+    virtual void writeObjectLinkStart(const DString &,const DString &,const DString &) = 0;
+    virtual void writeObjectLinkEnd() = 0;
     virtual void startTextLink(const DString &file,const DString &anchor) = 0;
     virtual void endTextLink() = 0;
     virtual void writeStartAnnoItem(const DString &type,const DString &file,

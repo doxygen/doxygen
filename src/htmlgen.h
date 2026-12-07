@@ -155,6 +155,8 @@ class HtmlGenerator final : public OutputGenerator, public OutputGenIntf
 
     void writeObjectLink(const DString &ref,const DString &file,
                          const DString &anchor,const DString &name) override;
+    void writeObjectLinkStart(const DString &ref,const DString &file,const DString &anchor) override;
+    void writeObjectLinkEnd() override;
 
     void startTextLink(const DString &file,const DString &anchor) override;
     void endTextLink() override;
