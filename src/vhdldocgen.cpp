@@ -758,8 +758,7 @@ void VhdlDocGen::writeFormatString(const DString& s,OutputList&ol,const MemberDe
   qcs+=DString(" ");// parsing the last sign
   DString find=qcs;
   DString temp=qcs;
-  char buf[2];
-  buf[1]='\0';
+  char sepChar = 0;
 
   size_t j = findIndex(temp.str(),reg);
 
@@ -769,7 +768,7 @@ void VhdlDocGen::writeFormatString(const DString& s,OutputList&ol,const MemberDe
     while (j!=std::string::npos)
     {
       find=find.left(j);
-      buf[0]=temp[j];
+      sepChar=temp[j];
       const char *ss=VhdlDocGen::findKeyWord(find);
       bool k=isNumber(find.str()); // is this a number
       if (k)
@@ -789,7 +788,7 @@ void VhdlDocGen::writeFormatString(const DString& s,OutputList&ol,const MemberDe
           VhdlDocGen::writeStringLink(mdef,find,ol);
         }
       }
-      startFonts(&buf[0],"vhdlchar",ol);
+      startFonts(std::string(1,sepChar),"vhdlchar",ol);
 
       DString st=temp.remove(0,j+1);
       find=st;

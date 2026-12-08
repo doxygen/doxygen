@@ -228,8 +228,8 @@ DString DotNode::convertLabel(const DString &l, LabelStyle style)
   while (idx < l.length())
   {
     char c = l[idx++];
-    char cs[2] = { c, 0 };
-    const char *replacement = cs;
+    const std::string cs(1,c);
+    const char *replacement = cs.c_str();
     if (style!=LabelStyle::Plain)
     {
       switch(c)

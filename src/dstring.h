@@ -482,8 +482,7 @@ class DString
 
     DString &insert( size_t index, char c)
     {
-      char s[2] = { c, '\0' };
-      return insert(index,s);
+      return insert(index,std::string_view(&c,1));
     }
 
     DString &append( char c)

@@ -620,8 +620,7 @@ void DocParser::errorHandleDefaultToken(DocNodeVariant *parent,Token tok,
       // fall through
     case TokenRetval::TK_COMMAND_BS:
       {
-        char cs[2] = { tok.command_to_char(), 0 };
-        children.append<DocWord>(this,parent,cs + context.token->name);
+        children.append<DocWord>(this,parent,DString(std::string(1,tok.command_to_char())) + context.token->name);
         warn_doc_error(context.fileName,tokenizer.getLineNr(),"Illegal command '{:c}{}' found as part of a {}",
          tok.command_to_char(),context.token->name,txt);
       }

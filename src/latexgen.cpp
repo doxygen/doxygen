@@ -1734,10 +1734,7 @@ void LatexGenerator::docify(const DString &str)
 
 void LatexGenerator::writeChar(char c)
 {
-  char cs[2];
-  cs[0]=c;
-  cs[1]=0;
-  docify(cs);
+  docify(std::string(1,c));
 }
 
 void LatexGenerator::startClassDiagram()

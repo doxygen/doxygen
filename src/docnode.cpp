@@ -912,7 +912,7 @@ void DocRef::parse(char cmdChar,const DString &cmdName)
 {
   AUTO_TRACE();
   auto ns = AutoNodeStack(parser(),thisVariant());
-  char cmdCharStr[2] = { cmdChar, 0 };
+  const DString cmdCharStr(std::string(1,cmdChar));
 
   Token tok = parser()->tokenizer.lex();
   while (!tok.is_any_of(TokenRetval::TK_NONE, TokenRetval::TK_EOF))

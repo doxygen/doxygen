@@ -624,12 +624,10 @@ DString DString::integerToAlpha(int n, bool upper)
   DString result;
   int residual = n;
 
-  char modVal[2];
-  modVal[1] = 0;
   while (residual > 0)
   {
-    modVal[0] = (upper ? 'A': 'a') + (residual-1)%26;
-    result = modVal + result;
+    char modVal = (upper ? 'A': 'a') + (residual-1)%26;
+    result.prepend(std::string_view(&modVal,1));
     residual = (residual-1) / 26;
   }
   return result;

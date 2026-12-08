@@ -3560,9 +3560,7 @@ static void writeObjCMethodCall(yyscan_t yyscanner,ObjCCallCtx *ctx)
     {
       if (skip)
       {
-        char s[2];
-        s[0]=c;s[1]=0;
-        codifyLines(yyscanner,s);
+        codifyLines(yyscanner,std::string(1,c));
         if (c==skipChar)
         {
           skip = false;
@@ -3571,8 +3569,7 @@ static void writeObjCMethodCall(yyscan_t yyscanner,ObjCCallCtx *ctx)
         else if (c=='\\')
         {
           c = *p++;
-          s[0]=c;
-          codifyLines(yyscanner,s);
+          codifyLines(yyscanner,std::string(1,c));
         }
       }
       else if (c=='$')
@@ -3867,17 +3864,13 @@ static void writeObjCMethodCall(yyscan_t yyscanner,ObjCCallCtx *ctx)
       }
       else if (c=='\'' || c == '"')
       {
-        char s[2];
-        s[0]=c;s[1]=0;
-        codifyLines(yyscanner,s);
+        codifyLines(yyscanner,std::string(1,c));
         skip = true;
         skipChar = c;
       }
       else // normal non-marker character
       {
-        char s[2];
-        s[0]=c;s[1]=0;
-        codifyLines(yyscanner,s);
+        codifyLines(yyscanner,std::string(1,c));
       }
     }
   }
