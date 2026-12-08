@@ -1468,8 +1468,8 @@ class TranslatorCroatian : public TranslatorAdapter_1_8_2
                                 int hour,int minutes,int seconds,
                                 DateTimeType includeTime) override
     {
-      static const char *days[]   = { "Pon","Uto","Sri","Čet","Pet","Sub","Ned" };
-      static const char *months[] = { "Sje","Velj","Ožu","Tra","Svi","Lip","Srp","Kol","Ruj","Lis","Stu","Pro" };
+      static const std::array days = { "Pon","Uto","Sri","Čet","Pet","Sub","Ned" };
+      static const std::array months = { "Sje","Velj","Ožu","Tra","Svi","Lip","Srp","Kol","Ruj","Lis","Stu","Pro" };
       DString sdate;
       if (includeTime == DateTimeType::DateTime || includeTime == DateTimeType::Date)
       {
@@ -1486,21 +1486,21 @@ class TranslatorCroatian : public TranslatorAdapter_1_8_2
     }
     DString trDayOfWeek(int dayOfWeek, bool, bool full) override
     {
-      static const char *days_short[]   = { "pon", "uto", "sri", "čet", "pet", "sub", "ned" };
-      static const char *days_full[]    = { "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota", "nedjelja" };
+      static const std::array days_short = { "pon", "uto", "sri", "čet", "pet", "sub", "ned" };
+      static const std::array days_full = { "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota", "nedjelja" };
       DString text  = full? days_full[dayOfWeek-1] : days_short[dayOfWeek-1];
       return text;
     }
     DString trMonth(int month, bool, bool full) override
     {
-      static const char *months_short[] = { "sij", "vlj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro" };
-      static const char *months_full[]  = { "siječanj", "veljača", "ožujak", "travanj", "svibanj", "lipanj", "srpanj", "kolovoz", "rujan", "listopad", "studeni", "prosinac" };
+      static const std::array months_short = { "sij", "vlj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro" };
+      static const std::array months_full = { "siječanj", "veljača", "ožujak", "travanj", "svibanj", "lipanj", "srpanj", "kolovoz", "rujan", "listopad", "studeni", "prosinac" };
       DString text  = full? months_full[month-1] : months_short[month-1];
       return text;
     }
     DString trDayPeriod(bool period) override
     {
-      static const char *dayPeriod[] = { "AM", "PM" };
+      static const std::array dayPeriod = { "AM", "PM" };
       return dayPeriod[period?1:0];
     }
 
