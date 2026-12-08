@@ -1829,7 +1829,7 @@ void addMemberToGroups(const Entry *root,MemberDef *md)
           {
             cdm->setGroupDefForAllMembers(fgd,pri,root->fileName,root->startLine,root->doc.length() != 0);
           }
-          if (mdm->isEnumerate() && mdm->getGroupDef() && md->isStrong())
+          if (mdm->isEnumerate() && mdm->getGroupDef())
           {
             for (const auto &emd : mdm->enumFieldList())
             {
