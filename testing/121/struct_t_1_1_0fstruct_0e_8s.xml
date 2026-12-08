@@ -94,15 +94,7 @@
         <scope>T::[struct].s</scope>
         <name>EVal1</name>
       </member>
-      <member refid="struct_t_1_1_0fstruct_0e_8s_1ac8583711dec1aac1889a0a0e8b892ea0" prot="public" virt="non-virtual">
-        <scope>T::[struct].s</scope>
-        <name>EVal1</name>
-      </member>
       <member refid="struct_t_1_1_0fstruct_0e_8s_1a4c21f7915d5a6e497be56b1923065026a22b29a9da51c3a136913e60425b63297" prot="public" virt="non-virtual">
-        <scope>T::[struct].s</scope>
-        <name>EVal2</name>
-      </member>
-      <member refid="struct_t_1_1_0fstruct_0e_8s_1a22b29a9da51c3a136913e60425b63297" prot="public" virt="non-virtual">
         <scope>T::[struct].s</scope>
         <name>EVal2</name>
       </member>

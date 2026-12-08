@@ -94,15 +94,7 @@
         <scope>T.s</scope>
         <name>EVal1</name>
       </member>
-      <member refid="struct_t_8s_1ac90401fa73dc02c0dace33bf7aa2c42b" prot="public" virt="non-virtual">
-        <scope>T.s</scope>
-        <name>EVal1</name>
-      </member>
       <member refid="struct_t_8s_1ab98b25e310daccd2adb843e1ac0ee36eaeb720c397e5d02f7e3e502c6ed3e2d12" prot="public" virt="non-virtual">
-        <scope>T.s</scope>
-        <name>EVal2</name>
-      </member>
-      <member refid="struct_t_8s_1aeb720c397e5d02f7e3e502c6ed3e2d12" prot="public" virt="non-virtual">
         <scope>T.s</scope>
         <name>EVal2</name>
       </member>

@@ -1755,24 +1755,24 @@ static ClassDefMutable *createTagLessInstance(const Definition *root,const Class
       {
         for (const auto &md : *ml)
         {
+          if (md->isEnumValue()) continue;
           //printf("    Member type %s def=%s\n",qPrint(md->name()),qPrint(md->definition()));
           MemberDefMutable *mdm = addMember(md);
           mdm->setMemberClass(cd);
           cd->insertMember(mdm);
           mdm->setClassDefOfAnonymousType(cd);
           associateVariableWithAnonymousEnumType(md,cd,mdm,attribs);
-          if (md->isEnumerate() && md->name().startsWith("@")) // anonymous enum type
+          if (md->isEnumerate())
           {
             for (const auto &emd : md->enumFieldList())
             {
               //printf("      enum field %s\n",qPrint(emd->name()));
               MemberDefMutable *emdm = addMember(emd);
               mdm->insertEnumField(emdm);
-              emdm->setEnumScope(md);
+              emdm->setEnumScope(mdm);
               emdm->setMemberClass(cd);
               cd->insertMember(emdm);
               emdm->setClassDefOfAnonymousType(cd);
-              associateVariableWithAnonymousEnumType(md,cd,emdm,attribs);
             }
           }
         }
