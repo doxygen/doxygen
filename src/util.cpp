@@ -377,11 +377,11 @@ DString resolveTypeDef(const Definition *context,const DString &qualifiedName,
 //-------------------------------------------------------------------------
 //-------------------------------------------------------------------------
 
-static const char constScope[]    = { 'c', 'o', 'n', 's', 't', ':' };
-static const char volatileScope[] = { 'v', 'o', 'l', 'a', 't', 'i', 'l', 'e', ':' };
-static const char virtualScope[]  = { 'v', 'i', 'r', 't', 'u', 'a', 'l', ':' };
-static const char operatorScope[] = { 'o', 'p', 'e', 'r', 'a', 't', 'o', 'r', '?', '?', '?' };
-static const char staticScope[]   = { 's', 't', 'a', 't', 'i', 'c', ' ' };
+static constexpr std::array constScope = { 'c', 'o', 'n', 's', 't', ':' };
+static constexpr std::array volatileScope = { 'v', 'o', 'l', 'a', 't', 'i', 'l', 'e', ':' };
+static constexpr std::array virtualScope = { 'v', 'i', 'r', 't', 'u', 'a', 'l', ':' };
+static constexpr std::array operatorScope = { 'o', 'p', 'e', 'r', 'a', 't', 'o', 'r', '?', '?', '?' };
+static constexpr std::array staticScope = { 's', 't', 'a', 't', 'i', 'c', ' ' };
 
 struct CharAroundSpace
 {
@@ -419,7 +419,7 @@ struct CharAroundSpace
     bool after;
   };
 
-  CharElem charMap[256];
+  std::array<CharElem,256> charMap;
 };
 
 static CharAroundSpace g_charAroundSpace;
@@ -474,10 +474,10 @@ DString removeRedundantWhiteSpace(const DString &s)
       else // reset counter
         matchLen=0;
     };
-    searchForKeyword(constScope,    csp,  5); // keyword: const
-    searchForKeyword(volatileScope, vosp, 8); // keyword: volatile
-    searchForKeyword(virtualScope,  vsp,  7); // keyword: virtual
-    searchForKeyword(staticScope,   ssp,  6); // keyword: static
+    searchForKeyword(constScope.data(),    csp,  5); // keyword: const
+    searchForKeyword(volatileScope.data(), vosp, 8); // keyword: volatile
+    searchForKeyword(virtualScope.data(),  vsp,  7); // keyword: virtual
+    searchForKeyword(staticScope.data(),   ssp,  6); // keyword: static
 
     // search for "operator"
     if (osp<11 && (osp>=8 || c==operatorScope[osp]) && // character matches substring "operator" followed by 3 arbitrary characters

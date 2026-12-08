@@ -16,6 +16,7 @@
 #ifndef DOCNODE_H
 #define DOCNODE_H
 
+#include <array>
 #include <cstdint>
 #include <cstdio>
 #include <memory>
@@ -1423,7 +1424,7 @@ inline T *DocNodeList::get_last()
 #define DN_SEP ,
 inline const char *docNodeName(const DocNodeVariant &v)
 {
-  static const char *table[] = { DOC_NODES };
+  static const std::array table = { DOC_NODES };
   return table[v.index()];
 }
 #undef DN
@@ -1433,19 +1434,19 @@ inline void dumpDocNodeSizes()
 {
 #define DN(x)  #x
 #define DN_SEP ,
-  static const char *tableWithNames[] = { DOC_NODES };
+  static const std::array tableWithNames = { DOC_NODES };
 #undef DN
 #undef DN_SEP
 
 #define DN(x)  sizeof(x)
 #define DN_SEP ,
-  static size_t tableWithSizes[] = { DOC_NODES };
+  static const std::array tableWithSizes = { DOC_NODES };
 #undef DN
 #undef DN_SEP
 
   size_t maxSize=0;
   printf("DocNodeVariant(\n");
-  for (size_t i=0;i<sizeof(tableWithNames)/sizeof(tableWithNames[0]);i++)
+  for (size_t i=0;i<tableWithNames.size();i++)
   {
     printf("  /* %2zu */ sizeof(%s)=%zu\n",i,tableWithNames[i],tableWithSizes[i]);
     if (tableWithSizes[i]>maxSize) maxSize = tableWithSizes[i];

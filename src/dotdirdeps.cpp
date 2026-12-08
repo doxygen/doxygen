@@ -17,6 +17,7 @@
 #include "dotdirdeps.h"
 
 // standard includes
+#include <string_view>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -70,7 +71,7 @@ static DString getDirectoryBackgroundColor(int depthIndex)
   int gamma = Config_getInt(HTML_COLORSTYLE_GAMMA);
   ASSERT(depthIndex>=0 && depthIndex<=Config_getInt(DIR_GRAPH_MAX_DEPTH));
   float fraction = static_cast<float>(depthIndex)/static_cast<float>(Config_getInt(DIR_GRAPH_MAX_DEPTH));
-  const char hex[] = "0123456789abcdef";
+  constexpr std::string_view hex = "0123456789abcdef";
   int range = 0x40; // range from darkest color to lightest color
   int luma   = 0xef-static_cast<int>(fraction*static_cast<float>(range)); // interpolation
   double r=0, g=0, b=0;

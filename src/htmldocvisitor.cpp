@@ -16,6 +16,8 @@
 // own header
 #include "htmldocvisitor.h"
 
+#include <array>
+
 // other includes
 #include "codefragment.h"
 #include "config.h"
@@ -43,7 +45,7 @@
 #include "vhdldocgen.h"
 
 static const int NUM_HTML_LIST_TYPES = 4;
-static const char g_types[][NUM_HTML_LIST_TYPES] = {"1", "a", "i", "A"};
+static const std::array<const char *,NUM_HTML_LIST_TYPES> g_types = {"1", "a", "i", "A"};
 enum class contexts_t
 {
     NONE,      // 0

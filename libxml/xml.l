@@ -373,9 +373,9 @@ static void reportError(yyscan_t yyscanner,const std::string &msg)
   }
 }
 
-static const char *entities_enc[] = { "amp", "quot", "gt", "lt", "apos" };
-static const char  entities_dec[] = { '&',   '"',    '>',  '<',  '\''   };
-static const int   num_entities = 5;
+static const std::array entities_enc = { "amp", "quot", "gt", "lt", "apos" };
+static const std::array entities_dec = { '&',   '"',    '>',  '<',  '\''   };
+static_assert(entities_enc.size()==entities_dec.size());
 
 // replace character entities such as &amp; in txt and return the string where entities
 // are replaced
@@ -403,7 +403,7 @@ static std::string processData(yyscan_t yyscanner,const char *txt,yy_size_t len)
         }
       }
       bool found=false;
-      for (int e=0; !found && e<num_entities; e++)
+      for (size_t e=0; !found && e<entities_enc.size(); e++)
       {
         if (strcmp(entity.data(),entities_enc[e])==0)
         {

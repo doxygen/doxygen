@@ -17,6 +17,7 @@
 #include "dstring.h"
 
 // standard includes
+#include <array>
 #include <cctype>
 #include <climits>
 #include <cstdarg>
@@ -635,15 +636,15 @@ DString DString::integerToAlpha(int n, bool upper)
 
 DString DString::integerToRoman(int n, bool upper)
 {
-  static const char *str_romans_upper[] = {  "M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I" };
-  static const char *str_romans_lower[] = {  "m", "cm", "d", "cd", "c", "xc", "l", "xl", "x", "ix", "v", "iv", "i" };
-  static const int values[]             = { 1000,  900, 500,  400, 100,   90,  50,   40,  10,    9,   5,    4,   1 };
-  static const char **str_romans = upper ? str_romans_upper : str_romans_lower;
+  static const std::array str_romans_upper = {  "M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I" };
+  static const std::array str_romans_lower = {  "m", "cm", "d", "cd", "c", "xc", "l", "xl", "x", "ix", "v", "iv", "i" };
+  static const std::array values           = { 1000,  900, 500,  400, 100,   90,  50,   40,  10,    9,   5,    4,   1 };
+  static const auto &str_romans = upper ? str_romans_upper : str_romans_lower;
 
   DString result;
   int residual = n;
 
-  for (int i = 0; i < 13; ++i)
+  for (size_t i = 0; i < values.size(); ++i)
   {
     while (residual - values[i] >= 0)
     {

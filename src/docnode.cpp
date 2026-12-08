@@ -16,6 +16,8 @@
 // own header
 #include "docnode.h"
 
+#include <array>
+
 // other headers
 #include "aliases.h"
 #include "anchor.h"
@@ -60,7 +62,7 @@
 
 //---------------------------------------------------------------------------
 
-static const char *g_sectionLevelToName[] =
+static const std::array g_sectionLevelToName =
 {
   "page",
   "section",

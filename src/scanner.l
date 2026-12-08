@@ -17,6 +17,7 @@
 %option reentrant
 %option extra-type="struct scannerYY_state *"
 %top{
+#include <string_view>
 #include <stdint.h>
 // forward declare yyscan_t to improve typesafety
 #define YY_TYPEDEF_YY_SCANNER_T
@@ -8195,7 +8196,7 @@ static DString generateAnonymousAnchor(const DString &fileName,int count)
   result+='@';
   for (size_t i=0;i<md5_sig.size();i++)
   {
-    static const char oct[]="01234567";
+    constexpr std::string_view oct="01234567";
     uint8_t byte = md5_sig[i];
     result+=oct[(byte>>6)&7];
     result+=oct[(byte>>3)&7];
