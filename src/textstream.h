@@ -16,6 +16,7 @@
 #ifndef TEXTSTREAM_H
 #define TEXTSTREAM_H
 
+#include <array>
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
@@ -265,7 +266,7 @@ class TextStream final
      */
     void output_int32( uint32_t n, bool neg )
     {
-      char buf[20];
+      std::array<char,20> buf;
       char *p = &buf[19];
       *p = '\0';
       if ( neg )

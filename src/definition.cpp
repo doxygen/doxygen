@@ -17,6 +17,7 @@
 #include "definition.h"
 
 // standard includes
+#include <array>
 #include <algorithm>
 #include <mutex>
 #include <optional>
@@ -614,10 +615,9 @@ class FilterCache
         size_t size=0;
         while (!feof(f))
         {
-          const int blockSize = 4096;
-          char buf[blockSize];
-          size_t bytesRead = fread(buf,1,blockSize,f);
-          size_t bytesWritten = fwrite(buf,1,bytesRead,bf);
+          std::array<char,4096> buf;
+          size_t bytesRead = fread(buf.data(),1,buf.size(),f);
+          size_t bytesWritten = fwrite(buf.data(),1,bytesRead,bf);
           if (bytesRead!=bytesWritten)
           {
             // handle error
@@ -628,7 +628,7 @@ class FilterCache
             return false;
           }
           size+=bytesWritten;
-          str+=std::string_view(buf,bytesWritten);
+          str+=std::string_view(buf.data(),bytesWritten);
         }
         item.fileSize = size;
         // add location entry to the dictionary
@@ -869,7 +869,7 @@ bool readCodeFragment(const DString &fileName,bool isMacro,
         result+=cn;
         if (cn=='\n') lineNr++;
       }
-      char lineStr[blockSize];
+      std::array<char,blockSize> lineStr;
       do
       {
         //printf("reading line %d in range %d-%d\n",lineNr,startLine,endLine);
@@ -886,7 +886,7 @@ bool readCodeFragment(const DString &fileName,bool isMacro,
           }
           lineStr[i]=0;
           size_read=i;
-          result+=lineStr; // append line to the output
+          result+=lineStr.data(); // append line to the output
         } while (size_read == (blockSize-1)); // append more if line does not fit in buffer
         lineNr++;
       } while (*p);

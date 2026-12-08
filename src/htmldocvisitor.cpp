@@ -102,12 +102,7 @@ static DString convertIndexWordToAnchor(const DString &word)
       }
       else
       {
-        char enc[4];
-        enc[0] = '_';
-        enc[1] = hex[(c & 0xf0) >> 4];
-        enc[2] = hex[c & 0xf];
-        enc[3] = 0;
-        result += enc;
+        result += std::string{'_',hex[(c & 0xf0) >> 4],hex[c & 0xf]};
       }
     }
   }

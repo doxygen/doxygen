@@ -8190,18 +8190,17 @@ static DString generateAnonymousAnchor(const DString &fileName,int count)
 {
   DString fn = stripFromPath(fileName)+":"+DString().setNum(count);
   auto md5_sig = md5hash(fn.view());
-  char result[md5_sig.size()*3+2];
-  char *p = result;
-  *p++='@';
+  std::string result;
+  result.reserve(md5_sig.size()*3+1);
+  result+='@';
   for (size_t i=0;i<md5_sig.size();i++)
   {
     static const char oct[]="01234567";
     uint8_t byte = md5_sig[i];
-    *p++=oct[(byte>>6)&7];
-    *p++=oct[(byte>>3)&7];
-    *p++=oct[(byte>>0)&7];
+    result+=oct[(byte>>6)&7];
+    result+=oct[(byte>>3)&7];
+    result+=oct[(byte>>0)&7];
   }
-  *p='\0';
   return result;
 }
 

@@ -18,6 +18,7 @@
 #include "perlmodgen.h"
 
 // standard includes
+#include <array>
 #include <iostream>
 #include <variant>
 
@@ -126,7 +127,7 @@ public:
   {
     if (m_pretty) {
       m_stream->add('\n');
-      m_stream->add(m_spaces);
+      m_stream->add(m_spaces.data());
     }
     return *this;
   }
@@ -174,7 +175,7 @@ private:
   int m_indentation;
   bool m_blockstart;
 
-  char m_spaces[PERLOUTPUT_MAX_INDENTATION * 2 + 2];
+  std::array<char,PERLOUTPUT_MAX_INDENTATION * 2 + 2> m_spaces;
 };
 
 //void PerlModOutput::iopenSave()

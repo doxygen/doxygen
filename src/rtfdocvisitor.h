@@ -16,6 +16,7 @@
 #ifndef RTFDOCVISITOR_H
 #define RTFDOCVISITOR_H
 
+#include <array>
 #include <variant>
 
 #include "docvisitor.h"
@@ -153,7 +154,7 @@ class RTFDocVisitor final : public DocVisitor
       int number = 1;
       char type = '1';
     };
-    RTFListItemInfo m_listItemInfo[maxIndentLevels];
+    std::array<RTFListItemInfo,maxIndentLevels> m_listItemInfo;
 };
 
 #endif

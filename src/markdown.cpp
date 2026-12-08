@@ -35,6 +35,7 @@
 #include "markdown.h"
 
 // standard includes
+#include <array>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -2498,7 +2499,7 @@ static bool isCodeBlock(std::string_view data, size_t offset,size_t &indent)
 
   i=offset;
   int nl=0;
-  int nl_pos[3];
+  std::array<int,3> nl_pos;
   int offset_i = static_cast<int>(offset);
   // search back 3 lines and remember the start of lines -1 and -2
   while (i>0 && nl<3) // i counts down from offset to 1

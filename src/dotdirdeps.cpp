@@ -82,15 +82,7 @@ static DString getDirectoryBackgroundColor(int depthIndex)
   ASSERT(red>=0   && red<=255);
   ASSERT(green>=0 && green<=255);
   ASSERT(blue>=0  && blue<=255);
-  char colStr[8];
-  colStr[0]='#';
-  colStr[1]=hex[red>>4];
-  colStr[2]=hex[red&0xf];
-  colStr[3]=hex[green>>4];
-  colStr[4]=hex[green&0xf];
-  colStr[5]=hex[blue>>4];
-  colStr[6]=hex[blue&0xf];
-  colStr[7]=0;
+  std::string colStr{'#',hex[red>>4],hex[red&0xf],hex[green>>4],hex[green&0xf],hex[blue>>4],hex[blue&0xf]};
   //printf("i=%d max=%d fraction=%f luma=%d %02x %02x %02x -> color=%s\n",
   //    depthIndex,Config_getInt(DIR_GRAPH_MAX_DEPTH),fraction,luma,red,green,blue,colStr);
   return colStr;

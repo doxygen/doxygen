@@ -16,6 +16,8 @@
 // own header
 #include "msc.h"
 
+#include <vector>
+
 // other includes
 #include "config.h"
 #include "dir.h"
@@ -43,14 +45,16 @@ static bool convertMapFile(TextStream &t,const DString &mapName,const DString &r
         "try deleting the output directory and rerun doxygen.\n",mapName);
     return false;
   }
-  const int maxLineLen=1024;
-  char url[maxLineLen];
-  char ref[maxLineLen];
   int x1=0, y1=0, x2=0, y2=0;
   std::string line;
   while (getline(f,line))
   {
     bool isRef = false;
+    // each word read with %s fits, as it cannot be longer than the line itself
+    std::vector<char> urlBuf(line.size()+1,'\0');
+    std::vector<char> refBuf(line.size()+1,'\0');
+    char *url = urlBuf.data();
+    char *ref = refBuf.data();
     //printf("ReadLine '%s'\n",line.c_str());
     if (literal_at(line.c_str(),"rect"))
     {

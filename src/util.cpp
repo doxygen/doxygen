@@ -17,6 +17,7 @@
 #include "util.h"
 
 // std includes (sorted)
+#include <array>
 #include <algorithm>
 #include <cctype>
 #include <cinttypes>
@@ -2879,14 +2880,8 @@ DString escapeCharsInString(const DString &name,bool allowDots,bool allowUndersc
                   }
                   if (doEscape) // not a valid unicode char or escaping needed
                   {
-                    char ids[5];
                     unsigned char id = static_cast<unsigned char>(c);
-                    ids[0]='_';
-                    ids[1]='x';
-                    ids[2]=hex[id>>4];
-                    ids[3]=hex[id&0xF];
-                    ids[4]=0;
-                    result+=ids;
+                    result+=std::string{'_','x',hex[id>>4],hex[id&0xF]};
                   }
                 }
                 else if (caseSenseNames || !isupper(c))
@@ -3341,7 +3336,6 @@ DString convertToId(const DString &s)
   bool first    = true;
   while ((c=*p++))
   {
-    char encChar[4];
     if ((c>='0' && c<='9') || (c>='a' && c<='z') || (c>='A' && c<='Z') || c=='-')
     { // any permissive character except _
       if (first && c>='0' && c<='9') result+='a'; // don't start with a digit
@@ -3349,11 +3343,7 @@ DString convertToId(const DString &s)
     }
     else
     {
-      encChar[0]='_';
-      encChar[1]=hex[static_cast<unsigned char>(c)>>4];
-      encChar[2]=hex[static_cast<unsigned char>(c)&0xF];
-      encChar[3]=0;
-      result+=encChar;
+      result+=std::string{'_',hex[static_cast<unsigned char>(c)>>4],hex[static_cast<unsigned char>(c)&0xF]};
     }
     first=false;
   }
@@ -4445,8 +4435,8 @@ void writeTypeConstraints(OutputList &ol,const Definition *d,const ArgumentList 
 void stackTrace()
 {
 #ifdef TRACINGSUPPORT
-  void *backtraceFrames[128];
-  int frameCount = backtrace(backtraceFrames, 128);
+  std::array<void*,128> backtraceFrames;
+  int frameCount = backtrace(backtraceFrames.data(), static_cast<int>(backtraceFrames.size()));
   std::string cmd = fmt::format("/usr/bin/atos -p {} ", static_cast<int>(getpid()));
   for (int x = 0; x < frameCount; x++)
   {
@@ -4455,10 +4445,10 @@ void stackTrace()
   fprintf(stderr,"========== STACKTRACE START ==============\n");
   if (FILE *fp = Portable::popen(cmd, "r"))
   {
-    char resBuf[512];
-    while (size_t len = fread(resBuf, 1, sizeof(resBuf), fp))
+    std::array<char,512> resBuf;
+    while (size_t len = fread(resBuf.data(), 1, resBuf.size(), fp))
     {
-      fwrite(resBuf, 1, len, stderr);
+      fwrite(resBuf.data(), 1, len, stderr);
     }
     Portable::pclose(fp);
   }
@@ -4537,13 +4527,12 @@ bool readInputFile(const DString &fileName,std::string &contents,const ReadInput
       err("could not execute filter {}\n",filterName);
       return false;
     }
-    const int bufSize=4096;
-    char buf[bufSize];
-    int numRead = 0;
-    while ((numRead=static_cast<int>(fread(buf,1,bufSize,f)))>0)
+    std::array<char,4096> buf;
+    size_t numRead = 0;
+    while ((numRead=fread(buf.data(),1,buf.size(),f))>0)
     {
       //printf(">>>>>>>>Reading %d bytes\n",numRead);
-      contents.append(buf,numRead);
+      contents.append(buf.data(),numRead);
     }
     Portable::pclose(f);
     Debug::print(Debug::FilterOutput, 0, "Filter output\n");
@@ -4732,15 +4721,7 @@ DString replaceColorMarkers(const DString &str)
     int red   = static_cast<int>(r*255.0);
     int green = static_cast<int>(g*255.0);
     int blue  = static_cast<int>(b*255.0);
-    char colStr[8];
-    colStr[0]='#';
-    colStr[1]=hex[red>>4];
-    colStr[2]=hex[red&0xf];
-    colStr[3]=hex[green>>4];
-    colStr[4]=hex[green&0xf];
-    colStr[5]=hex[blue>>4];
-    colStr[6]=hex[blue&0xf];
-    colStr[7]=0;
+    std::string colStr{'#',hex[red>>4],hex[red&0xf],hex[green>>4],hex[green&0xf],hex[blue>>4],hex[blue&0xf]};
     //printf("replacing %s->%s (level=%d)\n",qPrint(lumStr),colStr,level);
     result+=colStr;
     p=i+l;
