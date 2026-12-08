@@ -734,10 +734,7 @@ static int recordCounter=0;
 
 DString VhdlDocGen::getRecordNumber()
 {
-  char buf[12];
-  snprintf(buf,12,"%d",recordCounter++);
-  DString qcs(&buf[0]);
-  return qcs;
+  return DString(std::to_string(recordCounter++));
 }
 
 /*!
@@ -747,11 +744,7 @@ DString VhdlDocGen::getRecordNumber()
 DString VhdlDocGen::getProcessNumber()
 {
   static int stringCounter;
-  DString qcs("PROCESS_");
-  char buf[8];
-  snprintf(buf,8,"%d",stringCounter++);
-  qcs.append(&buf[0]);
-  return qcs;
+  return DString("PROCESS_"+std::to_string(stringCounter++));
 }
 
 /*!

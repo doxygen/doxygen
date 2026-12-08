@@ -1486,9 +1486,7 @@ Token DocHtmlHeader::parse()
           }
           break;
         default:
-          char tmp[20];
-          snprintf(tmp,20,"<h%d> tag",m_level);
-          parser()->errorHandleDefaultToken(thisVariant(),tok,children(),tmp);
+          parser()->errorHandleDefaultToken(thisVariant(),tok,children(),fmt::format("<h{}> tag",m_level));
       }
     }
     tok = parser()->tokenizer.lex();

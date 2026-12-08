@@ -942,21 +942,18 @@ DString DefinitionImpl::getSourceFileBase() const
 
 DString DefinitionImpl::getSourceAnchor() const
 {
-  const int maxAnchorStrLen = 20;
-  char anchorStr[maxAnchorStrLen];
-  anchorStr[0]='\0';
   if (p->body && p->body->startLine!=-1)
   {
     if (Htags::useHtags)
     {
-      snprintf(anchorStr,maxAnchorStrLen,"L%d",p->body->defLine);
+      return fmt::format("L{}",p->body->defLine);
     }
     else
     {
-      snprintf(anchorStr,maxAnchorStrLen,"l%05d",p->body->defLine);
+      return fmt::format("l{:05d}",p->body->defLine);
     }
   }
-  return anchorStr;
+  return DString();
 }
 
 /*! Write a reference to the source code defining this definition */
@@ -1139,11 +1136,8 @@ void DefinitionImpl::_writeSourceRefList(OutputList &ol,const DString &scopeName
             md->getBodyDef()
            )
         {
-          const int maxLineNrStr = 10;
-          char anchorStr[maxLineNrStr];
-          snprintf(anchorStr,maxLineNrStr,"l%05d",md->getStartBodyLine());
           //printf("Write object link to %s\n",qPrint(md->getBodyDef()->getSourceFileBase()));
-          ol.writeObjectLink(DString(),md->getBodyDef()->getSourceFileBase(),anchorStr,name);
+          ol.writeObjectLink(DString(),md->getBodyDef()->getSourceFileBase(),fmt::format("l{:05d}",md->getStartBodyLine()),name);
         }
         else if (md->isLinkable())
         {

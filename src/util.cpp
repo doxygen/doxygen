@@ -4447,13 +4447,10 @@ void stackTrace()
 #ifdef TRACINGSUPPORT
   void *backtraceFrames[128];
   int frameCount = backtrace(backtraceFrames, 128);
-  const size_t cmdLen = 40960;
-  static char cmd[cmdLen];
-  char *p = cmd;
-  p += snprintf(p,cmdLen,"/usr/bin/atos -p %d ", (int)getpid());
+  std::string cmd = fmt::format("/usr/bin/atos -p {} ", static_cast<int>(getpid()));
   for (int x = 0; x < frameCount; x++)
   {
-    p += snprintf(p,cmdLen,"%p ", backtraceFrames[x]);
+    cmd += fmt::format("{} ", fmt::ptr(backtraceFrames[x]));
   }
   fprintf(stderr,"========== STACKTRACE START ==============\n");
   if (FILE *fp = Portable::popen(cmd, "r"))

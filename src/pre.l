@@ -4506,9 +4506,7 @@ void Preprocessor::processFile(const DString &fileName,const std::string &input,
       {
         if (startOfLine)
         {
-          char lineNrStr[15];
-          snprintf(lineNrStr,15,"%05d ",line++);
-          contents+=lineNrStr;
+          contents+=fmt::format("{:05d} ",line++);
         }
         contents   += output[pos];
         startOfLine = output[pos]=='\n';

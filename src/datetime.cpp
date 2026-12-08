@@ -22,6 +22,8 @@
 #include <cstdlib>
 #include <functional>
 
+#include <fmt/printf.h>
+
 // other includes
 #include "language.h"
 #include "message.h"
@@ -183,9 +185,7 @@ DString formatDateTime(const DString &format,const std::tm &dt,int &formatUsed)
   DString result;
   result.reserve(256);
   auto addInt = [&result](const char *fmt,int value) {
-    char tmp[50];
-    snprintf(tmp,50,fmt,value);
-    result+=tmp;
+    result+=fmt::sprintf(fmt,value);
   };
   char c = 0;
   const char *p            = format.data();

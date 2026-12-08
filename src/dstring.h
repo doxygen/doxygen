@@ -903,10 +903,7 @@ inline bool isId(char c)
  */
 inline DString generateMarker(int id)
 {
-  const int maxMarkerStrLen = 20;
-  char result[maxMarkerStrLen];
-  snprintf(result,maxMarkerStrLen,"@%d",id);
-  return result;
+  return "@"+std::to_string(id);
 }
 
 namespace std

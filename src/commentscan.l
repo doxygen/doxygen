@@ -4933,16 +4933,12 @@ static inline void addOutput(yyscan_t yyscanner,char c)
 
 static void addIline(yyscan_t yyscanner,int lineNr)
 {
-  char cmd[30];
-  snprintf(cmd,30," \\iline %d ",lineNr);
-  addOutput(yyscanner, cmd);
+  addOutput(yyscanner, fmt::format(" \\iline {} ",lineNr));
 }
 
 static void addIlineBreak(yyscan_t yyscanner,int lineNr)
 {
-  char cmd[30];
-  snprintf(cmd,30," \\iline %d \\ilinebr ",lineNr);
-  addOutput(yyscanner, cmd);
+  addOutput(yyscanner, fmt::format(" \\iline {} \\ilinebr ",lineNr));
 }
 
 static void endBrief(yyscan_t yyscanner)
@@ -5079,9 +5075,7 @@ bool CommentScanner::parseCommentBlock(/* in */     OutlineParserInterface *pars
   DebugLex debugLex(Debug::Lex_commentscan, __FILE__, !fileName.empty() ? qPrint(fileName): nullptr);
   if (!yyextra->current->inbodyDocs.empty() && isInbody) // separate in body fragments
   {
-    char cmd[30];
-    snprintf(cmd,30,"\n\n\\iline %d \\ilinebr ",lineNr);
-    yyextra->current->inbodyDocs+=cmd;
+    yyextra->current->inbodyDocs+=fmt::format("\n\n\\iline {} \\ilinebr ",lineNr);
   }
 
   Debug::print(Debug::CommentScan,0,"-----------\nCommentScanner: {}:{}\n"

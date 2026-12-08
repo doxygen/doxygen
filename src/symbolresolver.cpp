@@ -23,6 +23,8 @@
 #include <unordered_map>
 #include <vector>
 
+#include <fmt/format.h>
+
 // other includes
 #include "cache.h"
 #include "config.h"
@@ -1670,13 +1672,8 @@ DString SymbolResolver::Private::substTypedef(
   MemberDef *bestMatch=nullptr;
   int minDistance=10000; // init at "infinite"
 
-  std::string key;
-  const int maxAddrSize = 20;
-  char ptr_str[maxAddrSize];
-  int num = snprintf(ptr_str,maxAddrSize,"%p:",(void *)scope);
-  ASSERT(num>0);
-  key.reserve(num+name.length()+1);
-  key+=ptr_str;
+  std::string key = fmt::format("{}:",fmt::ptr(scope));
+  key.reserve(key.length()+name.length()+1);
   key+=name.str();
   {
     auto it = g_substMap.find(key);

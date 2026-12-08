@@ -957,11 +957,8 @@ void HtmlCodeGenerator::writeLineNumber(const DString &ref,const DString &filena
 {
   m_lastLineInfo = LineInfo(ref,filename,anchor,l,writeLineAnchor);
   if (m_hide) return;
-  const int maxLineNrStr = 10;
-  char lineNumber[maxLineNrStr];
-  char lineAnchor[maxLineNrStr];
-  snprintf(lineNumber,maxLineNrStr,"%5d",l);
-  snprintf(lineAnchor,maxLineNrStr,"l%05d",l);
+  DString lineNumber = fmt::format("{:5d}",l);
+  DString lineAnchor = fmt::format("l{:05d}",l);
 
   //printf("writeLineNumber open=%d\n",m_lineOpen);
   if (!m_lineOpen)
@@ -1178,9 +1175,7 @@ void HtmlCodeGenerator::startFold(int lineNr,const DString &startMarker,const DS
   {
     *m_t << "</div>\n";
   }
-  const int maxLineNrStr = 10;
-  char lineNumber[maxLineNrStr];
-  snprintf(lineNumber,maxLineNrStr,"%05d",lineNr);
+  DString lineNumber = fmt::format("{:05d}",lineNr);
   *m_t << "<div class=\"foldopen\" id=\"foldopen" << lineNumber <<
           "\" data-start=\"" << startMarker <<
           "\" data-end=\"" << endMarker <<

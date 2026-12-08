@@ -2226,9 +2226,7 @@ static void encodeForOutput(TextStream &t,const DString &s)
 
     if (c>=0x80 || multiByte)
     {
-      char esc[10];
-      snprintf(esc,10,"\\'%X",c);        // escape sequence for SBCS and DBCS(1st&2nd bytes).
-      t << esc;
+      t << fmt::format("\\'{:X}",c);  // escape sequence for SBCS and DBCS(1st&2nd bytes).
 
       if (!multiByte)
       {

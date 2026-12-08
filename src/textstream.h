@@ -278,9 +278,7 @@ class TextStream final
     }
     void output_double( double d)
     {
-      char buf[64];
-      snprintf(buf,64,"%f",d);
-      m_buffer+=buf;
+      m_buffer+=std::to_string(d); // same as printf's "%f"
     }
     std::string m_buffer;
     std::ostream *m_s = nullptr;
