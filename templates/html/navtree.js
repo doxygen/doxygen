@@ -847,6 +847,35 @@ function initNavTree(toroot,relpath,allMembersFile) {
     }
   }
 
+  // returns the text to show in the page outline for a member declaration
+  // row, or an empty string if no suitable text is found.
+  function getMemberDeclText(td, id) {
+    const tr = td.parentElement;
+    // a link to the row's own anchor (row id is r_<anchor>), in any column
+    if (id && id.startsWith('r_')) {
+      const target = '#'+id.substring(2);
+      const link = Array.from(tr.querySelectorAll('a.el')).find(function(a) {
+        const href = a.getAttribute('href');
+        return href && href.endsWith(target);
+      });
+      if (link && link.textContent.trim()) return link.textContent;
+    }
+    // first element (typically the member name) in the right column
+    const first = td.querySelector(':first-child');
+    if (first && first.textContent.trim()) return first.textContent;
+    // a link in the left column (e.g. VHDL, where the name is on the left)
+    const leftLink = Array.from(tr.querySelectorAll('td.memItemLeft a')).find(function(a) {
+      return a.textContent.trim();
+    });
+    if (leftLink) return leftLink.textContent;
+    // plain text of the right column, then of the left column
+    for (const cls of ['memItemRight', 'memItemLeft']) {
+      const cell = tr.querySelector('td.'+cls);
+      if (cell && cell.textContent.trim()) return cell.textContent.trim().replace(/\s+/g,' ');
+    }
+    return '';
+  }
+
   function initPageToc() {
     const topMapping = [];
     const toc_contents = $('#page-nav-contents');
@@ -911,9 +940,10 @@ function initNavTree(toroot,relpath,allMembersFile) {
             tr = tr.previousElementSibling;
           }
           id = tr.getAttribute('id');
-          let text = is_anon_enum ? 'anonymous enum' : (td.querySelector(':first-child') ? td.querySelector(':first-child').textContent : '');
+          let text = is_anon_enum ? 'anonymous enum' : getMemberDeclText(td, id);
           let isMemberGroupHeader = hasClass(tr, 'groupHeader');
-          if (tr.offsetParent !== null && last_id!=id && id!==undefined && id!==null) {
+          // skip member rows without text, but keep member group headers (their title can be empty)
+          if (tr.offsetParent !== null && last_id!=id && id!==undefined && id!==null && (text || isMemberGroupHeader)) {
             if (isMemberGroupHeader && inMemberGroup) {
               ulStack.pop();
               inMemberGroup=false;
