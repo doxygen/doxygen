@@ -2865,7 +2865,7 @@ obfuscate email addresses.
  the MathJax output.
  For more details about the output format see <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax version 2</a>,
  <a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax version 3</a>
- and <a href="https://docs.mathjax.org/en/v4.0/output/index.htm">MathJax version 4</a>.
+ and <a href="https://docs.mathjax.org/en/v4.0/output/index.html">MathJax version 4</a>.
 ]]>
       </docs>
       <value name="HTML-CSS" desc="(which is slower, but has the best compatibility. This is the name for Mathjax version 2, for MathJax version 3 this will be translated into \c chtml)"/>

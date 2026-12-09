@@ -3693,7 +3693,7 @@ class Receiver
   \addindex \\mermaid
 
   Starts a text fragment which should contain a valid Mermaid diagram definition.
-  See https://mermaid.js.org/intro for examples and syntax documentation.
+  See https://mermaid.js.org/intro/ for examples and syntax documentation.
   The text fragment ends with \ref cmdendmermaid "\\endmermaid".
 
   Mermaid supports multiple diagram types including flowcharts, sequence diagrams,

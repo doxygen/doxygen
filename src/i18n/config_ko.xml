@@ -1219,7 +1219,7 @@ Doxygen을 사용하여 사용된 설정 파일을 템플릿 설정 파일과 �
     </option>
     <option type="enum" id="MATHJAX_FORMAT" defval="HTML-CSS" depends="USE_MATHJAX">
       <docs>
-<![CDATA[MathJax가 활성화된 경우 MathJax 출력에 사용되는 기본 출력 형식을 설정할 수 있습니다. 출력 형식에 대한 자세한 내용은 <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax 버전 2</a>, <a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax 버전 3</a>, 및 <a href="https://docs.mathjax.org/en/v4.0/output/index.htm">MathJax 버전 4</a>를 참조하세요.]]>
+<![CDATA[MathJax가 활성화된 경우 MathJax 출력에 사용되는 기본 출력 형식을 설정할 수 있습니다. 출력 형식에 대한 자세한 내용은 <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax 버전 2</a>, <a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax 버전 3</a>, 및 <a href="https://docs.mathjax.org/en/v4.0/output/index.html">MathJax 버전 4</a>를 참조하세요.]]>
       </docs>
       <value name="HTML-CSS" desc="(느리지만 최상의 호환성 제공. MathJax 버전 2의 이름이며, MathJax 버전 3에서는 \c chtml 로 변환됨)"/>
       <value name="NativeMML" desc="(즉, MathML. MathJax 2만 지원. MathJax 버전 3에서는 대신 \c chtml 이 사용됨.)"/>
