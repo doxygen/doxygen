@@ -433,9 +433,10 @@
 % - #1: number of columns
 % - #2: table caption (can be empty)
 % - #3: label to refer to the table (can be empty)
-% - #4: 1=table has a heading row, 0=no heading row
-% - #5: body of the table (part between start{DoxyTable}..\end{DoxyTable}
-\NewDocumentEnvironment{DoxyTable}{m +m m m +b}{%
+% - #4: 1=table contains spans or nested tables, 0=otherwise
+% - #5: 1=table has a heading row, 0=no heading row
+% - #6: body of the table (part between start{DoxyTable}..\end{DoxyTable}
+\NewDocumentEnvironment{DoxyTable}{m +m m m m +b}{%
 \par%
 \def\hascaption{#2}%
 \def\haslabel{#3}%
@@ -452,7 +453,7 @@
 \doxycalculatetablewidth
 \sbox0{% first render the table in a savebox to calculate the width of the table which will be stored in \doxytablewidth
 \begin{tblr}{hlines,vlines,measure=vbox,colspec={*{#1}{l}}}%
-#5
+#6
 \end{tblr}%
 }% end of sbox0
 \endgroup
@@ -461,17 +462,28 @@
 \begin{longtblr}{hlines,vlines,% automatically set horizontal and vertical cell lines
                  measure=vbox,% needed to allow nested lists and tables
                  colspec={*{#1}{X[-1]}},% set column type for all columns
-                 rowhead=#4} % set which row is the header (0=disable, 1=enable)
-#5
+                 rowhead=#5} % set which row is the header (0=disable, 1=enable)
+#6
 \end{longtblr}%
-\else% use fixed left aligned columns
-% now render the table for real
-\begin{longtblr}{hlines,vlines,% automatically set horizontal and vertical cell lines
-                 measure=vbox,% needed to allow nested lists and tables
-                 colspec={*{#1}{l}},% set column type for all columns
-                 rowhead=#4} % set which row is the header (0=disable, 1=enable)
-#5
-\end{longtblr}%
+\else% use columns sized to the natural table width
+\ifnum#4>0
+  % let tabularray recalculate widths for spans and nested content
+  \begin{longtblr}{hlines,vlines,% automatically set horizontal and vertical cell lines
+                   measure=vbox,% needed to allow nested lists and tables
+                   colspec={*{#1}{l}},% set column type for all columns
+                   rowhead=#5} % set which row is the header (0=disable, 1=enable)
+  #6
+  \end{longtblr}%
+\else
+  % simple tables can use the measured width to avoid spurious discretionary breaks
+  \begin{longtblr}{hlines,vlines,% automatically set horizontal and vertical cell lines
+                   width=\doxytablewidth,% retain the measured table width
+                   measure=vbox,% needed to allow nested lists and tables
+                   colspec={*{#1}{X[-1,l]}},% preserve natural relative column widths
+                   rowhead=#5} % set which row is the header (0=disable, 1=enable)
+  #6
+  \end{longtblr}%
+\fi
 \fi%
 }{% no end marker needed anymore
 }%

@@ -18,6 +18,7 @@
 
 // standard includes
 #include <algorithm>
+#include <type_traits>
 
 // other includes
 #include "cite.h"
@@ -1186,6 +1187,49 @@ bool LatexDocVisitor::isTableNested(const DocNodeVariant *n) const
   return isNested;
 }
 
+static bool containsTable(const DocNodeList &children)
+{
+  for (const auto &child : children)
+  {
+    if (std::holds_alternative<DocHtmlTable>(child)) return true;
+    if (std::visit([](const auto &node)
+    {
+      using T = std::remove_cv_t<std::remove_reference_t<decltype(node)>>;
+      if constexpr (std::is_base_of_v<DocCompoundNode,T>)
+      {
+        return containsTable(node.children());
+      }
+      return false;
+    },child)) return true;
+  }
+  return false;
+}
+
+static bool isCellWithSpan(const DocHtmlCell *cell)
+{
+  return cell && (cell->rowSpan()>1 || cell->colSpan()>1);
+}
+
+static bool isComplexTable(const DocHtmlTable &t)
+{
+  for (const auto &rowNode : t.children())
+  {
+    const DocHtmlRow *row = std::get_if<DocHtmlRow>(&rowNode);
+    if (row)
+    {
+      for (const auto &cellNode : row->children())
+      {
+        const DocHtmlCell *cell = std::get_if<DocHtmlCell>(&cellNode);
+        if (cell && (isCellWithSpan(cell) || containsTable(cell->children())))
+        {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 void LatexDocVisitor::writeStartTableCommand(const DocNodeVariant *n,size_t cols)
 {
   if (isTableNested(n))
@@ -1248,6 +1292,7 @@ void LatexDocVisitor::operator()(const DocHtmlTable &t)
   }
 
   // write head row(s)
+  if (!isTableNested(t.parent())) m_t << "{" << (isComplexTable(t) ? 1 : 0) << "}";
   m_t << "{" << t.numberHeaderRows() << "}\n";
 
   setNumCols(t.numColumns());
