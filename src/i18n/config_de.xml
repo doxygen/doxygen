@@ -1220,7 +1220,7 @@ eine doppelte Maskierung (\c \\\\{ und \c \\\\}) zu verwenden.]]>
     </option>
     <option type="enum" id="MATHJAX_FORMAT" defval="HTML-CSS" depends="USE_MATHJAX">
       <docs>
-<![CDATA[Wenn MathJax aktiviert ist, können Sie das Standardausgabeformat festlegen, das für die MathJax-Ausgabe verwendet wird. Für weitere Details zum Ausgabeformat siehe <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax version 2</a>, <a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax version 3</a> und <a href="https://docs.mathjax.org/en/v4.0/output/index.htm">MathJax version 4</a>.]]>
+<![CDATA[Wenn MathJax aktiviert ist, können Sie das Standardausgabeformat festlegen, das für die MathJax-Ausgabe verwendet wird. Für weitere Details zum Ausgabeformat siehe <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax version 2</a>, <a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax version 3</a> und <a href="https://docs.mathjax.org/en/v4.0/output/index.html">MathJax version 4</a>.]]>
       </docs>
       <value name="HTML-CSS" desc="(langsamer, aber mit bester Kompatibilität. Dies ist der Name für MathJax Version 2, für MathJax Version 3 wird dies in \c chtml übersetzt)"/>
       <value name="NativeMML" desc="(d.h. MathML. Nur für MathJax 2 unterstützt. Für MathJax Version 3 wird stattdessen \c chtml verwendet.)"/>

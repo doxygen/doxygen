@@ -1416,7 +1416,7 @@ doxygen -w html new_header.html new_footer.html new_stylesheet.css YourConfigFil
     </option>
     <option type="enum" id="MATHJAX_FORMAT" defval="HTML-CSS" depends="USE_MATHJAX">
       <docs>
-<![CDATA[При включении MathJax можно установить выходной формат по умолчанию для вывода MathJax. Для получения дополнительной информации о выходном формате см. <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax версии 2</a>, <a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax версии 3</a> и <a href="https://docs.mathjax.org/en/v4.0/output/index.htm">MathJax версии 4</a>.]]>
+<![CDATA[При включении MathJax можно установить выходной формат по умолчанию для вывода MathJax. Для получения дополнительной информации о выходном формате см. <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax версии 2</a>, <a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax версии 3</a> и <a href="https://docs.mathjax.org/en/v4.0/output/index.html">MathJax версии 4</a>.]]>
       </docs>
       <value name="HTML-CSS" desc="(медленнее, но имеет лучшую совместимость. Это имя для MathJax версии 2, для MathJax версии 3 будет переведено в \c chtml)"/>
       <value name="NativeMML" desc="(т.е. MathML. Поддерживается только для MathJax 2. Для MathJax версии 3 вместо этого будет использоваться \c chtml.)"/>
