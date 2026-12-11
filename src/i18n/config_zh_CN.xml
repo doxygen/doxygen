@@ -1219,7 +1219,7 @@ Doxygen (www.doxygen.org) 所使用的设置。
     </option>
     <option type="enum" id="MATHJAX_FORMAT" defval="HTML-CSS" depends="USE_MATHJAX">
       <docs>
-<![CDATA[启用 MathJax 后，您可以设置 MathJax 输出使用的默认输出格式。有关输出格式的更多详细信息，请参阅 <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax 版本 2</a>、<a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax 版本 3</a> 和 <a href="https://docs.mathjax.org/en/v4.0/output/index.htm">MathJax 版本 4</a>。]]>
+<![CDATA[启用 MathJax 后，您可以设置 MathJax 输出使用的默认输出格式。有关输出格式的更多详细信息，请参阅 <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax 版本 2</a>、<a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax 版本 3</a> 和 <a href="https://docs.mathjax.org/en/v4.0/output/index.html">MathJax 版本 4</a>。]]>
       </docs>
       <value name="HTML-CSS" desc="（较慢，但兼容性最好。这是MathJax版本2的名称，对于MathJax版本3将被转换为\c chtml ）"/>
       <value name="NativeMML" desc="（即MathML。仅MathJax 2支持。对于MathJax版本3将使用\c chtml 代替。）"/>

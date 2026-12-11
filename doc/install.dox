@@ -183,7 +183,7 @@ or <a href="https://www.mingw-w64.org/">MinGW</a>.
 \addindex flex
 \addindex bison
 The next step is to install modern versions of \c bison and \c flex
-(see https://sourceforge.net/projects/winflexbison/files and select win_flex_bison3-latest.zip.
+(see https://sourceforge.net/projects/winflexbison/files/ and select win_flex_bison3-latest.zip.
 After installation and adding them to
 your `path` rename `win_flex.exe` to `flex.exe` and `win_bison.exe` to `bison.exe`)
 \addindex python
@@ -256,8 +256,7 @@ For \LaTeX a number of distributions exists. Popular ones that should work with
 Doxygen are <a href="https://miktex.org/">MikTex</a>
 and <a href="https://www.tug.org/protext/">proTeXt</a>.
 
-Ghostscript can be <a href="https://sourceforge.net/projects/ghostscript/">downloaded</a>
-from Sourceforge.
+Ghostscript can be <a href="https://ghostscript.readthedocs.io/en/latest/Install.html">downloaded</a>.
 
 After installing \LaTeX and Ghostscript you'll need to make sure the tools
 latex.exe, pdflatex.exe, and gswin32c.exe (or gswin64c.exe) are present in the search path of a

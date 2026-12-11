@@ -1222,7 +1222,7 @@ Pour un exemple, consultez la documentation.
     </option>
     <option type="enum" id="MATHJAX_FORMAT" defval="HTML-CSS" depends="USE_MATHJAX">
       <docs>
-<![CDATA[Lorsque MathJax est activé, vous pouvez définir le format de sortie par défaut a utiliser pour la sortie MathJax. Pour plus de détails sur le format de sortie, voir <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax version 2</a>, <a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax version 3</a> et <a href="https://docs.mathjax.org/en/v4.0/output/index.htm">MathJax version 4</a>.]]>
+<![CDATA[Lorsque MathJax est activé, vous pouvez définir le format de sortie par défaut a utiliser pour la sortie MathJax. Pour plus de détails sur le format de sortie, voir <a href="https://docs.mathjax.org/en/v2.7/output.html">MathJax version 2</a>, <a href="https://docs.mathjax.org/en/v3.2/output/index.html">MathJax version 3</a> et <a href="https://docs.mathjax.org/en/v4.0/output/index.html">MathJax version 4</a>.]]>
       </docs>
       <value name="HTML-CSS" desc="(plus lent, mais avec la meilleure compatibilité. C'est le nom pour MathJax version 2, pour MathJax version 3 cela sera traduit en \c chtml)"/>
       <value name="NativeMML" desc="(c'est-à-dire MathML. Pris en charge uniquement pour MathJax 2. Pour MathJax version 3, \c chtml sera utilisé à la place.)"/>
