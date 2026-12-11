@@ -911,7 +911,15 @@ function initNavTree(toroot,relpath,allMembersFile) {
             tr = tr.previousElementSibling;
           }
           id = tr.getAttribute('id');
-          let text = is_anon_enum ? 'anonymous enum' : (td.querySelector(':first-child') ? td.querySelector(':first-child').textContent : '');
+          const anchorId = id && id.startsWith('r_') ? id.substring(2) : id;
+          const memberLink = Array.from(tr.querySelectorAll('a.el[href]')).find(function(link) {
+            const href = link.getAttribute('href');
+            const hashPos = href.lastIndexOf('#');
+            return hashPos>=0 && href.substring(hashPos+1)==anchorId;
+          });
+          const firstElement = td.querySelector(':first-child');
+          const leftLink = firstElement ? null : tr.querySelector('td.memItemLeft a.el');
+          let text = is_anon_enum ? 'anonymous enum' : memberLink ? memberLink.textContent : firstElement ? firstElement.textContent : leftLink ? leftLink.textContent : '';
           let isMemberGroupHeader = hasClass(tr, 'groupHeader');
           if (tr.offsetParent !== null && last_id!=id && id!==undefined && id!==null) {
             if (isMemberGroupHeader && inMemberGroup) {
