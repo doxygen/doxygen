@@ -249,7 +249,17 @@ jobs:
       run: sudo apt-get install graphviz
       if: startsWith(matrix.config.os,'ubuntu-')
 
-    - name: Install Graphviz (MacOS)
+    - name: Install Graphviz (MacOS Intel)
+      run: |
+        curl -fL --retry 3 -o "$RUNNER_TEMP/macports.pkg" https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+        echo "87b2e87ed7adc4aca947b42eb7ff991614cc0edfccb486237f2bbc75f28aae63  $RUNNER_TEMP/macports.pkg" | shasum -a 256 -c
+        sudo installer -pkg "$RUNNER_TEMP/macports.pkg" -target /
+        sudo /opt/local/bin/port sync
+        sudo /opt/local/bin/port install graphviz
+        echo "/opt/local/bin" >> "$GITHUB_PATH"
+      if: matrix.config.os == 'macos-15-intel'
+
+    - name: Install Graphviz (MacOS Apple Silicon)
       run: |
         if ! brew install graphviz; then
           # Workaround issue with unexpected symlinks: https://github.com/actions/runner-images/issues/6817
@@ -259,7 +269,7 @@ jobs:
           # Try again
           brew install graphviz
         fi
-      if: startsWith(matrix.config.os,'macos-')
+      if: startsWith(matrix.config.os,'macos-') && matrix.config.os != 'macos-15-intel'
 
     - name: Install Graphviz (Windows)
       run:
