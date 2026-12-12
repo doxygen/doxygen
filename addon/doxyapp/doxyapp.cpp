@@ -370,6 +370,7 @@ int main(int argc,char **argv)
   // setup the non-default configuration options
   checkConfiguration();
   adjustConfiguration();
+
   // we need a place to put intermediate files
   Config_updateString(OUTPUT_DIRECTORY, tempdir.c_str());
   // disable html output

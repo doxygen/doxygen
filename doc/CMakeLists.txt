@@ -66,6 +66,7 @@ set(DOC_FILES
     autolink.dox
     changelog.dox
     commands.dox
+    compilerexplorer.dox
     custcmd.dox
     customize.dox
     diagrams.dox
@@ -233,10 +234,21 @@ add_custom_command(
 )
 set_source_files_properties(config.dox PROPERTIES GENERATED 1)
 ################################################################################
+add_custom_target(run_doxygen_html
+        COMMENT "Generating HTML documentation."
+        COMMAND ${CMAKE_COMMAND} -E env VERSION=${VERSION} INDEX_DOC=index_html.dox GENERATE_HTML=YES GENERATE_LATEX=NO ${DOXYGEN_EXECUTABLE}
+        DEPENDS ${PROJECT_BINARY_DIR}/doc/language.dox ${PROJECT_BINARY_DIR}/doc/config.dox
+        DEPENDS ${OUT_DOC_FILES}
+        DEPENDS examples_files
+        DEPENDS doxygen
+        WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/doc/
+)
+
 add_custom_target(run_doxygen
         COMMENT "Generating Latex and HTML documentation."
         COMMAND ${CMAKE_COMMAND} -E env VERSION=${VERSION} INDEX_DOC=index_html.dox GENERATE_HTML=YES GENERATE_LATEX=NO ${DOXYGEN_EXECUTABLE}
         COMMAND ${CMAKE_COMMAND} -E env VERSION=${VERSION} INDEX_DOC=index_latex.dox GENERATE_HTML=NO GENERATE_LATEX=YES ${DOXYGEN_EXECUTABLE}
+        DEPENDS run_doxygen_html
         DEPENDS ${PROJECT_BINARY_DIR}/doc/language.dox ${PROJECT_BINARY_DIR}/doc/config.dox
         DEPENDS ${OUT_DOC_FILES}
         DEPENDS examples
@@ -260,6 +272,15 @@ add_custom_target(doxygen_pdf
         DEPENDS run_doxygen ${PROJECT_SOURCE_DIR}/doc/replace_version.py ${PROJECT_BINARY_DIR}/doc/doxygen_manual.tex
         WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/latex
 )
+add_custom_target(docs_html
+        DEPENDS ${PROJECT_BINARY_DIR}/man/doxygen.1
+                ${PROJECT_BINARY_DIR}/man/doxywizard.1
+                ${PROJECT_BINARY_DIR}/man/doxysearch.1
+                ${PROJECT_BINARY_DIR}/man/doxyindexer.1
+                run_doxygen_html
+        VERBATIM
+        )
+
 add_custom_target(docs
         DEPENDS ${PROJECT_BINARY_DIR}/man/doxygen.1
                 ${PROJECT_BINARY_DIR}/man/doxywizard.1

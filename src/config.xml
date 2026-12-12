@@ -2061,6 +2061,25 @@ to disable this feature.
       </docs>
     </option>
   </group>
+  <group name='CompilerExplorer' docs='Configuration options related to the CompilerExplorer integration'>
+    <option type='bool' id='COMPILER_EXPLORER' defval='0'>
+      <docs>
+        <![CDATA[
+ If the \c COMPILER_EXPLORER tag is set to \c YES, the \c \\compiler_explorer options in the \c \\snippet, \c \\include, \c \\code 
+ and \c \\example commands are available.
+]]>
+      </docs>
+    </option>
+    <option type='list' id='COMPILER_EXPLORER_PATH' format='filedir'>
+      <docs>
+        <![CDATA[
+ The \c COMPILER_EXPLORER_PATH tag can be used to specify one or more
+ directories that contain .json files for the "client state" to the \\compiler_explorer option in the \c \\snippet, \c \\include, \c \\code 
+ and \c \\example commands.
+]]>
+      </docs>
+    </option>
+  </group>  
   <group name='HTML' docs='Configuration options related to the HTML output'>
     <option type='bool' id='GENERATE_HTML' defval='1'>
       <docs>
