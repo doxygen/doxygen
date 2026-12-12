@@ -43,6 +43,7 @@
 %option reentrant
 %option extra-type="struct fortranscannerYY_state *"
 %top{
+#include <array>
 #include <stdint.h>
 // forward declare yyscan_t to improve type safety
 #define YY_TYPEDEF_YY_SCANNER_T
@@ -136,11 +137,11 @@ struct SymbolModifiers
 
 //ostream& operator<<(ostream& out, const SymbolModifiers& mdfs);
 
-static const char *directionStrs[] =
+static const std::array directionStrs =
 {
    "", "intent(in)", "intent(out)", "intent(inout)"
 };
-static const char *directionParam[] =
+static const std::array directionParam =
 {
    "", "[in]", "[out]", "[in,out]"
 };

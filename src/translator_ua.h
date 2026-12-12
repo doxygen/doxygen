@@ -1751,8 +1751,8 @@ class TranslatorUkrainian : public TranslatorAdapter_1_8_4
                                 int hour,int minutes,int seconds,
                                 DateTimeType includeTime) override
     {
-      static const char *days[]   = { "Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота","Неділя" };
-      static const char *months[] = { "січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жотня","листопада","грудня" };
+      static const std::array days = { "Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота","Неділя" };
+      static const std::array months = { "січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жотня","листопада","грудня" };
       DString sdate;
       if (includeTime == DateTimeType::DateTime || includeTime == DateTimeType::Date)
       {
@@ -1769,21 +1769,21 @@ class TranslatorUkrainian : public TranslatorAdapter_1_8_4
     }
     DString trDayOfWeek(int dayOfWeek, bool, bool full) override
     {
-      static const char *days_short[]   = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд" };
-      static const char *days_full[]    = { "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота", "неділя" };
+      static const std::array days_short = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд" };
+      static const std::array days_full = { "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота", "неділя" };
       DString text  = full? days_full[dayOfWeek-1] : days_short[dayOfWeek-1];
       return text;
     }
     DString trMonth(int month, bool, bool full) override
     {
-      static const char *months_short[] = { "Січ", "Лют", "Бер", "Кві", "Тра", "Чер", "Лип", "Сер", "Вер", "Жов", "Лис", "Гру" };
-      static const char *months_full[]  = { "січень", "лютий", "березень", "квітень", "травень", "червень", "липень", "серпень", "вересень", "жовтень", "листопад", "грудень" };
+      static const std::array months_short = { "Січ", "Лют", "Бер", "Кві", "Тра", "Чер", "Лип", "Сер", "Вер", "Жов", "Лис", "Гру" };
+      static const std::array months_full = { "січень", "лютий", "березень", "квітень", "травень", "червень", "липень", "серпень", "вересень", "жовтень", "листопад", "грудень" };
       DString text  = full? months_full[month-1] : months_short[month-1];
       return text;
     }
     DString trDayPeriod(bool period) override
     {
-      static const char *dayPeriod[] = { "дп", "пп" };
+      static const std::array dayPeriod = { "дп", "пп" };
       return dayPeriod[period?1:0];
     }
 

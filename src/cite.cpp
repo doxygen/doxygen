@@ -269,9 +269,7 @@ DString CitationManager::getFormulas(const DString &s)
           break;
         case '$':
           {
-            const size_t idLen = 30;
-            char id[idLen];
-            snprintf(id,idLen,"%s%06d",g_formulaMarker.c_str(),citeFormulaCnt);
+            std::string id = fmt::format("{}{:06d}",g_formulaMarker,citeFormulaCnt);
             p->formulaCite.emplace(citeFormulaCnt,std::string("\\f$") + formula.str() + "\\f$");
             citeFormulaCnt++;
             // need { and } due to the capitalization rules of bibtex.

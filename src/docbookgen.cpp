@@ -1045,10 +1045,7 @@ DB_GEN_C
 void DocbookGenerator::writeChar(char c)
 {
 DB_GEN_C
-  char cs[2];
-  cs[0]=c;
-  cs[1]=0;
-  docify(cs);
+  docify(std::string(1,c));
 }
 void DocbookGenerator::startMemberDocPrefixItem()
 {

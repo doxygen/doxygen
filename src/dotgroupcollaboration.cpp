@@ -16,6 +16,8 @@
 // own header
 #include "dotgroupcollaboration.h"
 
+#include <array>
+
 // other includes
 #include "classlist.h"
 #include "config.h"
@@ -263,7 +265,7 @@ DString DotGroupCollaboration::writeGraph( TextStream &t,
 
 void DotGroupCollaboration::Edge::write( TextStream &t ) const
 {
-  const char* linkTypeColor[] = {
+  const std::array linkTypeColor = {
     "darkorchid3"
     ,"orange"
     ,"blueviolet"

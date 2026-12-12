@@ -16,6 +16,8 @@
 // own header
 #include "htmldocvisitor.h"
 
+#include <array>
+
 // other includes
 #include "codefragment.h"
 #include "config.h"
@@ -43,7 +45,7 @@
 #include "vhdldocgen.h"
 
 static const int NUM_HTML_LIST_TYPES = 4;
-static const char g_types[][NUM_HTML_LIST_TYPES] = {"1", "a", "i", "A"};
+static const std::array<const char *,NUM_HTML_LIST_TYPES> g_types = {"1", "a", "i", "A"};
 enum class contexts_t
 {
     NONE,      // 0
@@ -102,12 +104,7 @@ static DString convertIndexWordToAnchor(const DString &word)
       }
       else
       {
-        char enc[4];
-        enc[0] = '_';
-        enc[1] = hex[(c & 0xf0) >> 4];
-        enc[2] = hex[c & 0xf];
-        enc[3] = 0;
-        result += enc;
+        result += std::string{'_',hex[(c & 0xf0) >> 4],hex[c & 0xf]};
       }
     }
   }

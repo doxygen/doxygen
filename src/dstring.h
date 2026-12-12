@@ -482,8 +482,7 @@ class DString
 
     DString &insert( size_t index, char c)
     {
-      char s[2] = { c, '\0' };
-      return insert(index,s);
+      return insert(index,std::string_view(&c,1));
     }
 
     DString &append( char c)
@@ -903,10 +902,7 @@ inline bool isId(char c)
  */
 inline DString generateMarker(int id)
 {
-  const int maxMarkerStrLen = 20;
-  char result[maxMarkerStrLen];
-  snprintf(result,maxMarkerStrLen,"@%d",id);
-  return result;
+  return "@"+std::to_string(id);
 }
 
 namespace std

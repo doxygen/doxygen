@@ -17,6 +17,7 @@
 #include "util.h"
 
 // std includes (sorted)
+#include <array>
 #include <algorithm>
 #include <cctype>
 #include <cinttypes>
@@ -376,11 +377,11 @@ DString resolveTypeDef(const Definition *context,const DString &qualifiedName,
 //-------------------------------------------------------------------------
 //-------------------------------------------------------------------------
 
-static const char constScope[]    = { 'c', 'o', 'n', 's', 't', ':' };
-static const char volatileScope[] = { 'v', 'o', 'l', 'a', 't', 'i', 'l', 'e', ':' };
-static const char virtualScope[]  = { 'v', 'i', 'r', 't', 'u', 'a', 'l', ':' };
-static const char operatorScope[] = { 'o', 'p', 'e', 'r', 'a', 't', 'o', 'r', '?', '?', '?' };
-static const char staticScope[]   = { 's', 't', 'a', 't', 'i', 'c', ' ' };
+static constexpr std::array constScope = { 'c', 'o', 'n', 's', 't', ':' };
+static constexpr std::array volatileScope = { 'v', 'o', 'l', 'a', 't', 'i', 'l', 'e', ':' };
+static constexpr std::array virtualScope = { 'v', 'i', 'r', 't', 'u', 'a', 'l', ':' };
+static constexpr std::array operatorScope = { 'o', 'p', 'e', 'r', 'a', 't', 'o', 'r', '?', '?', '?' };
+static constexpr std::array staticScope = { 's', 't', 'a', 't', 'i', 'c', ' ' };
 
 struct CharAroundSpace
 {
@@ -418,7 +419,7 @@ struct CharAroundSpace
     bool after;
   };
 
-  CharElem charMap[256];
+  std::array<CharElem,256> charMap;
 };
 
 static CharAroundSpace g_charAroundSpace;
@@ -473,10 +474,10 @@ DString removeRedundantWhiteSpace(const DString &s)
       else // reset counter
         matchLen=0;
     };
-    searchForKeyword(constScope,    csp,  5); // keyword: const
-    searchForKeyword(volatileScope, vosp, 8); // keyword: volatile
-    searchForKeyword(virtualScope,  vsp,  7); // keyword: virtual
-    searchForKeyword(staticScope,   ssp,  6); // keyword: static
+    searchForKeyword(constScope.data(),    csp,  5); // keyword: const
+    searchForKeyword(volatileScope.data(), vosp, 8); // keyword: volatile
+    searchForKeyword(virtualScope.data(),  vsp,  7); // keyword: virtual
+    searchForKeyword(staticScope.data(),   ssp,  6); // keyword: static
 
     // search for "operator"
     if (osp<11 && (osp>=8 || c==operatorScope[osp]) && // character matches substring "operator" followed by 3 arbitrary characters
@@ -2879,14 +2880,8 @@ DString escapeCharsInString(const DString &name,bool allowDots,bool allowUndersc
                   }
                   if (doEscape) // not a valid unicode char or escaping needed
                   {
-                    char ids[5];
                     unsigned char id = static_cast<unsigned char>(c);
-                    ids[0]='_';
-                    ids[1]='x';
-                    ids[2]=hex[id>>4];
-                    ids[3]=hex[id&0xF];
-                    ids[4]=0;
-                    result+=ids;
+                    result+=std::string{'_','x',hex[id>>4],hex[id&0xF]};
                   }
                 }
                 else if (caseSenseNames || !isupper(c))
@@ -3341,7 +3336,6 @@ DString convertToId(const DString &s)
   bool first    = true;
   while ((c=*p++))
   {
-    char encChar[4];
     if ((c>='0' && c<='9') || (c>='a' && c<='z') || (c>='A' && c<='Z') || c=='-')
     { // any permissive character except _
       if (first && c>='0' && c<='9') result+='a'; // don't start with a digit
@@ -3349,11 +3343,7 @@ DString convertToId(const DString &s)
     }
     else
     {
-      encChar[0]='_';
-      encChar[1]=hex[static_cast<unsigned char>(c)>>4];
-      encChar[2]=hex[static_cast<unsigned char>(c)&0xF];
-      encChar[3]=0;
-      result+=encChar;
+      result+=std::string{'_',hex[static_cast<unsigned char>(c)>>4],hex[static_cast<unsigned char>(c)&0xF]};
     }
     first=false;
   }
@@ -4445,23 +4435,20 @@ void writeTypeConstraints(OutputList &ol,const Definition *d,const ArgumentList 
 void stackTrace()
 {
 #ifdef TRACINGSUPPORT
-  void *backtraceFrames[128];
-  int frameCount = backtrace(backtraceFrames, 128);
-  const size_t cmdLen = 40960;
-  static char cmd[cmdLen];
-  char *p = cmd;
-  p += snprintf(p,cmdLen,"/usr/bin/atos -p %d ", (int)getpid());
+  std::array<void*,128> backtraceFrames;
+  int frameCount = backtrace(backtraceFrames.data(), static_cast<int>(backtraceFrames.size()));
+  std::string cmd = fmt::format("/usr/bin/atos -p {} ", static_cast<int>(getpid()));
   for (int x = 0; x < frameCount; x++)
   {
-    p += snprintf(p,cmdLen,"%p ", backtraceFrames[x]);
+    cmd += fmt::format("{} ", fmt::ptr(backtraceFrames[x]));
   }
   fprintf(stderr,"========== STACKTRACE START ==============\n");
   if (FILE *fp = Portable::popen(cmd, "r"))
   {
-    char resBuf[512];
-    while (size_t len = fread(resBuf, 1, sizeof(resBuf), fp))
+    std::array<char,512> resBuf;
+    while (size_t len = fread(resBuf.data(), 1, resBuf.size(), fp))
     {
-      fwrite(resBuf, 1, len, stderr);
+      fwrite(resBuf.data(), 1, len, stderr);
     }
     Portable::pclose(fp);
   }
@@ -4540,13 +4527,12 @@ bool readInputFile(const DString &fileName,std::string &contents,const ReadInput
       err("could not execute filter {}\n",filterName);
       return false;
     }
-    const int bufSize=4096;
-    char buf[bufSize];
-    int numRead = 0;
-    while ((numRead=static_cast<int>(fread(buf,1,bufSize,f)))>0)
+    std::array<char,4096> buf;
+    size_t numRead = 0;
+    while ((numRead=fread(buf.data(),1,buf.size(),f))>0)
     {
       //printf(">>>>>>>>Reading %d bytes\n",numRead);
-      contents.append(buf,numRead);
+      contents.append(buf.data(),numRead);
     }
     Portable::pclose(f);
     Debug::print(Debug::FilterOutput, 0, "Filter output\n");
@@ -4735,15 +4721,7 @@ DString replaceColorMarkers(const DString &str)
     int red   = static_cast<int>(r*255.0);
     int green = static_cast<int>(g*255.0);
     int blue  = static_cast<int>(b*255.0);
-    char colStr[8];
-    colStr[0]='#';
-    colStr[1]=hex[red>>4];
-    colStr[2]=hex[red&0xf];
-    colStr[3]=hex[green>>4];
-    colStr[4]=hex[green&0xf];
-    colStr[5]=hex[blue>>4];
-    colStr[6]=hex[blue&0xf];
-    colStr[7]=0;
+    std::string colStr{'#',hex[red>>4],hex[red&0xf],hex[green>>4],hex[green&0xf],hex[blue>>4],hex[blue&0xf]};
     //printf("replacing %s->%s (level=%d)\n",qPrint(lumStr),colStr,level);
     result+=colStr;
     p=i+l;

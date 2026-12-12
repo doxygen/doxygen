@@ -241,13 +241,11 @@ void FormulaManager::createLatexFile(const DString &fileName,Format format,Mode 
 static bool createDVIFile(const DString &fileName)
 {
   DString latexCmd = "latex";
-  const size_t argsLen = 4096;
-  char args[argsLen];
   int rerunCount=1;
   while (rerunCount<8)
   {
     //printf("Running latex...\n");
-    snprintf(args,argsLen,"-interaction=batchmode %s >%s",qPrint(fileName),Portable::devNull());
+    DString args = fmt::format("-interaction=batchmode {} >{}",fileName,Portable::devNull());
     if ((Portable::system(latexCmd,args)!=0) || (Portable::system(latexCmd,args)!=0))
     {
       err("Problems running latex. Check your installation or look "
@@ -269,11 +267,9 @@ static bool createDVIFile(const DString &fileName)
 
 static bool createPostscriptFile(const DString &fileName,const DString &formBase,int pageIndex)
 {
-  const size_t argsLen = 4096;
-  char args[argsLen];
   // run dvips to convert the page with number pageIndex to an
   // postscript file.
-  snprintf(args,argsLen,"-q -D 600 -n 1 -p %d -o %s_tmp.ps %s.dvi",pageIndex,qPrint(formBase),qPrint(fileName));
+  DString args = fmt::format("-q -D 600 -n 1 -p {} -o {}_tmp.ps {}.dvi",pageIndex,formBase,fileName);
   if (Portable::system("dvips",args)!=0)
   {
     err("Problems running dvips. Check your installation!\n");
@@ -284,11 +280,9 @@ static bool createPostscriptFile(const DString &fileName,const DString &formBase
 
 static bool createEPSbboxFile(const DString &formBase)
 {
-  const size_t argsLen = 4096;
-  char args[argsLen];
   // extract the bounding box for the postscript file
-  snprintf(args,argsLen,"-q -dBATCH -dNOPAUSE -P- -dNOSAFER -sDEVICE=bbox %s_tmp.ps 2>%s_tmp.epsi",
-      qPrint(formBase),qPrint(formBase));
+  DString args = fmt::format("-q -dBATCH -dNOPAUSE -P- -dNOSAFER -sDEVICE=bbox {0}_tmp.ps 2>{0}_tmp.epsi",
+      formBase);
   if (Portable::system(Portable::ghostScriptCommand(),args)!=0)
   {
     err("Problems running {}. Check your installation!\n",Portable::ghostScriptCommand());
@@ -348,12 +342,10 @@ static double updateFormulaSize(Formula *formula,int x1,int y1,int x2,int y2)
 
 static bool createCroppedPDF(const DString &formBase,int x1,int y1,int x2,int y2)
 {
-  const size_t argsLen = 4096;
-  char args[argsLen];
   // crop the image to its bounding box
-  snprintf(args,argsLen,"-q -dBATCH -dNOPAUSE -P- -dNOSAFER -sDEVICE=pdfwrite"
-              " -o %s_tmp.pdf -c \"[/CropBox [%d %d %d %d] /PAGES pdfmark\" -f %s_tmp.ps",
-      qPrint(formBase),x1,y1,x2,y2,qPrint(formBase));
+  DString args = fmt::format("-q -dBATCH -dNOPAUSE -P- -dNOSAFER -sDEVICE=pdfwrite"
+              " -o {0}_tmp.pdf -c \"[/CropBox [{1} {2} {3} {4}] /PAGES pdfmark\" -f {0}_tmp.ps",
+      formBase,x1,y1,x2,y2);
   if (Portable::system(Portable::ghostScriptCommand(),args)!=0)
   {
     err("Problems running {}. Check your installation!\n",Portable::ghostScriptCommand());
@@ -364,11 +356,9 @@ static bool createCroppedPDF(const DString &formBase,int x1,int y1,int x2,int y2
 
 static bool createCroppedEPS(const DString &formBase)
 {
-  const size_t argsLen = 4096;
-  char args[argsLen];
   // crop the image to its bounding box
-  snprintf(args,argsLen,"-q -dBATCH -dNOPAUSE -P- -dNOSAFER -sDEVICE=eps2write"
-              " -o %s_tmp.eps -f %s_tmp.ps",qPrint(formBase),qPrint(formBase));
+  DString args = fmt::format("-q -dBATCH -dNOPAUSE -P- -dNOSAFER -sDEVICE=eps2write"
+              " -o {0}_tmp.eps -f {0}_tmp.ps",formBase);
   if (Portable::system(Portable::ghostScriptCommand(),args)!=0)
   {
     err("Problems running {}. Check your installation!\n",Portable::ghostScriptCommand());
@@ -379,9 +369,7 @@ static bool createCroppedEPS(const DString &formBase)
 
 static bool createSVGFromPDF(const DString &formBase,const DString &outFile)
 {
-  const size_t argsLen = 4096;
-  char args[argsLen];
-  snprintf(args,argsLen,"%s_tmp.pdf %s",qPrint(formBase),qPrint(outFile));
+  DString args = fmt::format("{}_tmp.pdf {}",formBase,outFile);
   if (Portable::system("pdf2svg",args)!=0)
   {
     err("Problems running pdf2svg. Check your installation!\n");
@@ -392,21 +380,20 @@ static bool createSVGFromPDF(const DString &formBase,const DString &outFile)
 
 static bool createSVGFromPDFviaInkscape(const Dir &thisDir,const DString &formBase,const DString &outFile)
 {
-  const size_t argsLen = 4096;
-  char args[argsLen];
   int inkscapeVersion = determineInkscapeVersion(thisDir);
   if (inkscapeVersion == -1)
   {
     err("Problems determining the version of inkscape. Check your installation!\n");
     return false;
   }
-  else if (inkscapeVersion == 0)
+  DString args;
+  if (inkscapeVersion == 0)
   {
-    snprintf(args,argsLen,"-l %s -z %s_tmp.pdf 2>%s",qPrint(outFile),qPrint(formBase),Portable::devNull());
+    args = fmt::format("-l {} -z {}_tmp.pdf 2>{}",outFile,formBase,Portable::devNull());
   }
   else // inkscapeVersion >= 1
   {
-    snprintf(args,argsLen,"--export-type=svg --export-filename=%s %s_tmp.pdf 2>%s",qPrint(outFile),qPrint(formBase),Portable::devNull());
+    args = fmt::format("--export-type=svg --export-filename={} {}_tmp.pdf 2>{}",outFile,formBase,Portable::devNull());
   }
   if (Portable::system("inkscape",args)!=0)
   {
@@ -457,10 +444,8 @@ static bool updateEPSBoundingBox(const DString &formBase,
 
 static bool createPNG(const DString &formBase,const DString &outFile,double scaleFactor)
 {
-  const size_t argsLen = 4096;
-  char args[argsLen];
-  snprintf(args,argsLen,"-q -dNOSAFER -dBATCH -dNOPAUSE -dEPSCrop -sDEVICE=pngalpha -dGraphicsAlphaBits=4 -dTextAlphaBits=4 "
-               "-r%d -sOutputFile=%s %s_tmp_corr.eps",static_cast<int>(scaleFactor*72),qPrint(outFile),qPrint(formBase));
+  DString args = fmt::format("-q -dNOSAFER -dBATCH -dNOPAUSE -dEPSCrop -sDEVICE=pngalpha -dGraphicsAlphaBits=4 -dTextAlphaBits=4 "
+               "-r{} -sOutputFile={} {}_tmp_corr.eps",static_cast<int>(scaleFactor*72),outFile,formBase);
   if (Portable::system(Portable::ghostScriptCommand(),args)!=0)
   {
     err("Problems running {}. Check your installation!\n",Portable::ghostScriptCommand());

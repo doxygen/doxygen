@@ -44,14 +44,12 @@ static bool sameMd5Signature(const DString &baseName,
                              const DString &md5)
 {
   bool same = false;
-  char md5stored[33];
-  md5stored[0]=0;
   std::ifstream f = Portable::openInputStream(baseName+".md5",true);
   if (f.is_open())
   {
     // read checksum
-    f.read(md5stored,32);
-    md5stored[32]='\0';
+    std::string md5stored(32,'\0');
+    f.read(md5stored.data(),32);
     // compare checksum
     if (!f.fail() && md5==md5stored)
     {

@@ -32,9 +32,9 @@ inline std::array<uint8_t,16> md5hash(const std::string_view &str)
 
 inline DString md5str(const std::string_view &str)
 {
-  char sigStr[33];
-  MD5SigToString(md5hash(str).data(),sigStr);
-  return sigStr;
+  std::array<char,33> sigStr;
+  MD5SigToString(md5hash(str).data(),sigStr.data());
+  return sigStr.data();
 }
 
 #endif // MD5HASH_H

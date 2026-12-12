@@ -17,6 +17,7 @@
 #include "rtfdocvisitor.h"
 
 // standard includes
+#include <array>
 #include <algorithm>
 
 // other includes
@@ -1456,12 +1457,12 @@ void RTFDocVisitor::operator()(const DocSeparator &sep)
 
 void RTFDocVisitor::operator()(const DocParamList &pl)
 {
-  static int columnPos[4][5] =
-  { { 2, 25, 100, 100, 100 }, // no inout, no type
-    { 3, 14,  35, 100, 100 }, // inout, no type
-    { 3, 25,  50, 100, 100 }, // no inout, type
-    { 4, 14,  35, 55,  100 }, // inout, type
-  };
+  static const std::array<std::array<int,5>,4> columnPos =
+  {{ { 2, 25, 100, 100, 100 }, // no inout, no type
+     { 3, 14,  35, 100, 100 }, // inout, no type
+     { 3, 25,  50, 100, 100 }, // no inout, type
+     { 4, 14,  35, 55,  100 }, // inout, type
+  }};
   int config=0;
   if (m_hide) return;
   DBG_RTF("{\\comment RTFDocVisitor::operator()(const DocParamList &)}\n");

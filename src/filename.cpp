@@ -18,6 +18,8 @@
 
 #include <mutex>
 
+#include <fmt/format.h>
+
 #include "cache.h"
 #include "dir.h"
 #include "filedef.h"
@@ -41,10 +43,7 @@ FileDef *FileNameLinkedMap::findFileDef(const DString &n, bool &ambig) const
   if (n.empty()) return nullptr;
 
 
-  const int maxAddrSize = 20;
-  char addr[maxAddrSize];
-  snprintf(addr,maxAddrSize,"%p:",reinterpret_cast<const void*>(this));
-  DString key = addr;
+  DString key = fmt::format("{}:",fmt::ptr(this));
   key+=n;
 
   std::lock_guard<std::mutex> lock(g_findFileDefMutex);

@@ -238,10 +238,7 @@ XILINX      "INST"|"NET"|"PIN"|"BLKNM"|"BUFG"|"COLLAPSE"|"CPLD"|"COMPGRP"|"CONFI
                                         char cc=t1.at(index);
                                         while (cc==' ' || cc=='\t')
                                         {
-                                          char c2[2];
-                                          c2[0]=cc;
-                                          c2[1]=0;
-                                          yyextra->code->codify(c2);
+                                          yyextra->code->codify(std::string(1,cc));
                                           index++;
                                           if (index>=t1.size()) break;
                                           cc=t1.at(index);
@@ -257,10 +254,7 @@ XILINX      "INST"|"NET"|"PIN"|"BLKNM"|"BUFG"|"COLLAPSE"|"CPLD"|"COMPGRP"|"CONFI
                                           cc=t1.at(index);
                                           if (cc==' ' || cc=='\t')
                                           {
-                                            char c2[2];
-                                            c2[0]=cc;
-                                            c2[1]=0;
-                                            yyextra->code->codify(c2);
+                                            yyextra->code->codify(std::string(1,cc));
                                           }
                                         }
                                         codifyLines(yyscanner,"=>");
@@ -270,10 +264,7 @@ XILINX      "INST"|"NET"|"PIN"|"BLKNM"|"BUFG"|"COLLAPSE"|"CPLD"|"COMPGRP"|"CONFI
                                         cc=t1.at(index);
                                         while (cc==' ' || cc=='\t')
                                         {
-                                          char c2[2];
-                                          c2[0]=cc;
-                                          c2[1]=0;
-                                          yyextra->code->codify(c2);
+                                          yyextra->code->codify(std::string(1,cc));
                                           index++;
                                           if (index>=t1.size()) break;
                                           cc=t1.at(index);
@@ -1189,10 +1180,7 @@ static void writeWord(yyscan_t yyscanner,const DString &word,const DString &curr
         found=false;
       }
 
-      char cc[2];
-      cc[0]=c;
-      cc[1]=0;
-      yyextra->code->codify(cc);
+      yyextra->code->codify(std::string(1,c));
     }
     else
     {

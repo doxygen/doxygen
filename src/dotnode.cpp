@@ -16,6 +16,8 @@
 // own header
 #include "dotnode.h"
 
+#include <array>
+
 // other includes
 #include "classdef.h"
 #include "config.h"
@@ -34,7 +36,7 @@ struct EdgeProperties
 };
 
 /*! mapping from protection levels to color names */
-static const char *normalEdgeColorMap[] =
+static const std::array normalEdgeColorMap =
 {
   "steelblue1",    // Public
   "darkgreen",     // Protected
@@ -45,7 +47,7 @@ static const char *normalEdgeColorMap[] =
   "orange"         // type constraint
 };
 
-static const char *normalArrowStyleMap[] =
+static const std::array<const char *,6> normalArrowStyleMap =
 {
   "empty",         // Public
   "empty",         // Protected
@@ -55,13 +57,13 @@ static const char *normalArrowStyleMap[] =
   nullptr          // template relation
 };
 
-static const char *normalEdgeStyleMap[] =
+static const std::array normalEdgeStyleMap =
 {
   "solid",         // inheritance
   "dashed"         // usage
 };
 
-static const char *umlEdgeColorMap[] =
+static const std::array umlEdgeColorMap =
 {
   "steelblue1",    // Public
   "darkgreen",     // Protected
@@ -72,7 +74,7 @@ static const char *umlEdgeColorMap[] =
   "orange"         // type constraint
 };
 
-static const char *umlArrowStyleMap[] =
+static const std::array<const char *,6> umlArrowStyleMap =
 {
   "onormal",         // Public
   "onormal",         // Protected
@@ -82,7 +84,7 @@ static const char *umlArrowStyleMap[] =
   nullptr           // template relation
 };
 
-static const char *umlEdgeStyleMap[] =
+static const std::array umlEdgeStyleMap =
 {
   "solid",         // inheritance
   "solid"          // usage
@@ -90,12 +92,12 @@ static const char *umlEdgeStyleMap[] =
 
 static EdgeProperties normalEdgeProps =
 {
-  normalEdgeColorMap, normalArrowStyleMap, normalEdgeStyleMap
+  normalEdgeColorMap.data(), normalArrowStyleMap.data(), normalEdgeStyleMap.data()
 };
 
 static EdgeProperties umlEdgeProps =
 {
-  umlEdgeColorMap, umlArrowStyleMap, umlEdgeStyleMap
+  umlEdgeColorMap.data(), umlArrowStyleMap.data(), umlEdgeStyleMap.data()
 };
 
 DString escapeTooltip(const DString &tooltip)
@@ -228,8 +230,8 @@ DString DotNode::convertLabel(const DString &l, LabelStyle style)
   while (idx < l.length())
   {
     char c = l[idx++];
-    char cs[2] = { c, 0 };
-    const char *replacement = cs;
+    const std::string cs(1,c);
+    const char *replacement = cs.c_str();
     if (style!=LabelStyle::Plain)
     {
       switch(c)

@@ -1066,9 +1066,7 @@ NUMBER {INTEGER_NUMBER}|{FLOAT_NUMBER}
                                         }
 <Command>("include"|"import"){B}*[<"]   {
                                           yyextra->isImported = yytext[1]=='m';
-                                          char c[2];
-                                          c[0]=yytext[yyleng-1];c[1]='\0';
-                                          yyextra->incName=c;
+                                          yyextra->incName=std::string(1,yytext[yyleng-1]);
                                           BEGIN(Include);
                                         }
 <Command>("cmake")?"define"{B}+         {
@@ -4219,8 +4217,7 @@ static void unputChar(yyscan_t yyscanner,const DString &expr,DString *rest,uint3
   else if (rest)
   {
     //printf("  prepending '%c' to rest!\n",c);
-    char cs[2];cs[0]=c;cs[1]='\0';
-    rest->prepend(cs);
+    rest->prepend(std::string_view(&c,1));
   }
   else if (!preYYget_extra(yyscanner)->boundedExpansion)
   {
@@ -4506,20 +4503,14 @@ void Preprocessor::processFile(const DString &fileName,const std::string &input,
       {
         if (startOfLine)
         {
-          char lineNrStr[15];
-          snprintf(lineNrStr,15,"%05d ",line++);
-          contents+=lineNrStr;
+          contents+=fmt::format("{:05d} ",line++);
         }
         contents   += output[pos];
         startOfLine = output[pos]=='\n';
         pos++;
       }
     }
-    char end[2]={0,0};
-    if (!contents.empty() && contents[contents.length()-1]!='\n')
-    {
-      end[0]='\n';
-    }
+    const char *end = (!contents.empty() && contents[contents.length()-1]!='\n') ? "\n" : "";
     Debug::print(Debug::Preprocessor,0,"---------\n{}{}---------\n",contents,end);
     if (yyextra->contextDefines.size()>0)
     {

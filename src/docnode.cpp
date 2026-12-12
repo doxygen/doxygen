@@ -16,6 +16,8 @@
 // own header
 #include "docnode.h"
 
+#include <array>
+
 // other headers
 #include "aliases.h"
 #include "anchor.h"
@@ -60,7 +62,7 @@
 
 //---------------------------------------------------------------------------
 
-static const char *g_sectionLevelToName[] =
+static const std::array g_sectionLevelToName =
 {
   "page",
   "section",
@@ -912,7 +914,7 @@ void DocRef::parse(char cmdChar,const DString &cmdName)
 {
   AUTO_TRACE();
   auto ns = AutoNodeStack(parser(),thisVariant());
-  char cmdCharStr[2] = { cmdChar, 0 };
+  const DString cmdCharStr(std::string(1,cmdChar));
 
   Token tok = parser()->tokenizer.lex();
   while (!tok.is_any_of(TokenRetval::TK_NONE, TokenRetval::TK_EOF))
@@ -1486,9 +1488,7 @@ Token DocHtmlHeader::parse()
           }
           break;
         default:
-          char tmp[20];
-          snprintf(tmp,20,"<h%d> tag",m_level);
-          parser()->errorHandleDefaultToken(thisVariant(),tok,children(),tmp);
+          parser()->errorHandleDefaultToken(thisVariant(),tok,children(),fmt::format("<h{}> tag",m_level));
       }
     }
     tok = parser()->tokenizer.lex();

@@ -957,11 +957,8 @@ void HtmlCodeGenerator::writeLineNumber(const DString &ref,const DString &filena
 {
   m_lastLineInfo = LineInfo(ref,filename,anchor,l,writeLineAnchor);
   if (m_hide) return;
-  const int maxLineNrStr = 10;
-  char lineNumber[maxLineNrStr];
-  char lineAnchor[maxLineNrStr];
-  snprintf(lineNumber,maxLineNrStr,"%5d",l);
-  snprintf(lineAnchor,maxLineNrStr,"l%05d",l);
+  DString lineNumber = fmt::format("{:5d}",l);
+  DString lineAnchor = fmt::format("l{:05d}",l);
 
   //printf("writeLineNumber open=%d\n",m_lineOpen);
   if (!m_lineOpen)
@@ -1178,9 +1175,7 @@ void HtmlCodeGenerator::startFold(int lineNr,const DString &startMarker,const DS
   {
     *m_t << "</div>\n";
   }
-  const int maxLineNrStr = 10;
-  char lineNumber[maxLineNrStr];
-  snprintf(lineNumber,maxLineNrStr,"%05d",lineNr);
+  DString lineNumber = fmt::format("{:05d}",lineNr);
   *m_t << "<div class=\"foldopen\" id=\"foldopen" << lineNumber <<
           "\" data-start=\"" << startMarker <<
           "\" data-end=\"" << endMarker <<
@@ -2121,10 +2116,7 @@ void HtmlGenerator::docify_(const DString &str,bool inHtmlComment)
 
 void HtmlGenerator::writeChar(char c)
 {
-  char cs[2];
-  cs[0]=c;
-  cs[1]=0;
-  docify(cs);
+  docify(std::string(1,c));
 }
 
 //--- helper function for dynamic sections -------------------------
@@ -3840,9 +3832,8 @@ void HtmlGenerator::startTocEntry(const SectionInfo *si)
         if (l < m_tocState.maxLevel)
         {
           m_tocState.incIndent(m_t,"<ul>");
-          char cs[2] = { static_cast<char>('0'+l+1), 0 };
           const char *empty = (l!=nextLevel-1) ? " empty" : "";
-          m_tocState.incIndent(m_t,"<li class=\"level" + DString(cs) + empty + "\">");
+          m_tocState.incIndent(m_t,"<li class=\"level" + DString(std::string(1,static_cast<char>('0'+l+1))) + empty + "\">");
         }
       }
     }
@@ -3860,8 +3851,7 @@ void HtmlGenerator::startTocEntry(const SectionInfo *si)
       if (m_tocState.inLi[nextLevel] || m_tocState.level>nextLevel)
       {
         m_tocState.decIndent(m_t,"</li>");
-        char cs[2] = { static_cast<char>('0'+nextLevel), 0 };
-        m_tocState.incIndent(m_t,"<li class=\"level" + DString(cs) + "\">");
+        m_tocState.incIndent(m_t,"<li class=\"level" + DString(std::string(1,static_cast<char>('0'+nextLevel))) + "\">");
       }
       DString label = si->label();
       m_tocState.writeIndent(m_t);
