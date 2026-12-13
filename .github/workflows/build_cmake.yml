@@ -427,6 +427,7 @@ jobs:
       if: matrix.config.os == 'windows-2022'
 
     - name: Generate documentation
+      id: generate_docs
       shell: cmake -P {0}
       run: |
         execute_process(
@@ -436,6 +437,18 @@ jobs:
         if (NOT result EQUAL 0)
           message(FATAL_ERROR "Building documentation failed")
         endif()
+
+    - name: Dump LaTeX log (documentation failure)
+      shell: bash
+      run: |
+        log="$GITHUB_WORKSPACE/build/latex/doxygen_manual.log"
+        if [ -f "$log" ]; then
+          echo "=== $log ==="
+          cat "$log"
+        else
+          echo "LaTeX log file $log not found"
+        fi
+      if: ${{ failure() && steps.generate_docs.outcome == 'failure' }}
 
     - name: Archive html documentation artifacts
       uses: actions/upload-artifact@v7
