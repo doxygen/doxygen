@@ -146,7 +146,7 @@ jobs:
 
     - name: Install LaTeX (MacOS)
       run: |
-        sudo port -N install texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended
+        sudo port -N install texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-fontutils
       if: startsWith(matrix.config.os,'macos-')
 
     - name: Install libclang (Ubuntu 24.04)
