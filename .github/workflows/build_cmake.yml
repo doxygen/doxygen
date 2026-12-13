@@ -211,6 +211,10 @@ jobs:
         choco install ghostscript
       if: matrix.config.os == 'windows-2022'
 
+    - name: Install Ghostscript (MacOS)
+      run: brew install ghostscript
+      if: startsWith(matrix.config.os,'macos-')
+
     - name: Setting Ghostscript paths (Windows)
       shell: bash
       run: |
