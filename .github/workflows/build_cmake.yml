@@ -133,11 +133,20 @@ jobs:
         sudo apt-get install texlive texlive-latex-recommended texlive-extra-utils texlive-latex-extra texlive-font-utils
       if: startsWith(matrix.config.os,'ubuntu-')
 
+    - name: Install MacPorts (MacOS)
+      run: |
+        MACPORTS_VERSION=2.12.7
+        curl -fsSL -o /tmp/MacPorts.pkg "https://github.com/macports/macports-base/releases/download/v${MACPORTS_VERSION}/MacPorts-${MACPORTS_VERSION}-15-Sequoia.pkg"
+        sudo installer -pkg /tmp/MacPorts.pkg -target /
+        echo "/opt/local/bin" >> $GITHUB_PATH
+        echo "/opt/local/sbin" >> $GITHUB_PATH
+        export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+        sudo port -N selfupdate
+      if: startsWith(matrix.config.os,'macos-')
+
     - name: Install LaTeX (MacOS)
       run: |
-        #brew update || true
-        brew install --cask mactex || true
-        echo "/Library/TeX/texbin/" >> $GITHUB_PATH
+        sudo port -N install texlive-latex-recommended texlive-extra-utils texlive-latex-extra texlive-fonts-recommended texlive-font-utils
       if: startsWith(matrix.config.os,'macos-')
 
     - name: Install libclang (Ubuntu 24.04)
@@ -225,18 +234,11 @@ jobs:
       if: startsWith(matrix.config.os,'ubuntu-')
 
     - name: Install xmllint (MacOS)
-      run: |
-         #brew update || true
-         #brew upgrade || true
-         brew install libxml2
+      run: sudo port -N install libxml2
       if: startsWith(matrix.config.os,'macos-')
 
     - name: Install bison (MacOS)
-      run: |
-        #brew update
-        brew install bison;
-        echo "$(brew --prefix bison)/bin" >> $GITHUB_PATH
-        #echo "/usr/local/opt/bison/bin" >> $GITHUB_PATH
+      run: sudo port -N install bison
       if: startsWith(matrix.config.os,'macos-')
 
     - name: Install bison/flex (Windows)
@@ -250,15 +252,11 @@ jobs:
       if: startsWith(matrix.config.os,'ubuntu-')
 
     - name: Install Graphviz (MacOS)
-      run: |
-        if ! brew install graphviz; then
-          # Workaround issue with unexpected symlinks: https://github.com/actions/runner-images/issues/6817
-          for f in 2to3 idle3 pydoc3 python3 python3-config; do
-            rm /usr/local/bin/$f || true
-          done
-          # Try again
-          brew install graphviz
-        fi
+      run: sudo port -N install graphviz
+      if: startsWith(matrix.config.os,'macos-')
+
+    - name: Install Ghostscript (MacOS)
+      run: sudo port -N install ghostscript
       if: startsWith(matrix.config.os,'macos-')
 
     - name: Install Graphviz (Windows)
