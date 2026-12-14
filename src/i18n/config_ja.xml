@@ -803,7 +803,7 @@ Doxygen を使用して、使用した設定ファイルをテンプレート設
     </option>
     <option type="list" id="FILTER_PATTERNS" format="string">
       <docs>
-<![CDATA[\c FILTER_PATTERNS タグを使用して、ファイルパターンごとにフィルタを指定できます。Doxygenはファイル名を各パターンと比較し、一致がある場合にフィルタを適用します。フィルタは、pattern=filterの形式のリストです（`*.cpp=my_cpp_filter`のように）。フィルタの使用方法については、\ref cfg_input_filter "INPUT_FILTER"を参照してください。\c FILTER_PATTERNS タグが空の場合、またはパターンのいずれもファイル名と一致しない場合、\ref cfg_input_filter "INPUT_FILTER"が適用されます。<br>カスタム拡張子または直接サポートされていない拡張子の場合、拡張子の\ref cfg_extension_mapping "EXTENSION_MAPPING"も設定する必要があります。そうしないと、ファイルはDoxygenによって正しく処理されません。<br>]]>
+<![CDATA[\c FILTER_PATTERNS タグを使用して、ファイルパターンごとにフィルタを指定できます。Doxygenはファイル名を各パターンと比較し、一致がある場合にフィルタを適用します。フィルタは、pattern=filterの形式のリストです（`*.cpp=my_cpp_filter`のように）。フィルタの使用方法については、\ref cfg_input_filter "INPUT_FILTER"を参照してください。\c FILTER_PATTERNS タグが空の場合、またはパターンのいずれもファイル名と一致しない場合、\ref cfg_input_filter "INPUT_FILTER"が適用されます。<br>なお、拡張子のないファイルの場合、プレースホルダーとして`no_extension`を使用できます。<br>カスタム拡張子または直接サポートされていない拡張子の場合、拡張子の\ref cfg_extension_mapping "EXTENSION_MAPPING"も設定する必要があります。そうしないと、ファイルはDoxygenによって正しく処理されません。<br>]]>
       </docs>
     </option>
     <option type="bool" id="FILTER_SOURCE_FILES" defval="0">
