@@ -989,6 +989,11 @@ static void filterCRLF(std::string &contents)
 
 static DString getFilterFromList(const DString &name,const StringVector &filterList,bool &found)
 {
+  DString locName = name;
+  FileInfo fi(name.str());
+  DString extName = DString(fi.extension(false)).lower();
+  if (extName.empty()) locName+=".no_extension";
+
   found=false;
   // compare the file name to the filter pattern list
   for (const auto &filterStr : filterList)
@@ -997,7 +1002,7 @@ static DString getFilterFromList(const DString &name,const StringVector &filterL
     if (size_t i_equals=fs.find('='); i_equals!=DString::npos)
     {
       DString filterPattern = fs.left(i_equals);
-      DString input = name;
+      DString input = locName;
       if (!Portable::fileSystemIsCaseSensitive())
       {
         filterPattern = filterPattern.lower();

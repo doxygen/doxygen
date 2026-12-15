@@ -803,7 +803,7 @@ Doxygen (www.doxygen.org) 所使用的設定。
     </option>
     <option type="list" id="FILTER_PATTERNS" format="string">
       <docs>
-<![CDATA[\c FILTER_PATTERNS 標籤可用於基於每個檔案模式指定過濾器。Doxygen 將檔案名與每個模式進行比較，如果有匹配，則應用過濾器。過濾器是以下形式的列資料表：pattern=filter（如 `*.cpp=my_cpp_filter`）。請參閱 \ref cfg_input_filter "INPUT_FILTER" 以取得有關如何使用過濾器的更多資訊。如果 \c FILTER_PATTERNS 標籤為空或沒有模式匹配檔案名，則應用 \ref cfg_input_filter "INPUT_FILTER"。<br>請注意，對于自定義擴充功能名或未直接支援的擴充功能名，您还需要為擴充功能名設定 \ref cfg_extension_mapping "EXTENSION_MAPPING"，否則 Doxygen 不會正確處理這些檔案。<br>]]>
+<![CDATA[\c FILTER_PATTERNS 標籤可用於基於每個檔案模式指定過濾器。Doxygen 將檔案名與每個模式進行比較，如果有匹配，則應用過濾器。過濾器是以下形式的列資料表：pattern=filter（如 `*.cpp=my_cpp_filter`）。請參閱 \ref cfg_input_filter "INPUT_FILTER" 以取得有關如何使用過濾器的更多資訊。如果 \c FILTER_PATTERNS 標籤為空或沒有模式匹配檔案名，則應用 \ref cfg_input_filter "INPUT_FILTER"。<br>注意：對于沒有擴充功能名的檔案，您可以使用 `no_extension` 作為占位符。<br>請注意，對于自定義擴充功能名或未直接支援的擴充功能名，您还需要為擴充功能名設定 \ref cfg_extension_mapping "EXTENSION_MAPPING"，否則 Doxygen 不會正確處理這些檔案。<br>]]>
       </docs>
     </option>
     <option type="bool" id="FILTER_SOURCE_FILES" defval="0">
