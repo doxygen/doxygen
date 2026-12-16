@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="deprecated" kind="page">
+    <compoundname>deprecated</compoundname>
+    <title>Deprecated List</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <variablelist>
+          <varlistentry>
+            <term>Member <ref refid="struct_deprecated_messages_1af72f630e94f66dd76902d658409ed155" kindref="member">DeprecatedMessages::adjacent</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000002"/>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead. </para>
+          </listitem>
+          <varlistentry>
+            <term>Member <ref refid="struct_deprecated_messages_1a0a38812eb6d26c0d54e3323ab2e29453" kindref="member">DeprecatedMessages::empty_fragment</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000005"/>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead. </para>
+          </listitem>
+          <varlistentry>
+            <term>Member <ref refid="struct_deprecated_messages_1af59f2b30fb94ffa37b3bdf57081a2008" kindref="member">DeprecatedMessages::escaped_quotes</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000006"/>Use "<ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref>" instead. </para>
+          </listitem>
+          <varlistentry>
+            <term>Member <ref refid="struct_deprecated_messages_1a12868886f1aa1b03d532ad163aa61269" kindref="member">DeprecatedMessages::following_attribute</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000007"/>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead. </para>
+          </listitem>
+          <varlistentry>
+            <term>Member <ref refid="struct_deprecated_messages_1a6b23bc8de6e0b8ba797a22fb649c0bc3" kindref="member">DeprecatedMessages::multiline</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000003"/>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead. </para>
+          </listitem>
+          <varlistentry>
+            <term>Member <ref refid="struct_deprecated_messages_1a88354b305d100639520fdd494f5e7b22" kindref="member">DeprecatedMessages::single</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000001"/>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead. </para>
+          </listitem>
+          <varlistentry>
+            <term>Member <ref refid="struct_deprecated_messages_1a1ffaca65fd293b52317b5df62c93e1f6" kindref="member">DeprecatedMessages::with_comment</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000004"/>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead.</para>
+          </listitem>
+        </variablelist>
+      </para>
+    </detaileddescription>
+    <location file="deprecated"/>
+  </compounddef>
+</doxygen>
