@@ -125,6 +125,18 @@ static constexpr bool ignoreCloseEmphChar(char c,char cn)
   return c=='('  || c=='{' || c=='[' || (c=='<' && cn!='/') || c=='\\' || c=='@';
 }
 
+// is a closing emphasis marker of length len starting at data[offset] allowed?
+// A closing marker preceded by a space is only accepted when the marker is followed by
+// whitespace or the end of the text, e.g. "**bold **" (see issue #9023). Without this
+// restriction ordinary text like "const char *, int" is mistaken for emphasis (issue #12495).
+static constexpr bool isAllowedCloseEmph(const std::string_view &data,size_t offset,size_t len)
+{
+  if (offset==0 || data[offset-1]=='\n') return false;
+  if (data[offset-1]!=' ') return true;
+  size_t next = offset+len;
+  return next>=data.size() || data[next]==' ' || data[next]=='\n';
+}
+
 //----------
 
 struct TableCell
@@ -883,7 +895,7 @@ int Markdown::Private::processEmphasis1(std::string_view data, char c)
       i++;
       continue;
     }
-    if (data[i]==c && data[i-1]!='\n')
+    if (data[i]==c && isAllowedCloseEmph(data,i,1))
     {
       out+="<em>";
       processInline(data.substr(0,i));
@@ -910,7 +922,7 @@ int Markdown::Private::processEmphasis2(std::string_view data, char c)
       return 0;
     }
     i += len;
-    if (i+1<size && data[i]==c && data[i+1]==c && i && data[i-1]!='\n')
+    if (i+1<size && data[i]==c && data[i+1]==c && isAllowedCloseEmph(data,i,2))
     {
       if (c == '~') out+="<strike>";
       else out+="<strong>";
@@ -944,7 +956,9 @@ int Markdown::Private::processEmphasis3(std::string_view data,char c)
     i+=len;
 
     /* skip whitespace preceded symbols */
-    if (data[i]!=c || data[i-1]=='\n')
+    size_t runLen = 1;
+    while (i+runLen<size && data[i+runLen]==c) runLen++;
+    if (data[i]!=c || !isAllowedCloseEmph(data,i,runLen))
     {
       continue;
     }
