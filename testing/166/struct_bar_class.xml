@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_bar_class" kind="struct" language="C++" prot="public">
+    <compoundname>BarClass</compoundname>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="struct_bar_class_1af2f697a2e3907ca0f9f7e570ad9e4634" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BarClass::withMessage</definition>
+        <argsstring>()</argsstring>
+        <name>withMessage</name>
+        <qualifiedname>BarClass::withMessage</qualifiedname>
+        <briefdescription>
+          <para>A deprecated member with a message. </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <simplesect kind="note">
+              <para>Use <ref refid="struct_foo_class" kindref="compound">.\ilinebr</ref> </para>
+            </simplesect>
+            <xrefsect id="deprecated_1_deprecated000003">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>Use <ref refid="struct_foo_class" kindref="compound">FooClass</ref> instead.</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="166_deprecated_reference.cpp" line="19" column="9"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_bar_class_1a5bded987f58e1690eaafb9014a02046e" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BarClass::withoutMessage</definition>
+        <argsstring>()</argsstring>
+        <name>withoutMessage</name>
+        <qualifiedname>BarClass::withoutMessage</qualifiedname>
+        <briefdescription>
+          <para>A deprecated member without a message. </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <simplesect kind="note">
+              <para>Use <ref refid="struct_foo_class" kindref="compound">.\ilinebr</ref> </para>
+            </simplesect>
+            <xrefsect id="deprecated_1_deprecated000004">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription/>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="166_deprecated_reference.cpp" line="23" column="9"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_bar_class_1afdfa4dfe71f74b7410d2ce4f8881983f" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BarClass::withoutPunctuation</definition>
+        <argsstring>()</argsstring>
+        <name>withoutPunctuation</name>
+        <qualifiedname>BarClass::withoutPunctuation</qualifiedname>
+        <briefdescription>
+          <para>A reference without trailing punctuation. </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <simplesect kind="note">
+              <para>Use <ref refid="struct_foo_class" kindref="compound">\ilinebr</ref> </para>
+            </simplesect>
+            <xrefsect id="deprecated_1_deprecated000005">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>Use <ref refid="struct_foo_class" kindref="compound">FooClass</ref> instead.</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="166_deprecated_reference.cpp" line="27" column="9"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>A deprecated type. </para>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <simplesect kind="note">
+          <para>Use a standard <ref refid="struct_foo_class" kindref="compound">.\ilinebr</ref> </para>
+        </simplesect>
+        <xrefsect id="deprecated_1_deprecated000001">
+          <xreftitle>Deprecated</xreftitle>
+          <xrefdescription>
+            <para>Use <ref refid="struct_foo_class" kindref="compound">FooClass</ref> instead.</para>
+          </xrefdescription>
+        </xrefsect>
+      </para>
+    </detaileddescription>
+    <location file="166_deprecated_reference.cpp" line="15" column="1" bodyfile="166_deprecated_reference.cpp" bodystart="16" bodyend="28"/>
+    <listofallmembers>
+      <member refid="struct_bar_class_1af2f697a2e3907ca0f9f7e570ad9e4634" prot="public" virt="non-virtual">
+        <scope>BarClass</scope>
+        <name>withMessage</name>
+      </member>
+      <member refid="struct_bar_class_1a5bded987f58e1690eaafb9014a02046e" prot="public" virt="non-virtual">
+        <scope>BarClass</scope>
+        <name>withoutMessage</name>
+      </member>
+      <member refid="struct_bar_class_1afdfa4dfe71f74b7410d2ce4f8881983f" prot="public" virt="non-virtual">
+        <scope>BarClass</scope>
+        <name>withoutPunctuation</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
