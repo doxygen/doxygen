@@ -36,6 +36,7 @@ option(enable_console  "Enable that executables on Windows get the CONSOLE bit s
 option(enable_coverage "Enable coverage reporting for gcc/clang [development]" OFF)
 option(enable_tracing  "Enable tracing option in release builds [development]" OFF)
 option(enable_lex_debug "Enable debugging info for lexical scanners in release builds [development]" OFF)
+option(build_compiler_explorer_bridge "Build with Compiler Explorer Bridge" ON)
 
 if(CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION)
   if (CYGWIN OR MINGW OR NOT "${CMAKE_TOOLCHAIN_FILE}" STREQUAL "")
@@ -272,6 +273,10 @@ endif()
 
 find_package(Iconv REQUIRED)
 include_directories(${Iconv_INCLUDE_DIRS})
+
+if (build_compiler_explorer_bridge)
+  add_definitions(-DBUILD_COMPILER_EXPLORER_BRIDGE)
+endif()
 
 
 #set(DOXYDOCS ${PROJECT_SOURCE_DIR}/doc CACHE INTERNAL "Path to doxygen docs")

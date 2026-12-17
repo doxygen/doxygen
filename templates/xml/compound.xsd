@@ -397,11 +397,27 @@
     <xsd:attribute name="external" type="xsd:string" use="optional"/>
   </xsd:complexType>
 
-  <xsd:complexType name="listingType">
-    <xsd:sequence>
-      <xsd:element name="codeline" type="codelineType" minOccurs="0" maxOccurs="unbounded" />
-    </xsd:sequence>
+  <xsd:complexType name="listingType" mixed="true">
+    <xsd:choice minOccurs="0" maxOccurs="unbounded">
+      <xsd:element name="codeline" type="codelineType" />
+      <xsd:element name="a" type="htmlAnchorType" />
+      <xsd:element name="iframe" type="htmlIFrameType" />
+    </xsd:choice>
     <xsd:attribute name="filename" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="htmlAnchorType" mixed="true">
+    <xsd:sequence minOccurs="0" maxOccurs="1">
+      <xsd:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:anyAttribute processContents="lax"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="htmlIFrameType" mixed="true">
+    <xsd:sequence minOccurs="0" maxOccurs="1">
+      <xsd:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:anyAttribute processContents="lax"/>
   </xsd:complexType>
 
   <xsd:complexType name="codelineType">
