@@ -34,6 +34,8 @@ typedef yyguts_t *yyscan_t;
 #include <algorithm>
 #include <cstdint>
 #include <memory>
+#include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -208,6 +210,8 @@ struct scannerYY_state
   using EntryRelations = std::vector<EntryRelation>;
   EntryRelations   outerScopeEntries;
   DString         programStr;
+  // Exact origins of extracted scope text, separate from public location metadata.
+  std::unordered_map<const Entry *,size_t> programStartColumns;
 
   ClangTUParser   *clangParser = nullptr;
 
@@ -226,7 +230,8 @@ struct scannerYY_state
 //-----------------------------------------------------------------------------
 
 // forward declarations for stateless functions
-static inline size_t computeIndent(const char *s,size_t startIndent);
+static inline size_t computeIndent(std::string_view s,size_t startIndent);
+static size_t currentInputColumn(yyscan_t yyscanner);
 static inline void initMethodProtection(yyscan_t yyscanner,Protection prot);
 static DString stripQuotes(const char *s);
 static DString stripFuncPtr(const DString &type);
@@ -242,6 +247,7 @@ static void addType(yyscan_t yyscanner);
 static void setContext(yyscan_t yyscanner);
 static void prependScope(yyscan_t yyscanner);
 static void startCommentBlock(yyscan_t yyscanner,bool);
+static void startLineCommentBlock(yyscan_t yyscanner,bool);
 static void handleCommentBlock(yyscan_t yyscanner,const DString &doc,bool brief);
 static void handleParametersCommentBlocks(yyscan_t yyscanner,ArgumentList &al);
 static bool checkForKnRstyleC(yyscan_t yyscanner);
@@ -3155,7 +3161,7 @@ NONLopt [^\n]*
                                             }
 
                                             DString indent;
-                                            indent.fill(' ',computeIndent(yytext,yyextra->column));
+                                            indent.fill(' ',computeIndent(yytext,currentInputColumn(yyscanner)));
                                             yyextra->docBlock.str(indent.str());
                                             //printf("indent=%d\n",computeIndent(yytext+1,yyextra->column));
                                             lineCount(yyscanner);
@@ -3169,7 +3175,7 @@ NONLopt [^\n]*
                                             }
                                             if (yytext[yyleng-3]=='/')
                                             {
-                                              startCommentBlock(yyscanner,true);
+                                              startLineCommentBlock(yyscanner,true);
                                               BEGIN( DocLine );
                                             }
                                             else
@@ -3192,7 +3198,7 @@ NONLopt [^\n]*
                                                                          ( yytext[yyleng-2]=='!' && Config_getBool(QT_AUTOBRIEF) );
 
                                             DString indent;
-                                            indent.fill(' ',computeIndent(yytext,yyextra->column));
+                                            indent.fill(' ',computeIndent(yytext,currentInputColumn(yyscanner)));
                                             yyextra->docBlock.str(indent.str());
                                             lineCount(yyscanner);
 
@@ -3205,7 +3211,7 @@ NONLopt [^\n]*
                                             }
                                             if (yytext[yyleng-3]=='/')
                                             {
-                                              startCommentBlock(yyscanner,true);
+                                              startLineCommentBlock(yyscanner,true);
                                               BEGIN( DocLine );
                                             }
                                             else
@@ -3232,14 +3238,14 @@ NONLopt [^\n]*
                                             yyextra->docBlockAutoBrief = ( yytext[yyleng-2]=='*' && Config_getBool(JAVADOC_AUTOBRIEF) ) ||
                                                                          ( yytext[yyleng-2]=='!' && Config_getBool(QT_AUTOBRIEF) );
                                             DString indent;
-                                            indent.fill(' ',computeIndent(yytext,yyextra->column));
+                                            indent.fill(' ',computeIndent(yytext,currentInputColumn(yyscanner)));
                                             yyextra->docBlock.str(indent.str());
                                             lineCount(yyscanner);
 
                                             yyextra->docBlockTerm = 0;
                                             if (yytext[yyleng-3]=='/')
                                             {
-                                              startCommentBlock(yyscanner,true);
+                                              startLineCommentBlock(yyscanner,true);
                                               BEGIN( DocLine );
                                             }
                                             else
@@ -3273,7 +3279,7 @@ NONLopt [^\n]*
                                               yyextra->docBlockAutoBrief = false;
                                               yyextra->docBlock.str(std::string());
                                               yyextra->docBlockTerm = 0;
-                                              startCommentBlock(yyscanner,true);
+                                              startLineCommentBlock(yyscanner,true);
                                               BEGIN(DocLine);
                                             }
                                             else
@@ -4484,11 +4490,13 @@ NONLopt [^\n]*
                                           lineCount(yyscanner);
                                         }
 <Sharp>.                                { yyextra->current->type += *yytext ; }
+<FindFields>{B}+                        { lineCount(yyscanner); }
 <FindFields>{ID}                        {
                                           storeClangId(yyscanner,yytext);
                                           yyextra->current->bodyLine = yyextra->yyLineNr;
                                           yyextra->current->bodyColumn = yyextra->yyColNr;
                                           yyextra->current->name     = yytext;
+                                          lineCount(yyscanner);
                                         }
 <FindFields>[({]                        {
                                           // Java enum initializer
@@ -6208,7 +6216,7 @@ NONLopt [^\n]*
                                             yyextra->docBlockTerm = '}';
                                             if (yytext[yyleng-3]=='/')
                                             {
-                                              startCommentBlock(yyscanner,true);
+                                              startLineCommentBlock(yyscanner,true);
                                               BEGIN( DocLine );
                                             }
                                             else
@@ -6227,7 +6235,7 @@ NONLopt [^\n]*
                                           yyextra->docBlockTerm = '}';
                                           if (yytext[yyleng-3]=='/')
                                           {
-                                            startCommentBlock(yyscanner,true);
+                                            startLineCommentBlock(yyscanner,true);
                                             BEGIN( DocLine );
                                           }
                                           else
@@ -6935,6 +6943,8 @@ NONLopt [^\n]*
                                           }
                                         }
 <CompoundName,ClassVar>{B}*"{"{B}*      {
+                                          yyextra->programStartColumns[yyextra->current.get()] =
+                                              computeIndent(yytext,currentInputColumn(yyscanner));
                                           yyextra->current->program.str(std::string());
                                           yyextra->current->fileName = yyextra->fileName ;
                                           yyextra->current->bodyLine  = yyextra->yyLineNr;
@@ -7204,6 +7214,8 @@ NONLopt [^\n]*
                                           }
                                         }
 <Bases>{B}*"{"{B}*                      {
+                                          yyextra->programStartColumns[yyextra->current.get()] =
+                                              computeIndent(yytext,currentInputColumn(yyscanner));
                                           yyextra->current->program.str(std::string());
                                           yyextra->current->fileName = yyextra->fileName ;
                                           yyextra->current->bodyLine  = yyextra->yyLineNr;
@@ -7333,10 +7345,8 @@ NONLopt [^\n]*
                                             BEGIN( Comment ) ;
                                           }
                                         }
-<FindMembers,FindFields,MemberSpec,FuncQual,SkipCurly,Operator,ClassVar,ReadExpressionBody,SkipInits,Bases,OldStyleArgs>^{B}+({CPPC}{B}*)?{CCS}"*"/{NCOMM} {
+<FindMembers,FindFields,MemberSpec,FuncQual,SkipCurly,Operator,ClassVar,ReadExpressionBody,SkipInits,Bases,OldStyleArgs>^{B}+/({CPPC}{B}*)?{CCS}[*!] {
                                           lineCount(yyscanner);
-                                          yyextra->yyColNr=1;
-                                          REJECT;
                                         }
 <FindMembers,FindFields,MemberSpec,FuncQual,SkipCurly,ReadExpressionBody,Operator,ClassVar,SkipInits,Bases,OldStyleArgs>({CPPC}{B}*)?{CCS}"*"/{NCOMM} {
                                           yyextra->lastDocContext = YY_START;
@@ -7365,6 +7375,9 @@ NONLopt [^\n]*
                                           startCommentBlock(yyscanner,false);
                                           BEGIN( DocBlock );
                                         }
+<FindMembers,FindFields,MemberSpec,SkipCurly,ReadExpressionBody,FuncQual,Operator,ClassVar,Bases,OldStyleArgs>^{B}+/{CPPC}[/!] {
+                                          lineCount(yyscanner);
+                                        }
 <FindMembers,FindFields,MemberSpec,SkipCurly,ReadExpressionBody,FuncQual,Operator,ClassVar,Bases,OldStyleArgs>{CPPC}"!" {
                                           yyextra->lastDocContext = YY_START;
                                           if (yyextra->current_root->section.isScope())
@@ -7375,11 +7388,7 @@ NONLopt [^\n]*
                                           yyextra->docBlockInBody    = YY_START==SkipCurly || YY_START==ReadExpressionBody;
                                           yyextra->docBlockAutoBrief = false;
 
-                                          DString indent;
-                                          indent.fill(' ',computeIndent(yytext,yyextra->column));
-                                          yyextra->docBlock.str(indent.str());
-
-                                          startCommentBlock(yyscanner,yyextra->current->brief.empty());
+                                          startLineCommentBlock(yyscanner,yyextra->current->brief.empty());
                                           BEGIN( DocLine );
                                         }
 <FindMembers,FindFields,MemberSpec,SkipCurly,ReadExpressionBody,FuncQual,Operator,ClassVar,Bases,OldStyleArgs>{CPPC}"/"/[^/] {
@@ -7391,10 +7400,7 @@ NONLopt [^\n]*
                                           yyextra->docBlockContext   = YY_START;
                                           yyextra->docBlockInBody    = YY_START==SkipCurly || YY_START==ReadExpressionBody;
                                           yyextra->docBlockAutoBrief = false;
-                                          DString indent;
-                                          indent.fill(' ',computeIndent(yytext,yyextra->column));
-                                          yyextra->docBlock.str(indent.str());
-                                          startCommentBlock(yyscanner,yyextra->current->brief.empty());
+                                          startLineCommentBlock(yyscanner,yyextra->current->brief.empty());
                                           BEGIN( DocLine );
                                         }
 <FindMembers>"extern"{BN}*"\""[^\"]+"\""{BN}*("{")?  {
@@ -7587,8 +7593,9 @@ NONLopt [^\n]*
 
  /* ---- Single line comments ------ */
 <DocLine>[^\n]*"\n"[ \t]*{CPPC}[/!][<]?   { // continuation of multiline C++-style comment
-                                           int markerLen = yytext[yyleng-1]=='<' ? 4 : 3;
-                                           yyextra->docBlock << std::string(yytext).substr(0,yyleng-markerLen);
+                                           std::string line(yytext,yyleng);
+                                           // Source indentation and marker width are not Markdown indentation.
+                                           yyextra->docBlock << line.substr(0,line.find('\n')+1) << "   ";
                                            lineCount(yyscanner);
                                         }
 <DocLine>{B}*{CPPC}"/"[/]+{Bopt}/"\n"         { // ignore marker line (see bug700345)
@@ -8145,6 +8152,7 @@ static void initParser(yyscan_t yyscanner)
 {
   struct yyguts_t *yyg = (struct yyguts_t*)yyscanner;
   yyextra->outerScopeEntries.clear();
+  yyextra->programStartColumns.clear();
   yyextra->baseName.clear();
   yyextra->protection = Protection::Public;
   yyextra->baseProt = Protection::Public;
@@ -8241,19 +8249,36 @@ static void lineCount(yyscan_t yyscanner)
   //printf("lineCount()=%d\n",yyextra->column);
 }
 
-static inline size_t computeIndent(const char *s,size_t startIndent)
+static inline size_t computeIndent(std::string_view s,size_t startIndent)
 {
   size_t col=startIndent;
   int tabSize=Config_getInt(TAB_SIZE);
-  const char *p=s;
-  char c;
-  while ((c=*p++))
+  for (char c : s)
   {
     if (c=='\t') col+=tabSize-(col%tabSize);
     else if (c=='\n') col=0;
     else col++;
   }
   return col;
+}
+
+
+static size_t currentInputColumn(yyscan_t yyscanner)
+{
+  struct yyguts_t *yyg = (struct yyguts_t*)yyscanner;
+  // Initializers can pass through several scanner states; derive the column
+  // from the buffered input rather than a partially updated column counter.
+  size_t offset = yyextra->inputPosition-YY_CURRENT_BUFFER_LVALUE->yy_n_chars+
+                  (yytext-YY_CURRENT_BUFFER_LVALUE->yy_ch_buf);
+  std::string_view prefix(yyextra->inputString,offset);
+  size_t newline = prefix.rfind('\n');
+  size_t startColumn = 0;
+  if (newline==std::string_view::npos)
+  {
+    const auto origin = yyextra->programStartColumns.find(yyextra->current_root.get());
+    if (origin!=yyextra->programStartColumns.end()) startColumn=origin->second;
+  }
+  return computeIndent(prefix.substr(newline==std::string_view::npos ? 0 : newline+1),startColumn);
 }
 
 static inline void initMethodProtection(yyscan_t yyscanner,Protection prot)
@@ -8604,6 +8629,15 @@ static void newEntry(yyscan_t yyscanner)
     yyextra->tempEntry.reset();
   }
   initEntry(yyscanner);
+}
+
+static void startLineCommentBlock(yyscan_t yyscanner,bool brief)
+{
+  struct yyguts_t *yyg = (struct yyguts_t*)yyscanner;
+  // Use one ///-width baseline for all lines, including trailing comments.
+  // This also keeps tabs after the marker independent of source alignment.
+  yyextra->docBlock.str("   ");
+  startCommentBlock(yyscanner,brief);
 }
 
 static void handleCommentBlock(yyscan_t yyscanner,const DString &doc,bool brief)
@@ -8993,6 +9027,7 @@ static void parseMain(yyscan_t yyscanner,
     parent->moveToSubEntryAndKeep(child);
   }
   yyextra->outerScopeEntries.clear();
+  yyextra->programStartColumns.clear();
 
 }
 
