@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="classexample_1_1_base" kind="class" language="C++" prot="public">
+    <compoundname>example::Base</compoundname>
+    <basecompoundref refid="classexample_1_1_base_3_01void_01_4" prot="public" virt="non-virtual">example::Base&lt; void &gt;</basecompoundref>
+    <templateparamlist>
+      <param>
+        <type>typename T</type>
+      </param>
+    </templateparamlist>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="classexample_1_1_base_1a4f579ba0b055aa5496133ac5b8b6e4de" prot="private" static="no" mutable="no">
+        <type>T</type>
+        <definition>T example::Base&lt; T &gt;::m_data</definition>
+        <argsstring/>
+        <name>m_data</name>
+        <qualifiedname>example::Base::m_data</qualifiedname>
+        <briefdescription>
+          <para>The data. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="176_template_specialization_base.cpp" line="30" column="7" bodyfile="176_template_specialization_base.cpp" bodystart="30" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="classexample_1_1_base_1a2056752980e3783eb6300400b04552dd" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
+        <type>T</type>
+        <definition>T example::Base&lt; T &gt;::get_data</definition>
+        <argsstring>() const</argsstring>
+        <name>get_data</name>
+        <qualifiedname>example::Base::get_data</qualifiedname>
+        <briefdescription>
+          <para>Returns the data. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="176_template_specialization_base.cpp" line="27" column="7" bodyfile="176_template_specialization_base.cpp" bodystart="27" bodyend="27"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Primary template, derived from the specialization for void. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>example::Base&lt; T &gt;</label>
+        <link refid="classexample_1_1_base"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>example::Base&lt; void &gt;</label>
+        <link refid="classexample_1_1_base_3_01void_01_4"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>example::Base&lt; T &gt;</label>
+        <link refid="classexample_1_1_base"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>example::Base&lt; void &gt;</label>
+        <link refid="classexample_1_1_base_3_01void_01_4"/>
+      </node>
+    </collaborationgraph>
+    <location file="176_template_specialization_base.cpp" line="23" column="1" bodyfile="176_template_specialization_base.cpp" bodystart="24" bodyend="31"/>
+    <listofallmembers>
+      <member refid="classexample_1_1_base_1a2056752980e3783eb6300400b04552dd" prot="public" virt="non-virtual">
+        <scope>example::Base</scope>
+        <name>get_data</name>
+      </member>
+      <member refid="classexample_1_1_base_1a4f579ba0b055aa5496133ac5b8b6e4de" prot="private" virt="non-virtual">
+        <scope>example::Base</scope>
+        <name>m_data</name>
+      </member>
+      <member refid="classexample_1_1_base_3_01void_01_4_1a90755c1bb228d78362275221ca96849b" prot="public" virt="non-virtual">
+        <scope>example::Base</scope>
+        <name>reset</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

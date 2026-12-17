@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="classexample_1_1_base_3_01void_01_4" kind="class" language="C++" prot="public">
+    <compoundname>example::Base&lt; void &gt;</compoundname>
+    <derivedcompoundref refid="classexample_1_1_base" prot="public" virt="non-virtual">example::Base&lt; int &gt;</derivedcompoundref>
+    <derivedcompoundref refid="classexample_1_1_base" prot="public" virt="non-virtual">example::Base&lt; T &gt;</derivedcompoundref>
+    <templateparamlist>
+    </templateparamlist>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="classexample_1_1_base_3_01void_01_4_1a90755c1bb228d78362275221ca96849b" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>void</type>
+        <definition>void example::Base&lt; void &gt;::reset</definition>
+        <argsstring>()</argsstring>
+        <name>reset</name>
+        <qualifiedname>example::Base&lt; void &gt;::reset</qualifiedname>
+        <briefdescription>
+          <para>Resets the state. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="176_template_specialization_base.cpp" line="18" column="10" bodyfile="176_template_specialization_base.cpp" bodystart="18" bodyend="18"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Specialization for void, the base of the other instances. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="4">
+        <label>example::Base&lt; T &gt;</label>
+        <link refid="classexample_1_1_base"/>
+        <childnode refid="1" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>example::Base&lt; int &gt;</label>
+        <link refid="classexample_1_1_base"/>
+        <childnode refid="1" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>example::Base&lt; void &gt;</label>
+        <link refid="classexample_1_1_base_3_01void_01_4"/>
+      </node>
+      <node id="3">
+        <label>example::Derived</label>
+        <link refid="classexample_1_1_derived"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <location file="176_template_specialization_base.cpp" line="14" column="1" bodyfile="176_template_specialization_base.cpp" bodystart="15" bodyend="19"/>
+    <listofallmembers>
+      <member refid="classexample_1_1_base_3_01void_01_4_1a90755c1bb228d78362275221ca96849b" prot="public" virt="non-virtual">
+        <scope>example::Base&lt; void &gt;</scope>
+        <name>reset</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
