@@ -41,6 +41,7 @@ typedef yyguts_t *yyscan_t;
 #include <functional>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 
 // other includes
@@ -5269,18 +5270,42 @@ bool CommentScanner::isCommand(const DString &cmdName)
   return (docCmdMap.find(cmdName.str()) != docCmdMap.end());
 }
 
+// Read adjacent ordinary string literals without consuming a following attribute.
+// Preserve backslashes because the message can contain Doxygen commands.
+static bool extractDeprecatedMessage(std::string_view attr,size_t pos,DString &message)
+{
+  if (pos>=attr.size() || attr[pos]!='(') return false;
+  ++pos;
+  do
+  {
+    while (pos<attr.size() && std::isspace(static_cast<unsigned char>(attr[pos]))) ++pos;
+    if (pos>=attr.size() || attr[pos]!='"') return false;
+    ++pos;
+    while (pos<attr.size() && attr[pos]!='"')
+    {
+      if (attr[pos]=='\\' && pos+1<attr.size()) message+=attr[pos++];
+      message+=attr[pos++];
+    }
+    if (pos>=attr.size()) return false;
+    ++pos;
+    while (pos<attr.size() && std::isspace(static_cast<unsigned char>(attr[pos]))) ++pos;
+  }
+  while (pos<attr.size() && attr[pos]=='"');
+  return pos<attr.size() && attr[pos]==')';
+}
+
 void CommentScanner::addDeprecatedDocs(Entry *current,const DString &fileName,int line,OutlineParserInterface *parser)
 {
-  static reg::Ex deprecated_re(R"(deprecated\s*(\(\s*\"([^\"]*)\"\s*\))?)");
+  static reg::Ex deprecated_re(R"(\<deprecated\>\s*)");
   reg::Match match;
   std::string attr = current->attributes.str();
   if (reg::search(attr,match,deprecated_re))
   {
     DString docs;
-    if (match.size()==3) // deprecated attribute with documentation
+    DString rawDoc;
+    if (extractDeprecatedMessage(attr,match[0].position()+match[0].length(),rawDoc))
     {
       Markdown markdown(fileName,line);
-      DString rawDoc = match[2].str();
       DString processedDoc = Config_getBool(MARKDOWN_SUPPORT) ? markdown.process(rawDoc,line) : rawDoc;
       std::shared_ptr<Entry> docEntry = std::make_shared<Entry>();
       GuardedSectionStack guards;

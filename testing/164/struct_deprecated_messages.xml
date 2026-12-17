@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_deprecated_messages" kind="struct" language="C++" prot="public">
+    <compoundname>DeprecatedMessages</compoundname>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="struct_deprecated_messages_1a88354b305d100639520fdd494f5e7b22" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void DeprecatedMessages::single</definition>
+        <argsstring>()</argsstring>
+        <name>single</name>
+        <qualifiedname>DeprecatedMessages::single</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <xrefsect id="deprecated_1_deprecated000001">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead.</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_deprecated_concatenation.cpp" line="9" column="8"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_deprecated_messages_1af72f630e94f66dd76902d658409ed155" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void DeprecatedMessages::adjacent</definition>
+        <argsstring>()</argsstring>
+        <name>adjacent</name>
+        <qualifiedname>DeprecatedMessages::adjacent</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <xrefsect id="deprecated_1_deprecated000002">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead.</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_deprecated_concatenation.cpp" line="12" column="8"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_deprecated_messages_1a6b23bc8de6e0b8ba797a22fb649c0bc3" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void DeprecatedMessages::multiline</definition>
+        <argsstring>()</argsstring>
+        <name>multiline</name>
+        <qualifiedname>DeprecatedMessages::multiline</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <xrefsect id="deprecated_1_deprecated000003">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead.</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_deprecated_concatenation.cpp" line="18" column="8"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_deprecated_messages_1a1ffaca65fd293b52317b5df62c93e1f6" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void DeprecatedMessages::with_comment</definition>
+        <argsstring>()</argsstring>
+        <name>with_comment</name>
+        <qualifiedname>DeprecatedMessages::with_comment</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <xrefsect id="deprecated_1_deprecated000004">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead.</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_deprecated_concatenation.cpp" line="21" column="8"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_deprecated_messages_1a0a38812eb6d26c0d54e3323ab2e29453" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void DeprecatedMessages::empty_fragment</definition>
+        <argsstring>()</argsstring>
+        <name>empty_fragment</name>
+        <qualifiedname>DeprecatedMessages::empty_fragment</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <xrefsect id="deprecated_1_deprecated000005">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead.</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_deprecated_concatenation.cpp" line="24" column="8"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_deprecated_messages_1af59f2b30fb94ffa37b3bdf57081a2008" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void DeprecatedMessages::escaped_quotes</definition>
+        <argsstring>()</argsstring>
+        <name>escaped_quotes</name>
+        <qualifiedname>DeprecatedMessages::escaped_quotes</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <xrefsect id="deprecated_1_deprecated000006">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>Use "<ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref>" instead.</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_deprecated_concatenation.cpp" line="27" column="8"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_deprecated_messages_1a12868886f1aa1b03d532ad163aa61269" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int DeprecatedMessages::following_attribute</definition>
+        <argsstring>()</argsstring>
+        <name>following_attribute</name>
+        <qualifiedname>DeprecatedMessages::following_attribute</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <xrefsect id="deprecated_1_deprecated000007">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead.</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_deprecated_concatenation.cpp" line="30" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_deprecated_messages_1a45263e082da0b10897529f3d4b3f78b2" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void DeprecatedMessages::single_escaped_quote</definition>
+        <argsstring>()</argsstring>
+        <name>single_escaped_quote</name>
+        <qualifiedname>DeprecatedMessages::single_escaped_quote</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <xrefsect id="deprecated_1_deprecated000008">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>er"r</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_deprecated_concatenation.cpp" line="33" column="8"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void DeprecatedMessages::replacement</definition>
+        <argsstring>()</argsstring>
+        <name>replacement</name>
+        <qualifiedname>DeprecatedMessages::replacement</qualifiedname>
+        <briefdescription>
+          <para>Replacement operation. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_deprecated_concatenation.cpp" line="36" column="8"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Deprecation message parsing. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="164_deprecated_concatenation.cpp" line="6" column="1" bodyfile="164_deprecated_concatenation.cpp" bodystart="7" bodyend="37"/>
+    <listofallmembers>
+      <member refid="struct_deprecated_messages_1af72f630e94f66dd76902d658409ed155" prot="public" virt="non-virtual">
+        <scope>DeprecatedMessages</scope>
+        <name>adjacent</name>
+      </member>
+      <member refid="struct_deprecated_messages_1a0a38812eb6d26c0d54e3323ab2e29453" prot="public" virt="non-virtual">
+        <scope>DeprecatedMessages</scope>
+        <name>empty_fragment</name>
+      </member>
+      <member refid="struct_deprecated_messages_1af59f2b30fb94ffa37b3bdf57081a2008" prot="public" virt="non-virtual">
+        <scope>DeprecatedMessages</scope>
+        <name>escaped_quotes</name>
+      </member>
+      <member refid="struct_deprecated_messages_1a12868886f1aa1b03d532ad163aa61269" prot="public" virt="non-virtual">
+        <scope>DeprecatedMessages</scope>
+        <name>following_attribute</name>
+      </member>
+      <member refid="struct_deprecated_messages_1a6b23bc8de6e0b8ba797a22fb649c0bc3" prot="public" virt="non-virtual">
+        <scope>DeprecatedMessages</scope>
+        <name>multiline</name>
+      </member>
+      <member refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" prot="public" virt="non-virtual">
+        <scope>DeprecatedMessages</scope>
+        <name>replacement</name>
+      </member>
+      <member refid="struct_deprecated_messages_1a88354b305d100639520fdd494f5e7b22" prot="public" virt="non-virtual">
+        <scope>DeprecatedMessages</scope>
+        <name>single</name>
+      </member>
+      <member refid="struct_deprecated_messages_1a45263e082da0b10897529f3d4b3f78b2" prot="public" virt="non-virtual">
+        <scope>DeprecatedMessages</scope>
+        <name>single_escaped_quote</name>
+      </member>
+      <member refid="struct_deprecated_messages_1a1ffaca65fd293b52317b5df62c93e1f6" prot="public" virt="non-virtual">
+        <scope>DeprecatedMessages</scope>
+        <name>with_comment</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
