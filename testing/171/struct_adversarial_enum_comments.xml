@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_adversarial_enum_comments" kind="struct" language="C++" prot="public">
+    <compoundname>AdversarialEnumComments</compoundname>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="struct_adversarial_enum_comments_1ad49f5fc0bf6b706472270c7383460b19" prot="public" static="no" strong="yes">
+        <type/>
+        <name>Slash</name>
+        <qualifiedname>AdversarialEnumComments::Slash</qualifiedname>
+        <enumvalue id="struct_adversarial_enum_comments_1ad49f5fc0bf6b706472270c7383460b19a63973cd3ad7ccf2c8d5dce94b215f683" prot="public">
+          <name>expression</name>
+          <initializer>= (1 &lt;&lt; 7)</initializer>
+          <briefdescription>
+            <para>An expression initializer. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>Execute();
+    Nested();
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1ad49f5fc0bf6b706472270c7383460b19abdfba27aee4b329db7e69bf626f1bb1e" prot="public">
+          <name>attributed</name>
+          <initializer>= PickForIndentation(1, 2)</initializer>
+          <briefdescription>
+            <para>An attributed initializer. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: see <ref refid="struct_adversarial_enum_comments" kindref="compound">AdversarialEnumComments</ref>. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1ad49f5fc0bf6b706472270c7383460b19adfbce84c747c2c9d2627445fa0d8fa3b" prot="public">
+          <name>multiline</name>
+          <initializer>= (1 +
+        2)</initializer>
+          <briefdescription>
+            <para>A multiline initializer. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <preformatted>
+  first
+    second
+</preformatted>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1ad49f5fc0bf6b706472270c7383460b19a945f3fc449518a73b9f5f32868db466c" prot="public">
+          <name>lambda</name>
+          <initializer>= [] { return 1; }()</initializer>
+          <briefdescription>
+            <para>Literal comment syntax. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <programlisting filename=".cpp">
+                <codeline>
+                  <highlight class="comment">///<sp/>a<sp/>documentation<sp/>comment</highlight>
+                  <highlight class="normal"/>
+                </codeline>
+                <codeline>
+                  <highlight class="normal"/>
+                  <highlight class="keywordtype">int</highlight>
+                  <highlight class="normal"><sp/>x;<sp/></highlight>
+                  <highlight class="comment">//!&lt;<sp/>a<sp/>trailing<sp/>comment</highlight>
+                  <highlight class="normal"/>
+                </codeline>
+                <codeline>
+                  <highlight class="normal"/>
+                  <highlight class="comment">/*<sp/>a<sp/>block<sp/>comment<sp/>*/</highlight>
+                </codeline>
+              </programlisting>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1ad49f5fc0bf6b706472270c7383460b19a715387e1ada6d9fc5cc5d038118c3073" prot="public">
+          <name>conditional</name>
+          <initializer>= 4</initializer>
+          <briefdescription>
+            <para>Conditional documentation. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Visible</bold> prose.  </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1ad49f5fc0bf6b706472270c7383460b19a99f78c54130e752954404fff0707dcbd" prot="public">
+          <name>included</name>
+          <initializer>= sizeof(int)</initializer>
+          <briefdescription>
+            <para>Expanded and included documentation. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Expanded</bold> prose. Second line.</para>
+            <para><bold>Included</bold> prose.</para>
+            <para>
+              <itemizedlist>
+                <listitem>
+                  <para>first</para>
+                </listitem>
+                <listitem>
+                  <para>second   </para>
+                </listitem>
+              </itemizedlist>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1ad49f5fc0bf6b706472270c7383460b19a83d3784ea62518eafc60e98d84f877ad" prot="public">
+          <name>nested</name>
+          <initializer>= 16</initializer>
+          <briefdescription>
+            <para>A nested list. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <itemizedlist>
+                <listitem>
+                  <para>first<itemizedlist><listitem><para>nested continuation</para></listitem></itemizedlist>
+</para>
+                </listitem>
+                <listitem>
+                  <para>last </para>
+                </listitem>
+              </itemizedlist>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1ad49f5fc0bf6b706472270c7383460b19ae25d19a2648cb917a664b77ff744ddbe" prot="public">
+          <name>finalValue</name>
+          <initializer>= 32</initializer>
+          <briefdescription>
+            <para>A final example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim> ///&lt;   first
+///&lt;     second
+        ///&lt;
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+          <para>Values. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="170_enum_comment_parser_edges.cpp" line="15" column="3" bodyfile="170_enum_comment_parser_edges.cpp" bodystart="16" bodyend="82"/>
+      </memberdef>
+      <memberdef kind="enum" id="struct_adversarial_enum_comments_1acea3f56d909f8fcdce94c9dbdad88c26" prot="public" static="no" strong="yes">
+        <type/>
+        <name>Exclamation</name>
+        <qualifiedname>AdversarialEnumComments::Exclamation</qualifiedname>
+        <enumvalue id="struct_adversarial_enum_comments_1acea3f56d909f8fcdce94c9dbdad88c26a63973cd3ad7ccf2c8d5dce94b215f683" prot="public">
+          <name>expression</name>
+          <initializer>= (1 &lt;&lt; 7)</initializer>
+          <briefdescription>
+            <para>An expression initializer. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>Execute();
+    Nested();
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1acea3f56d909f8fcdce94c9dbdad88c26abdfba27aee4b329db7e69bf626f1bb1e" prot="public">
+          <name>attributed</name>
+          <initializer>= PickForIndentation(1, 2)</initializer>
+          <briefdescription>
+            <para>An attributed initializer. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: see <ref refid="struct_adversarial_enum_comments" kindref="compound">AdversarialEnumComments</ref>. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1acea3f56d909f8fcdce94c9dbdad88c26adfbce84c747c2c9d2627445fa0d8fa3b" prot="public">
+          <name>multiline</name>
+          <initializer>= (1 +
+        2)</initializer>
+          <briefdescription>
+            <para>A multiline initializer. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <preformatted>
+  first
+    second
+</preformatted>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1acea3f56d909f8fcdce94c9dbdad88c26a945f3fc449518a73b9f5f32868db466c" prot="public">
+          <name>lambda</name>
+          <initializer>= [] { return 1; }()</initializer>
+          <briefdescription>
+            <para>Literal comment syntax. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <programlisting filename=".cpp">
+                <codeline>
+                  <highlight class="comment">///<sp/>a<sp/>documentation<sp/>comment</highlight>
+                  <highlight class="normal"/>
+                </codeline>
+                <codeline>
+                  <highlight class="normal"/>
+                  <highlight class="keywordtype">int</highlight>
+                  <highlight class="normal"><sp/>x;<sp/></highlight>
+                  <highlight class="comment">//!&lt;<sp/>a<sp/>trailing<sp/>comment</highlight>
+                  <highlight class="normal"/>
+                </codeline>
+                <codeline>
+                  <highlight class="normal"/>
+                  <highlight class="comment">/*<sp/>a<sp/>block<sp/>comment<sp/>*/</highlight>
+                </codeline>
+              </programlisting>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1acea3f56d909f8fcdce94c9dbdad88c26a715387e1ada6d9fc5cc5d038118c3073" prot="public">
+          <name>conditional</name>
+          <initializer>= 4</initializer>
+          <briefdescription>
+            <para>Conditional documentation. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Visible</bold> prose.  </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1acea3f56d909f8fcdce94c9dbdad88c26a99f78c54130e752954404fff0707dcbd" prot="public">
+          <name>included</name>
+          <initializer>= sizeof(int)</initializer>
+          <briefdescription>
+            <para>Expanded and included documentation. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Expanded</bold> prose. Second line.</para>
+            <para><bold>Included</bold> prose.</para>
+            <para>
+              <itemizedlist>
+                <listitem>
+                  <para>first</para>
+                </listitem>
+                <listitem>
+                  <para>second   </para>
+                </listitem>
+              </itemizedlist>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1acea3f56d909f8fcdce94c9dbdad88c26a83d3784ea62518eafc60e98d84f877ad" prot="public">
+          <name>nested</name>
+          <initializer>= 16</initializer>
+          <briefdescription>
+            <para>A nested list. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <itemizedlist>
+                <listitem>
+                  <para>first<itemizedlist><listitem><para>nested continuation</para></listitem></itemizedlist>
+</para>
+                </listitem>
+                <listitem>
+                  <para>last </para>
+                </listitem>
+              </itemizedlist>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_adversarial_enum_comments_1acea3f56d909f8fcdce94c9dbdad88c26ae25d19a2648cb917a664b77ff744ddbe" prot="public">
+          <name>finalValue</name>
+          <initializer>= 32</initializer>
+          <briefdescription>
+            <para>A final example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim> //!&lt;   first
+//!&lt;     second
+        //!&lt;
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+          <para>Values. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="170_enum_comment_parser_edges.cpp" line="84" column="3" bodyfile="170_enum_comment_parser_edges.cpp" bodystart="85" bodyend="151"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Adversarial enum documentation. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="170_enum_comment_parser_edges.cpp" line="12" column="1" bodyfile="170_enum_comment_parser_edges.cpp" bodystart="13" bodyend="152"/>
+    <listofallmembers>
+      <member refid="struct_adversarial_enum_comments_1acea3f56d909f8fcdce94c9dbdad88c26" prot="public" virt="non-virtual">
+        <scope>AdversarialEnumComments</scope>
+        <name>Exclamation</name>
+      </member>
+      <member refid="struct_adversarial_enum_comments_1ad49f5fc0bf6b706472270c7383460b19" prot="public" virt="non-virtual">
+        <scope>AdversarialEnumComments</scope>
+        <name>Slash</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

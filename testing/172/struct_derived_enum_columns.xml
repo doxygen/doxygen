@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_derived_enum_columns" kind="struct" language="C++" prot="public">
+    <compoundname>DerivedEnumColumns</compoundname>
+    <basecompoundref refid="struct_enum_column_base" prot="public" virt="non-virtual">EnumColumnBase</basecompoundref>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="struct_derived_enum_columns_1aaea9f5abcb04080613b280536f07c0b2" prot="public" static="no" strong="yes">
+        <type/>
+        <name>Values</name>
+        <qualifiedname>DerivedEnumColumns::Values</qualifiedname>
+        <enumvalue id="struct_derived_enum_columns_1aaea9f5abcb04080613b280536f07c0b2a2063c1608d6e0baf80249c42e2be5804" prot="public">
+          <name>value</name>
+          <initializer>= (1 &lt;&lt; 2)</initializer>
+          <briefdescription>
+            <para>A brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: formatted prose. </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para><ref refid="struct_derived_enum_columns_1aaea9f5abcb04080613b280536f07c0b2" kindref="member">Values</ref>. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="172_inline_enum_comment_columns.cpp" line="18" column="44" bodyfile="172_inline_enum_comment_columns.cpp" bodystart="18" bodyend="22"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Inline enum column coverage. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>DerivedEnumColumns</label>
+        <link refid="struct_derived_enum_columns"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>EnumColumnBase</label>
+        <link refid="struct_enum_column_base"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>DerivedEnumColumns</label>
+        <link refid="struct_derived_enum_columns"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>EnumColumnBase</label>
+        <link refid="struct_enum_column_base"/>
+      </node>
+    </collaborationgraph>
+    <location file="172_inline_enum_comment_columns.cpp" line="18" column="5" bodyfile="172_inline_enum_comment_columns.cpp" bodystart="18" bodyend="22"/>
+    <listofallmembers>
+      <member refid="struct_derived_enum_columns_1aaea9f5abcb04080613b280536f07c0b2" prot="public" virt="non-virtual">
+        <scope>DerivedEnumColumns</scope>
+        <name>Values</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

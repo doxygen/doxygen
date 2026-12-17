@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_trailing_enum_comment_layout" kind="struct" language="C++" prot="public">
+    <compoundname>TrailingEnumCommentLayout</compoundname>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="struct_trailing_enum_comment_layout_1aa5817d1d75929114399247facdbe4b48" prot="public" static="no" strong="yes">
+        <type/>
+        <name>Slash</name>
+        <qualifiedname>TrailingEnumCommentLayout::Slash</qualifiedname>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa5817d1d75929114399247facdbe4b48af8ab79e6ec9f49d45a5fb6ce86bb294d" prot="public">
+          <name>longEnumeratorName</name>
+          <briefdescription>
+            <para>A brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: formatted prose. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa5817d1d75929114399247facdbe4b48a91d4ab762a996033605c35788f31c5d8" prot="public">
+          <name>unevenMarkers</name>
+          <briefdescription>
+            <para>A brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: prose with uneven markers. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa5817d1d75929114399247facdbe4b48a0238a76663d3ef8cf5208d6c2aaf2528" prot="public">
+          <name>indentedExample</name>
+          <briefdescription>
+            <para>An indented example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>Execute();
+    Nested();
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa5817d1d75929114399247facdbe4b48ad638b26d718d69daab790e3e757d08c0" prot="public">
+          <name>tabExample</name>
+          <briefdescription>
+            <para>A tab-indented example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>Execute();
+    Nested();
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa5817d1d75929114399247facdbe4b48a8b8b93ad33a690c08cbef792919bda9e" prot="public">
+          <name>explicitExample</name>
+          <briefdescription>
+            <para>An explicit example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <programlisting filename=".cpp">
+                <codeline>
+                  <highlight class="keywordflow">if</highlight>
+                  <highlight class="normal"><sp/>(enabled)</highlight>
+                </codeline>
+                <codeline>
+                  <highlight class="normal"><sp/><sp/><sp/><sp/>Execute();</highlight>
+                </codeline>
+              </programlisting>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa5817d1d75929114399247facdbe4b48a2fe278b9dd666c745b1ee963a3689766" prot="public">
+          <name>finalEnumeratorName</name>
+          <briefdescription>
+            <para>A final brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: prose without a comma. </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+          <para>Values. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="168_trailing_enum_comment_layout.cpp" line="10" column="3" bodyfile="168_trailing_enum_comment_layout.cpp" bodystart="11" bodyend="47"/>
+      </memberdef>
+      <memberdef kind="enum" id="struct_trailing_enum_comment_layout_1aa901d63f33bb4b63c297a45c0d8b8fd6" prot="public" static="no" strong="yes">
+        <type/>
+        <name>Exclamation</name>
+        <qualifiedname>TrailingEnumCommentLayout::Exclamation</qualifiedname>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa901d63f33bb4b63c297a45c0d8b8fd6af8ab79e6ec9f49d45a5fb6ce86bb294d" prot="public">
+          <name>longEnumeratorName</name>
+          <briefdescription>
+            <para>A brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: formatted prose. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa901d63f33bb4b63c297a45c0d8b8fd6a91d4ab762a996033605c35788f31c5d8" prot="public">
+          <name>unevenMarkers</name>
+          <briefdescription>
+            <para>A brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: prose with uneven markers. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa901d63f33bb4b63c297a45c0d8b8fd6a0238a76663d3ef8cf5208d6c2aaf2528" prot="public">
+          <name>indentedExample</name>
+          <briefdescription>
+            <para>An indented example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>Execute();
+    Nested();
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa901d63f33bb4b63c297a45c0d8b8fd6ad638b26d718d69daab790e3e757d08c0" prot="public">
+          <name>tabExample</name>
+          <briefdescription>
+            <para>A tab-indented example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>Execute();
+    Nested();
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa901d63f33bb4b63c297a45c0d8b8fd6a8b8b93ad33a690c08cbef792919bda9e" prot="public">
+          <name>explicitExample</name>
+          <briefdescription>
+            <para>An explicit example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <programlisting filename=".cpp">
+                <codeline>
+                  <highlight class="keywordflow">if</highlight>
+                  <highlight class="normal"><sp/>(enabled)</highlight>
+                </codeline>
+                <codeline>
+                  <highlight class="normal"><sp/><sp/><sp/><sp/>Execute();</highlight>
+                </codeline>
+              </programlisting>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_enum_comment_layout_1aa901d63f33bb4b63c297a45c0d8b8fd6a2fe278b9dd666c745b1ee963a3689766" prot="public">
+          <name>finalEnumeratorName</name>
+          <briefdescription>
+            <para>A final brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: prose without a comma. </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+          <para>Values. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="168_trailing_enum_comment_layout.cpp" line="49" column="3" bodyfile="168_trailing_enum_comment_layout.cpp" bodystart="50" bodyend="86"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Trailing comment layout. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="168_trailing_enum_comment_layout.cpp" line="7" column="1" bodyfile="168_trailing_enum_comment_layout.cpp" bodystart="8" bodyend="87"/>
+    <listofallmembers>
+      <member refid="struct_trailing_enum_comment_layout_1aa901d63f33bb4b63c297a45c0d8b8fd6" prot="public" virt="non-virtual">
+        <scope>TrailingEnumCommentLayout</scope>
+        <name>Exclamation</name>
+      </member>
+      <member refid="struct_trailing_enum_comment_layout_1aa5817d1d75929114399247facdbe4b48" prot="public" virt="non-virtual">
+        <scope>TrailingEnumCommentLayout</scope>
+        <name>Slash</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
