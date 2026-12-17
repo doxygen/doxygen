@@ -45,6 +45,12 @@
             <para><anchor id="deprecated_1_deprecated000001"/>Use <ref refid="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" kindref="member">replacement()</ref> instead. </para>
           </listitem>
           <varlistentry>
+            <term>Member <ref refid="struct_deprecated_messages_1a45263e082da0b10897529f3d4b3f78b2" kindref="member">DeprecatedMessages::single_escaped_quote</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000008"/>er"r </para>
+          </listitem>
+          <varlistentry>
             <term>Member <ref refid="struct_deprecated_messages_1a1ffaca65fd293b52317b5df62c93e1f6" kindref="member">DeprecatedMessages::with_comment</ref>  ()</term>
           </varlistentry>
           <listitem>

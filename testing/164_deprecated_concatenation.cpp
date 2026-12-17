@@ -29,6 +29,9 @@ struct DeprecatedMessages
   [[deprecated("Use " "replacement() instead."), nodiscard("Other message")]]
   int following_attribute();
 
+  [[deprecated("er\"r")]]
+  void single_escaped_quote();
+
   /// Replacement operation.
   void replacement();
 };

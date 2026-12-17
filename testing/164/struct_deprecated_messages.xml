@@ -157,6 +157,28 @@
         </inbodydescription>
         <location file="164_deprecated_concatenation.cpp" line="30" column="7"/>
       </memberdef>
+      <memberdef kind="function" id="struct_deprecated_messages_1a45263e082da0b10897529f3d4b3f78b2" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void DeprecatedMessages::single_escaped_quote</definition>
+        <argsstring>()</argsstring>
+        <name>single_escaped_quote</name>
+        <qualifiedname>DeprecatedMessages::single_escaped_quote</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <xrefsect id="deprecated_1_deprecated000008">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>er"r</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_deprecated_concatenation.cpp" line="33" column="8"/>
+      </memberdef>
       <memberdef kind="function" id="struct_deprecated_messages_1a7df55b89ac7ecfd7264d19006af7732e" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void DeprecatedMessages::replacement</definition>
@@ -170,7 +192,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="164_deprecated_concatenation.cpp" line="33" column="8"/>
+        <location file="164_deprecated_concatenation.cpp" line="36" column="8"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -178,7 +200,7 @@
     </briefdescription>
     <detaileddescription>
     </detaileddescription>
-    <location file="164_deprecated_concatenation.cpp" line="6" column="1" bodyfile="164_deprecated_concatenation.cpp" bodystart="7" bodyend="34"/>
+    <location file="164_deprecated_concatenation.cpp" line="6" column="1" bodyfile="164_deprecated_concatenation.cpp" bodystart="7" bodyend="37"/>
     <listofallmembers>
       <member refid="struct_deprecated_messages_1af72f630e94f66dd76902d658409ed155" prot="public" virt="non-virtual">
         <scope>DeprecatedMessages</scope>
@@ -207,6 +229,10 @@
       <member refid="struct_deprecated_messages_1a88354b305d100639520fdd494f5e7b22" prot="public" virt="non-virtual">
         <scope>DeprecatedMessages</scope>
         <name>single</name>
+      </member>
+      <member refid="struct_deprecated_messages_1a45263e082da0b10897529f3d4b3f78b2" prot="public" virt="non-virtual">
+        <scope>DeprecatedMessages</scope>
+        <name>single_escaped_quote</name>
       </member>
       <member refid="struct_deprecated_messages_1a1ffaca65fd293b52317b5df62c93e1f6" prot="public" virt="non-virtual">
         <scope>DeprecatedMessages</scope>
