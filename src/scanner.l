@@ -7365,6 +7365,9 @@ NONLopt [^\n]*
                                           startCommentBlock(yyscanner,false);
                                           BEGIN( DocBlock );
                                         }
+<FindMembers,FindFields,MemberSpec,SkipCurly,ReadExpressionBody,FuncQual,Operator,ClassVar,Bases,OldStyleArgs>^{B}+/{CPPC}[/!] {
+                                          lineCount(yyscanner);
+                                        }
 <FindMembers,FindFields,MemberSpec,SkipCurly,ReadExpressionBody,FuncQual,Operator,ClassVar,Bases,OldStyleArgs>{CPPC}"!" {
                                           yyextra->lastDocContext = YY_START;
                                           if (yyextra->current_root->section.isScope())
@@ -7588,7 +7591,9 @@ NONLopt [^\n]*
  /* ---- Single line comments ------ */
 <DocLine>[^\n]*"\n"[ \t]*{CPPC}[/!][<]?   { // continuation of multiline C++-style comment
                                            int markerLen = yytext[yyleng-1]=='<' ? 4 : 3;
-                                           yyextra->docBlock << std::string(yytext).substr(0,yyleng-markerLen);
+                                           // Match the marker width included in the first line's indentation.
+                                           yyextra->docBlock << std::string(yytext).substr(0,yyleng-markerLen)
+                                                             << std::string(markerLen,' ');
                                            lineCount(yyscanner);
                                         }
 <DocLine>{B}*{CPPC}"/"[/]+{Bopt}/"\n"         { // ignore marker line (see bug700345)
