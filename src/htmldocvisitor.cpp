@@ -38,6 +38,7 @@
 #include "parserintf.h"
 #include "plantuml.h"
 #include "portable.h"
+#include "presentdocinclude.h"
 #include "reflist.h"
 #include "util.h"
 #include "vhdldocgen.h"
@@ -545,18 +546,19 @@ void HtmlDocVisitor::operator()(const DocVerbatim &s)
   {
     case DocVerbatim::Code:
       forceEndParagraph(s);
-      m_ci.startCodeFragment("DoxyCode");
-      getCodeParser(lang).parseCode(m_ci,
-                                        s.context(),
-                                        s.text(),
-                                        langExt,
-                                        Config_getBool(STRIP_CODE_COMMENTS),
-                                        CodeParserOptions()
-                                        .setExample(s.isExample(), s.exampleFile())
-                                        .setInlineFragment(true)
-                                        .setSearchCtx(m_ctx)
-                                       );
-      m_ci.endCodeFragment("DoxyCode");
+      presentDocInclude(m_t, m_ci, s.text(), m_langExt, s.compilerExplorerOptions(),
+                        [&langExt, &lang, &s, this](OutputCodeList &ci) {
+                          getCodeParser(lang).parseCode(ci,
+                                                        s.context(),
+                                                        s.text(),
+                                                        langExt,
+                                                        Config_getBool(STRIP_CODE_COMMENTS),
+                                                        CodeParserOptions()
+                                                        .setExample(s.isExample(), s.exampleFile())
+                                                        .setInlineFragment(true)
+                                                        .setSearchCtx(m_ctx)
+                                                        );
+                        });
       forceStartParagraph(s);
       break;
     case DocVerbatim::Verbatim:
@@ -697,39 +699,39 @@ void HtmlDocVisitor::operator()(const DocInclude &inc)
   {
     case DocInclude::Include:
       forceEndParagraph(inc);
-      m_ci.startCodeFragment("DoxyCode");
-      getCodeParser(inc.extension()).parseCode(m_ci,
-                                        inc.context(),
-                                        inc.text(),
-                                        langExt,
-                                        inc.stripCodeComments(),
-                                        CodeParserOptions()
-                                        .setExample(inc.isExample(), inc.exampleFile())
-                                        .setInlineFragment(true)
-                                        .setShowLineNumbers(false)
-                                        .setSearchCtx(m_ctx)
-                                       );
-      m_ci.endCodeFragment("DoxyCode");
+      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(),
+                      [langExt, &inc, this](OutputCodeList &ci) {
+                        getCodeParser(inc.extension()).parseCode(ci, inc.context(),
+                                      inc.text(),
+                                      langExt,
+                                      inc.stripCodeComments(),
+                                      CodeParserOptions()
+                                      .setExample(inc.isExample(), inc.exampleFile())
+                                      .setInlineFragment(true)
+                                      .setShowLineNumbers(false)
+                                      .setSearchCtx(m_ctx)
+                                      );
+                      });
       forceStartParagraph(inc);
       break;
     case DocInclude::IncWithLines:
       {
          forceEndParagraph(inc);
-         m_ci.startCodeFragment("DoxyCode");
-         FileInfo cfi( inc.file().str() );
-         auto fd = createFileDef( cfi.dirPath(), cfi.fileName() );
-         getCodeParser(inc.extension()).parseCode(m_ci,
-                                           inc.context(),
-                                           inc.text(),
-                                           langExt,
-                                           inc.stripCodeComments(),
-                                           CodeParserOptions()
-                                           .setExample(inc.isExample(), inc.exampleFile())
-                                           .setFileDef(fd.get())
-                                           .setInlineFragment(true)
-                                           .setSearchCtx(m_ctx)
-                                           );
-         m_ci.endCodeFragment("DoxyCode");
+         presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(),
+                      [langExt, &inc, this](OutputCodeList &ci) {
+                        FileInfo cfi(inc.file().str());
+                        auto     fd = createFileDef(cfi.dirPath(), cfi.fileName());
+                        getCodeParser(inc.extension()).parseCode(ci, inc.context(),
+                                      inc.text(),
+                                      langExt,
+                                      inc.stripCodeComments(),
+                                      CodeParserOptions()
+                                      .setExample(inc.isExample(), inc.exampleFile())
+                                      .setFileDef(fd.get())
+                                      .setInlineFragment(true)
+                                      .setSearchCtx(m_ctx)
+                                      );
+                      });
          forceStartParagraph(inc);
       }
       break;
@@ -758,16 +760,17 @@ void HtmlDocVisitor::operator()(const DocInclude &inc)
     case DocInclude::Snippet:
     case DocInclude::SnippetWithLines:
       forceEndParagraph(inc);
-      m_ci.startCodeFragment("DoxyCode");
-      CodeFragmentManager::instance().parseCodeFragment(m_ci,
-                                       inc.file(),
-                                       inc.blockId(),
-                                       inc.context(),
-                                       inc.type()==DocInclude::SnippetWithLines,
-                                       inc.trimLeft(),
-                                       inc.stripCodeComments()
-                                      );
-      m_ci.endCodeFragment("DoxyCode");
+      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(),
+                        [this, &inc](OutputCodeList &ci) {
+                          CodeFragmentManager::instance().parseCodeFragment(ci,
+                                                                            inc.file(),
+                                                                            inc.blockId(),
+                                                                            inc.context(),
+                                                                            inc.type()==DocInclude::SnippetWithLines,
+                                                                            inc.trimLeft(),
+                                                                            inc.stripCodeComments()
+                                                                           );
+                        });
       forceStartParagraph(inc);
       break;
   }
