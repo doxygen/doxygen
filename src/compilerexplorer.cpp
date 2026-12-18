@@ -371,7 +371,7 @@ std::string buildEmbedUrlFromClientState(const json &clientState)
 
 } // namespace
 
-bool CompilerExplorer::canEmbed(const DString &godboltClientStateTemplateName)
+bool CompilerExplorer::canEmbed(const DString &clientStateTemplateName)
 {
   auto clientState = ClientStateTemplateFor(clientStateTemplateName, "");
   if (clientState["sessions"].size() > 1u)
