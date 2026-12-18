@@ -217,7 +217,7 @@ To counter this problem, \a Doxygen provides the \ref cmdexample, \ref cmdinclud
 - \ref cmdsnippet 
 commands.
  
-You can apply to these commands also the option <em>compiler_explorer[=param|'('param[';'param]')']</em> to enable the <em>CompilerExplorer Bridge</em>. 
+You can apply to these commands also the option <em>compiler_explorer[=param|'('param(';'param)*')']</em> to enable the <em>CompilerExplorer Bridge</em>. 
 If you use two `param`s, the first must be `iframe` or `link`, and the second the configuration file for the “Client State”;  
 
 \htmlonly
