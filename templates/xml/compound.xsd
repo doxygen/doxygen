@@ -408,16 +408,16 @@
 
   <xsd:complexType name="htmlAnchorType" mixed="true">
     <xsd:sequence minOccurs="0" maxOccurs="1">
-      <xsd:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:any minOccurs="0" maxOccurs="unbounded"/>
     </xsd:sequence>
-    <xsd:anyAttribute processContents="lax"/>
+    <xsd:anyAttribute/>
   </xsd:complexType>
 
   <xsd:complexType name="htmlIFrameType" mixed="true">
     <xsd:sequence minOccurs="0" maxOccurs="1">
-      <xsd:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:any minOccurs="0" maxOccurs="unbounded"/>
     </xsd:sequence>
-    <xsd:anyAttribute processContents="lax"/>
+    <xsd:anyAttribute/>
   </xsd:complexType>
 
   <xsd:complexType name="codelineType">
