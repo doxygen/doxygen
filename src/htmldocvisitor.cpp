@@ -1152,9 +1152,11 @@ static contexts_t getParagraphContext(const DocPara &p,bool &isFirst,bool &isLas
     const auto &docParamList = std::get_if<DocParamList>(p.parent());
     if (docParamList)
     {
-      isFirst=true;
-      isLast =true;
-      t=contexts_t::STARTLI; // not used
+      isFirst=p.isFirst();
+      isLast =p.isLast();
+      if (isFirst) t=contexts_t::STARTTD;
+      if (isLast)  t=contexts_t::ENDTD;
+      if (!isFirst && !isLast) t=contexts_t::INTERTD;
       return t;
     }
     const auto &docHtmlListItem = std::get_if<DocHtmlListItem>(p.parent());
@@ -1238,6 +1240,7 @@ static bool determineIfNeedsTag(const DocPara &p)
                          DocHtmlListItem,
                          DocHtmlDescData,
                          DocHtmlCell,
+                         DocParamList,
                          DocSimpleListItem,
                          DocAutoListItem,
                          DocSimpleSect,
