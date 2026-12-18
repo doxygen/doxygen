@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_snippet_comment_columns" kind="struct" language="C++" prot="public">
+    <compoundname>SnippetCommentColumns</compoundname>
+    <includes refid="more__174__comment__columns_8h" local="no">more_174_comment_columns.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="struct_snippet_comment_columns_1af9defc2143a2db1a0a659819dff6cf85" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int SnippetCommentColumns::value</definition>
+        <argsstring/>
+        <name>value</name>
+        <qualifiedname>SnippetCommentColumns::value</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <itemizedlist>
+              <listitem>
+                <para><computeroutput>c</computeroutput> matches character <computeroutput>c</computeroutput></para>
+              </listitem>
+              <listitem>
+                <para><computeroutput>.</computeroutput> matches any character</para>
+              </listitem>
+              <listitem>
+                <para><computeroutput>^</computeroutput> matches the start of the input   </para>
+              </listitem>
+            </itemizedlist>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="more_174_comment_columns.h" line="8" column="7" bodyfile="more_174_comment_columns.h" bodystart="8" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="struct_snippet_comment_columns_1a6c2ec994e2a628aa64fc41d1336439e7" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SnippetCommentColumns::indentedSnippet</definition>
+        <argsstring>()</argsstring>
+        <name>indentedSnippet</name>
+        <qualifiedname>SnippetCommentColumns::indentedSnippet</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <itemizedlist>
+              <listitem>
+                <para><computeroutput>c</computeroutput> matches character <computeroutput>c</computeroutput></para>
+              </listitem>
+              <listitem>
+                <para><computeroutput>.</computeroutput> matches any character</para>
+              </listitem>
+              <listitem>
+                <para><computeroutput>^</computeroutput> matches the start of the input   </para>
+              </listitem>
+            </itemizedlist>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="more_174_comment_columns.h" line="6" column="8"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Snippet lists whose first virtual line follows an existing source column. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="more_174_comment_columns.h" line="2" column="1" bodyfile="more_174_comment_columns.h" bodystart="3" bodyend="16"/>
+    <listofallmembers>
+      <member refid="struct_snippet_comment_columns_1a6c2ec994e2a628aa64fc41d1336439e7" prot="public" virt="non-virtual">
+        <scope>SnippetCommentColumns</scope>
+        <name>indentedSnippet</name>
+      </member>
+      <member refid="struct_snippet_comment_columns_1af9defc2143a2db1a0a659819dff6cf85" prot="public" virt="non-virtual">
+        <scope>SnippetCommentColumns</scope>
+        <name>value</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

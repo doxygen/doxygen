@@ -115,6 +115,7 @@ struct commentcnvYY_state
   size_t   blockHeadPos = 0;        // position in outBuf at which the start of a C++ special comment block was written
   size_t   insertCommentCol = 0;    // column at which an include or snippet command was found
   bool     mlBrief = false;
+  bool     cppDetailedParagraph = false; // a blank trailing-comment line ended the initial paragraph
   int      readLineCtx = 0;
   int      includeCtx = 0;
   int      raiseLevel = 0;
@@ -163,7 +164,7 @@ struct commentcnvYY_state
 [[maybe_unused]] static const char *stateToString(int state);
 static inline int computeIndent(const char *s);
 
-static void replaceCommentMarker(yyscan_t yyscanner,std::string_view s);
+static void replaceCommentMarker(yyscan_t yyscanner,std::string_view s,bool align=false);
 static inline void copyToOutput(yyscan_t yyscanner,std::string_view s);
 static inline void copyToOutput(yyscan_t yyscanner,const char *s,int len);
 static void startCondSection(yyscan_t yyscanner,const DString &sectId);
@@ -441,6 +442,7 @@ SLASHopt [/]*
                                        }
                                        yyextra->blockHeadCol=yyextra->col+1;
                                        yyextra->blockHeadPos=yyextra->skip ? std::string::npos : yyextra->outBuf.size(); // see replaceComment()
+                                       yyextra->cppDetailedParagraph=false;
                                        if (yytext[2] == '!')
                                        {
                                          copyToOutput(yyscanner,"/*!");
@@ -461,6 +463,7 @@ SLASHopt [/]*
                                      int i=17; //=strlen("//##Documentation");
                                      yyextra->blockHeadCol=yyextra->col+1;
                                      yyextra->blockHeadPos=yyextra->skip ? std::string::npos : yyextra->outBuf.size(); // see replaceComment()
+                                       yyextra->cppDetailedParagraph=false;
                                      copyToOutput(yyscanner,"/**");
                                      if (i<yyleng) replaceAliases(yyscanner,yytext+i);
                                      yyextra->inRoseComment=true;
@@ -846,26 +849,22 @@ SLASHopt [/]*
                                        BEGIN(yyextra->lastCommentContext);
                                      }
                                    }
-<VerbatimCode>^[ \t]*{CPPC}[\!\/]? { /* skip leading comments */
+<VerbatimCode>^[ \t]*{CPPC}([\!\/]"<"?)? { /* skip leading comments */
                                      if (!yyextra->inSpecialComment || yyextra->mlBrief)
                                      {
                                        copyToOutput(yyscanner,yytext,yyleng);
                                      }
                                      else
                                      {
-                                       int l=0;
-                                       while (yytext[l]==' ' || yytext[l]=='\t')
+                                       std::string_view marker(yytext,yyleng);
+                                       size_t start = marker.find("//");
+                                       if (marker.size()-start==2) // an ordinary // inside the example
                                        {
-                                         l++;
+                                         copyToOutput(yyscanner,yytext,yyleng);
                                        }
-                                       copyToOutput(yyscanner,yytext,l);
-                                       if (yyleng-l==3) // ends with //! or ///
+                                       else
                                        {
-                                         copyToOutput(yyscanner," * ");
-                                       }
-                                       else // ends with //
-                                       {
-                                         copyToOutput(yyscanner,"//");
+                                         replaceCommentMarker(yyscanner,marker,true);
                                        }
                                      }
                                    }
@@ -897,7 +896,7 @@ SLASHopt [/]*
                                        insertCommentStart(yyscanner);
                                      }
                                    }
-<Verbatim>^[ \t]*{CPPC}[/!]        {
+<Verbatim>^[ \t]*{CPPC}[/!]"<"?        {
                                      if (yyextra->blockName=="enddot" || yyextra->blockName=="endmsc" || yyextra->blockName=="enduml" || yyextra->blockName.at(0)=='f')
                                      {
                                        // see bug 487871, strip /// from dot images and formulas.
@@ -1163,6 +1162,14 @@ SLASHopt [/]*
                                      copyToOutput(yyscanner,yytext,yyleng);
                                    }
 <SkipLang>.                        { /* any other character */
+                                   }
+<SComment>^[ \t]*{CPPC}[/!]"<"[ \t]*/\n |
+<SComment>\n[ \t]*{CPPC}[/!]"<"[ \t]*/\n {
+                                     yyextra->cppDetailedParagraph=true;
+                                     replaceComment(yyscanner,yytext[0]=='\n' ? 1 : 0);
+                                     yyextra->readLineCtx=YY_START;
+                                     YY_CURRENT_BUFFER->yy_at_bol=1;
+                                     BEGIN(ReadLine);
                                    }
 <SComment>^[ \t]*{CPPC}"/"{SLASHopt}/\n     {
                                      replaceComment(yyscanner,0);
@@ -1763,19 +1770,28 @@ static bool parseIncludeOptions(yyscan_t yyscanner,std::string_view s)
 }
 
 
-static void replaceCommentMarker(yyscan_t yyscanner,std::string_view s)
+static void replaceCommentMarker(yyscan_t yyscanner,std::string_view s,bool align)
 {
   struct yyguts_t *yyg = (struct yyguts_t*)yyscanner;
   if (s.empty()) return;
   size_t p   = 0;
   size_t len = s.length();
   char c = 0;
-  // copy leading blanks
+  // Keep the newlines, but optionally align converted continuation markers.
   while (p<len && (c=s[p]) && (c==' ' || c=='\t' || c=='\n'))
   {
-    yyextra->outBuf+=c;
-    if (c=='\n') { yyextra->lineNr++; yyextra->col=0; } else { yyextra->col++; }
+    if (!align || c=='\n')
+    {
+      yyextra->outBuf+=c;
+      if (c=='\n') { yyextra->lineNr++; yyextra->col=0; } else { yyextra->col++; }
+    }
     p++;
+  }
+  if (align)
+  {
+    size_t indent = yyextra->blockHeadCol>0 ? yyextra->blockHeadCol-1 : 0;
+    yyextra->outBuf.append(indent,' ');
+    yyextra->col=static_cast<int>(indent);
   }
   // replace start of comment marker by blanks and the last character by a *
   int blanks=0;
@@ -2053,7 +2069,9 @@ static void insertCommentStart(yyscan_t yyscanner)
   {
     copyToOutput(yyscanner," ");
   }
-  if (marker.length()<=markerSpace && !yyextra->firstIncludeLine)
+  // Block comments need a real marker after the virtual line break as well;
+  // otherwise leading Markdown '*' characters can be mistaken for that marker.
+  if (marker.length()<=markerSpace && (!yyextra->firstIncludeLine || marker=="* "))
   {
     copyToOutput(yyscanner,marker);
     i+=static_cast<int>(marker.length());
@@ -2350,7 +2368,8 @@ static void replaceComment(yyscan_t yyscanner,int offset)
     // block, but a C style one: handed back to the scanner as a single //!< line it
     // would become the brief description, ahead of the lines that come before it
     // (see issue #5266).
-    bool afterMember     = yyleng>0 && yytext[yyleng-1]=='<';
+    size_t marker = std::string_view(yytext,yyleng).find("//");
+    bool afterMember = marker!=std::string_view::npos && marker+3<(size_t)yyleng && yytext[marker+3]=='<';
     // The '<' of the line that started the block is not part of the text matched at that
     // point, so look at what was written for it: "/*!" or "/**", then '<' if it had one.
     bool headAfterMember = yyextra->blockHeadPos!=std::string::npos &&
@@ -2358,9 +2377,10 @@ static void replaceComment(yyscan_t yyscanner,int offset)
                            yyextra->outBuf[yyextra->blockHeadPos+3]=='<';
     bool sameEntity      = afterMember && headAfterMember;
     //printf("i=%d blockHeadCol=%d\n",i,yyextra->blockHeadCol);
-    if (i==yyextra->blockHeadCol || i+1==yyextra->blockHeadCol)
+    if (i==yyextra->blockHeadCol || i+1==yyextra->blockHeadCol ||
+        (sameEntity && yyextra->cppDetailedParagraph))
     {
-      replaceCommentMarker(yyscanner,std::string_view(yytext,yyleng));
+      replaceCommentMarker(yyscanner,std::string_view(yytext,yyleng),sameEntity && yyextra->cppDetailedParagraph);
     }
     else if (sameEntity)
     {

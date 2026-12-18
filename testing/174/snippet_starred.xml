@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="snippet_starred" kind="page">
+    <compoundname>snippet_starred</compoundname>
+    <title>Starred block-comment snippet</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <itemizedlist>
+          <listitem>
+            <para><computeroutput>c</computeroutput> matches character <computeroutput>c</computeroutput></para>
+          </listitem>
+          <listitem>
+            <para><computeroutput>.</computeroutput> matches any character</para>
+          </listitem>
+          <listitem>
+            <para><computeroutput>^</computeroutput> matches the start of the input   </para>
+          </listitem>
+        </itemizedlist>
+      </para>
+    </detaileddescription>
+    <location file="174_snippet_comment_indentation.dox"/>
+  </compounddef>
+</doxygen>

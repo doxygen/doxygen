@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_trailing_comment_indent" kind="struct" language="C++" prot="public">
+    <compoundname>TrailingCommentIndent</compoundname>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="struct_trailing_comment_indent_1a52847aab999f8d985bc6ee837473a112" prot="public" static="no" strong="yes">
+        <type/>
+        <name>Slash</name>
+        <qualifiedname>TrailingCommentIndent::Slash</qualifiedname>
+        <enumvalue id="struct_trailing_comment_indent_1a52847aab999f8d985bc6ee837473a112a0cc175b9c0f1b6a831c399e269772661" prot="public">
+          <name>a</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+            <para>A brief.</para>
+            <para><bold>Details</bold>: prose after a comma. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_comment_indent_1a52847aab999f8d985bc6ee837473a112a92eb5ffee6ae2fec3ad71c777531578f" prot="public">
+          <name>b</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+            <para>A final brief.</para>
+            <para><bold>Details</bold>: prose without a comma. </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+          <para>Values with slash markers. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="166_trailing_comment_indentation.cpp" line="9" column="3" bodyfile="166_trailing_comment_indentation.cpp" bodystart="10" bodyend="17"/>
+      </memberdef>
+      <memberdef kind="enum" id="struct_trailing_comment_indent_1ac7705d58d2adf52fb539d3098dafae30" prot="public" static="no" strong="yes">
+        <type/>
+        <name>Exclamation</name>
+        <qualifiedname>TrailingCommentIndent::Exclamation</qualifiedname>
+        <enumvalue id="struct_trailing_comment_indent_1ac7705d58d2adf52fb539d3098dafae30a0cc175b9c0f1b6a831c399e269772661" prot="public">
+          <name>a</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+            <para>A brief.</para>
+            <para><bold>Details</bold>: prose after a comma. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_trailing_comment_indent_1ac7705d58d2adf52fb539d3098dafae30a92eb5ffee6ae2fec3ad71c777531578f" prot="public">
+          <name>b</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+            <para>A final brief.</para>
+            <para><bold>Details</bold>: prose without a comma. </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+          <para>Values with exclamation markers. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="166_trailing_comment_indentation.cpp" line="20" column="3" bodyfile="166_trailing_comment_indentation.cpp" bodystart="21" bodyend="28"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Trailing comment indentation. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="166_trailing_comment_indentation.cpp" line="6" column="1" bodyfile="166_trailing_comment_indentation.cpp" bodystart="7" bodyend="29"/>
+    <listofallmembers>
+      <member refid="struct_trailing_comment_indent_1ac7705d58d2adf52fb539d3098dafae30" prot="public" virt="non-virtual">
+        <scope>TrailingCommentIndent</scope>
+        <name>Exclamation</name>
+      </member>
+      <member refid="struct_trailing_comment_indent_1a52847aab999f8d985bc6ee837473a112" prot="public" virt="non-virtual">
+        <scope>TrailingCommentIndent</scope>
+        <name>Slash</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

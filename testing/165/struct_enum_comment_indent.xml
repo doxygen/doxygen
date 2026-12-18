@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_enum_comment_indent" kind="struct" language="C++" prot="public">
+    <compoundname>EnumCommentIndent</compoundname>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fb" prot="public" static="no" strong="yes">
+        <type/>
+        <name>Direction</name>
+        <qualifiedname>EnumCommentIndent::Direction</qualifiedname>
+        <enumvalue id="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fba7c39d480131e1f31834cc99dcffc9ecb" prot="public">
+          <name>singleLine</name>
+          <briefdescription>
+            <para>A single-line brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Restrictions</bold>: Use <ref refid="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fbadfbce84c747c2c9d2627445fa0d8fa3b" kindref="member">Direction::multiline</ref>. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fbadfbce84c747c2c9d2627445fa0d8fa3b" prot="public">
+          <name>multiline</name>
+          <briefdescription>
+            <para>A brief spanning two lines. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Restrictions</bold>: Keep this as formatted prose. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fbacbfd4687726aee3d7de1aa025410c031" prot="public">
+          <name>explicitBrief</name>
+          <briefdescription>
+            <para>An explicit brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Restrictions</bold>: Keep this as formatted prose. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fba1da386110e12265f7d30566de0531776" prot="public">
+          <name>exclamation</name>
+          <briefdescription>
+            <para>A single-line brief using exclamation markers. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Restrictions</bold>: Keep this as formatted prose. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fba79664b501709492e944068b2add81ebe" prot="public">
+          <name>intentionalCode</name>
+          <briefdescription>
+            <para>An intentionally indented example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>Calculate();
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fba2e34c36c071a9989181d1cc4a69482d3" prot="public">
+          <name>explicitCode</name>
+          <briefdescription>
+            <para>An explicit code block. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <programlisting filename=".cpp">
+                <codeline>
+                  <highlight class="keywordflow">if</highlight>
+                  <highlight class="normal"><sp/>(enabled)</highlight>
+                </codeline>
+                <codeline>
+                  <highlight class="normal"><sp/><sp/><sp/><sp/>Calculate();</highlight>
+                </codeline>
+              </programlisting>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fba10ae9fc7d453b0dd525d0edf2ede7961" prot="public">
+          <name>list</name>
+          <briefdescription>
+            <para>A list after a single-line brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <itemizedlist>
+                <listitem>
+                  <para>first item</para>
+                </listitem>
+                <listitem>
+                  <para>second item </para>
+                </listitem>
+              </itemizedlist>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fbad1b15a08146dd96ed43fd5f48ca11fc8" prot="public">
+          <name>trailing</name>
+          <briefdescription>
+            <para>A trailing description. </para>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+          <para>Values documented using spaces before the comment markers. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="165_enum_comment_indentation.cpp" line="9" column="5" bodyfile="165_enum_comment_indentation.cpp" bodystart="10" bodyend="52"/>
+      </memberdef>
+      <memberdef kind="enum" id="struct_enum_comment_indent_1a035016ce45d4c77b4c473089592f246c" prot="public" static="no" strong="yes">
+        <type/>
+        <name>TabbedDirection</name>
+        <qualifiedname>EnumCommentIndent::TabbedDirection</qualifiedname>
+        <enumvalue id="struct_enum_comment_indent_1a035016ce45d4c77b4c473089592f246ca7c39d480131e1f31834cc99dcffc9ecb" prot="public">
+          <name>singleLine</name>
+          <briefdescription>
+            <para>A single-line brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Restrictions</bold>: Keep this as formatted prose. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_enum_comment_indent_1a035016ce45d4c77b4c473089592f246ca79664b501709492e944068b2add81ebe" prot="public">
+          <name>intentionalCode</name>
+          <briefdescription>
+            <para>An intentionally indented example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>Calculate();
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+          <para>Values documented using tabs before the comment markers. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="165_enum_comment_indentation.cpp" line="55" column="5" bodyfile="165_enum_comment_indentation.cpp" bodystart="56" bodyend="66"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="struct_enum_comment_indent_1a731cd01b5a2857c1cb08a0f271981bc7" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void EnumCommentIndent::member</definition>
+        <argsstring>()</argsstring>
+        <name>member</name>
+        <qualifiedname>EnumCommentIndent::member</qualifiedname>
+        <briefdescription>
+          <para>A member description. </para>
+        </briefdescription>
+        <detaileddescription>
+          <para><bold>Restrictions</bold>: Keep this as formatted prose. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="165_enum_comment_indentation.cpp" line="71" column="10"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Comment indentation regression cases. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="165_enum_comment_indentation.cpp" line="6" column="1" bodyfile="165_enum_comment_indentation.cpp" bodystart="7" bodyend="72"/>
+    <listofallmembers>
+      <member refid="struct_enum_comment_indent_1ab6d66185869dcd6e239452cc757217fb" prot="public" virt="non-virtual">
+        <scope>EnumCommentIndent</scope>
+        <name>Direction</name>
+      </member>
+      <member refid="struct_enum_comment_indent_1a731cd01b5a2857c1cb08a0f271981bc7" prot="public" virt="non-virtual">
+        <scope>EnumCommentIndent</scope>
+        <name>member</name>
+      </member>
+      <member refid="struct_enum_comment_indent_1a035016ce45d4c77b4c473089592f246c" prot="public" virt="non-virtual">
+        <scope>EnumCommentIndent</scope>
+        <name>TabbedDirection</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
