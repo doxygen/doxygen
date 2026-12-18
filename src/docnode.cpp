@@ -4167,7 +4167,8 @@ bool DocPara::injectToken(Token tok,const DString &tokText)
 namespace 
 {
 
-DString langFromOptions(const StringVector &optList){
+DString langFromOptions(const StringVector &optList)
+{
   if (optList.empty()) return {};
   if (optList.size() == 1u && optList.at(0).find("compiler_explorer") == std::string::npos)
   {
@@ -4179,7 +4180,8 @@ DString langFromOptions(const StringVector &optList){
   if (optList.at(0).at(0) == '.') return optList.at(0);
   return {};
 }
-std::pair<DString, CompilerExplorer::Options> scanOptions(const StringVector &optList){
+std::pair<DString, CompilerExplorer::Options> scanOptions(const StringVector &optList)
+{
   return {langFromOptions(optList), CompilerExplorer::scanOptions(optList)};
 }
 
