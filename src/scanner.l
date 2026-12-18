@@ -7621,7 +7621,8 @@ NONLopt [^\n]*
                                         }
 <DocBlock>"\\ilinebr "{B}*"*"/[^/]      {
                                           DString indent;
-                                          indent.fill(' ',computeIndent(yytext+8,yyextra->column));
+                                          // Start at column zero and exclude the separator after \\ilinebr.
+                                          indent.fill(' ',computeIndent(yytext+9,0));
                                           yyextra->docBlock << "\\ilinebr " << indent;
                                         }
 <DocBlock>^{B}*"*"+/[^/]                {

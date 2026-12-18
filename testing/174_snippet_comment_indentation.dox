@@ -1,0 +1,31 @@
+// objective: preserve list indentation after virtual line breaks in documentation snippets
+// check: snippet_plain.xml
+// check: snippet_starred.xml
+// check: snippet_cpp.xml
+// check: snippet_stars.xml
+// check: snippet_bold.xml
+// config: WARN_AS_ERROR = YES
+
+/*! \page snippet_plain Plain block-comment snippet
+
+  \snippet{doc,replace=|^\s*\* ?||} snippet_comment_list.h dash_list
+*/
+
+/** \page snippet_starred Starred block-comment snippet
+ *
+ *  \snippet{doc,replace=|^\s*\* ?||} snippet_comment_list.h dash_list
+ */
+
+/// \page snippet_cpp C++ line-comment snippet
+///
+/// \snippet{doc,replace=|^\s*\* ?||} snippet_comment_list.h dash_list
+
+/*! \page snippet_stars Markdown star bullets
+
+  \snippet{doc,replace=|^\s*\* ?||} snippet_comment_list.h star_list
+*/
+
+/** \page snippet_bold Included Markdown emphasis
+ *
+ * \include{doc} enum_comment_body.md
+ */
