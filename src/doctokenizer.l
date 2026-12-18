@@ -1174,7 +1174,7 @@ SHOWDATE ([0-9]{4}"-"[0-9]{1,2}"-"[0-9]{1,2})?({WS}*[0-9]{1,2}":"[0-9]{1,2}(":"[
                          yyextra->token.name=yytext;
                          return Token::make_TK_WORD();
                        }
-<St_Ref>{REFWORD}/".\\ilinebr" {
+<St_Ref>{REFWORD}/"\.\\ilinebr" {
                          yyextra->token.name=yytext;
                          return Token::make_TK_WORD();
                        }
