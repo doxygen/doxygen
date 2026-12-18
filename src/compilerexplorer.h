@@ -22,11 +22,11 @@
 
 namespace CompilerExplorer
 {
-DString urlFor(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension);
-bool    canEmbed(const DString &godboltClientStateTemplateName);
-DString embedUrlFor(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension);
-DString linkHtml(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension);
-DString linkIFrame(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+DString urlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+bool    canEmbed(const DString &clientStateTemplateName);
+DString embedUrlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+DString linkHtml(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+DString linkIFrame(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
 
 enum class Bridge
 {

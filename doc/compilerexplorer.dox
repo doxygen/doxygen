@@ -61,7 +61,7 @@ COMPILER_EXPLORER = YES
 \endverbatim
 
 > [!NOTE]
-> If you have a custom build, you can disable this option with the CMake option `build_godbolt_bridge` `OFF`.
+> If you have a custom build, you can disable this option with the CMake option `build_compiler_explorer_bridge` `OFF`.
 
 \subsection simplehref Add a \\href for a \a \\code block to be executed on <em>Compiler Explorer</em>
 

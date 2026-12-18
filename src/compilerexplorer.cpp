@@ -120,15 +120,15 @@ std::string extensionToLanguge(const std::string &extension)
 }
 
 template <typename Entry>
-std::optional<json> readFile(const Entry &entry, const DString &godboltClientStateTemplateName)
+std::optional<json> readFile(const Entry &entry, const DString &clientStateTemplateName)
 {
-  auto withJsonExtension = godboltClientStateTemplateName + ".json";
+  auto withJsonExtension = clientStateTemplateName + ".json";
   if (entry.is_regular_file() && entry.path().filename().string() == withJsonExtension)
     return json::parse(fileToString(entry.path().string()));
   return {};
 }
 
-json ClientStateTemplateFor(const DString &godboltClientStateTemplateName, const DString &extension)
+json ClientStateTemplateFor(const DString &clientStateTemplateName, const DString &extension)
 {
   namespace fs           = std::filesystem;
   StringVector inputDirs = Config_getList(COMPILER_EXPLORER_PATH);
@@ -139,13 +139,13 @@ json ClientStateTemplateFor(const DString &godboltClientStateTemplateName, const
     if (Config_getBool(RECURSIVE))
       for (const auto &entry : fs::recursive_directory_iterator(path))
       {
-        if (auto found = readFile(entry, godboltClientStateTemplateName))
+        if (auto found = readFile(entry, clientStateTemplateName))
           return *found;
       }
     else
     {
       for (const auto &entry : fs::directory_iterator(path))
-        if (auto found = readFile(entry, godboltClientStateTemplateName))
+        if (auto found = readFile(entry, clientStateTemplateName))
           return *found;
     }
   }
@@ -162,10 +162,10 @@ std::string ClientStateFor(json clientState, const DString &fragment)
 
 } // namespace
 
-DString CompilerExplorer::urlFor(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension)
+DString CompilerExplorer::urlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
 {
   DString request             = "https://godbolt.org/clientstate/";
-  auto    clientStateTemplate = ClientStateTemplateFor(godboltClientStateTemplateName, extension);
+  auto    clientStateTemplate = ClientStateTemplateFor(clientStateTemplateName, extension);
   auto    clientState         = ClientStateFor(clientStateTemplate, fragmentRaw.view());
   auto    clientState64       = base64_encode(clientState, true);
   return request + clientState64;
@@ -373,7 +373,7 @@ std::string buildEmbedUrlFromClientState(const json &clientState)
 
 bool CompilerExplorer::canEmbed(const DString &godboltClientStateTemplateName)
 {
-  auto clientState = ClientStateTemplateFor(godboltClientStateTemplateName, "");
+  auto clientState = ClientStateTemplateFor(clientStateTemplateName, "");
   if (clientState["sessions"].size() > 1u)
     return false;
   const auto &session0 = clientState["sessions"][0];
@@ -382,17 +382,17 @@ bool CompilerExplorer::canEmbed(const DString &godboltClientStateTemplateName)
   return true;
 }
 
-DString CompilerExplorer::embedUrlFor(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension)
+DString CompilerExplorer::embedUrlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
 {
-  auto clientState                     = ClientStateTemplateFor(godboltClientStateTemplateName, extension);
+  auto clientState                     = ClientStateTemplateFor(clientStateTemplateName, extension);
   clientState["sessions"][0]["source"] = fragmentRaw.c_str();
   return buildEmbedUrlFromClientState(clientState);
 }
 
 
-DString CompilerExplorer::linkHtml(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension)
+DString CompilerExplorer::linkHtml(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
 {
-  return R"html(<a href=")html" + CompilerExplorer::urlFor(godboltClientStateTemplateName, fragmentRaw, extension) + //
+  return R"html(<a href=")html" + CompilerExplorer::urlFor(clientStateTemplateName, fragmentRaw, extension) + //
          R"html(" 
                   style="position: absolute; top: 0; right: 35px;
                   display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
@@ -403,10 +403,10 @@ DString CompilerExplorer::linkHtml(const DString &godboltClientStateTemplateName
           </a>)html";
 }
 
-DString CompilerExplorer::linkIFrame(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension)
+DString CompilerExplorer::linkIFrame(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
 {
   return R"html(<iframe width="100%" height="350px" src=")html" +
-         CompilerExplorer::embedUrlFor(godboltClientStateTemplateName, fragmentRaw, extension) +
+         CompilerExplorer::embedUrlFor(clientStateTemplateName, fragmentRaw, extension) +
          R"html("></iframe>)html";
 }
 
