@@ -702,9 +702,9 @@ void HtmlDocVisitor::operator()(const DocInclude &inc)
       presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(),
                       [langExt, &inc, this](OutputCodeList &ci) {
                         getCodeParser(inc.extension()).parseCode(ci, inc.context(),
-                                      inc.text(), 
-                                      langExt, 
-                                      inc.stripCodeComments(), 
+                                      inc.text(),
+                                      langExt,
+                                      inc.stripCodeComments(),
                                       CodeParserOptions()
                                       .setExample(inc.isExample(), inc.exampleFile())
                                       .setInlineFragment(true)
@@ -721,10 +721,10 @@ void HtmlDocVisitor::operator()(const DocInclude &inc)
                       [langExt, &inc, this](OutputCodeList &ci) {
                         FileInfo cfi(inc.file().str());
                         auto     fd = createFileDef(cfi.dirPath(), cfi.fileName());
-                        getCodeParser(inc.extension()).parseCode(ci, inc.context(), 
-                                      inc.text(), 
-                                      langExt, 
-                                      inc.stripCodeComments(), 
+                        getCodeParser(inc.extension()).parseCode(ci, inc.context(),
+                                      inc.text(),
+                                      langExt,
+                                      inc.stripCodeComments(),
                                       CodeParserOptions()
                                       .setExample(inc.isExample(), inc.exampleFile())
                                       .setFileDef(fd.get())
