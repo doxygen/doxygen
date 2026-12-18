@@ -1,0 +1,3 @@
+# Shortcut child
+
+Child body.

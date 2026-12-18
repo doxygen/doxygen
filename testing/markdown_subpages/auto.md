@@ -1,0 +1,3 @@
+# Automatic child
+
+Child body.
