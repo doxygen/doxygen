@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="deprecated" kind="page">
+    <compoundname>deprecated</compoundname>
+    <title>Deprecated List</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <variablelist>
+          <varlistentry>
+            <term>Struct <ref refid="struct_bar_class" kindref="compound">BarClass</ref>  </term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000001"/>Use <ref refid="struct_foo_class" kindref="compound">FooClass</ref> instead. </para>
+          </listitem>
+          <varlistentry>
+            <term>Member <ref refid="struct_bar_class_1af2f697a2e3907ca0f9f7e570ad9e4634" kindref="member">BarClass::withMessage</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000003"/>Use <ref refid="struct_foo_class" kindref="compound">FooClass</ref> instead. </para>
+          </listitem>
+          <varlistentry>
+            <term>Member <ref refid="struct_bar_class_1a5bded987f58e1690eaafb9014a02046e" kindref="member">BarClass::withoutMessage</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para>
+              <anchor id="deprecated_1_deprecated000004"/>
+            </para>
+          </listitem>
+          <varlistentry>
+            <term>Member <ref refid="struct_bar_class_1afdfa4dfe71f74b7410d2ce4f8881983f" kindref="member">BarClass::withoutPunctuation</ref>  ()</term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000005"/>Use <ref refid="struct_foo_class" kindref="compound">FooClass</ref> instead. </para>
+          </listitem>
+          <varlistentry>
+            <term>Struct <ref refid="struct_macro_reference" kindref="compound">MacroReference</ref>  </term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="deprecated_1_deprecated000002"/>Use <ref refid="struct_foo_class" kindref="compound">FooClass</ref> instead.</para>
+          </listitem>
+        </variablelist>
+      </para>
+    </detaileddescription>
+    <location file="deprecated"/>
+  </compounddef>
+</doxygen>

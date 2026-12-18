@@ -1169,6 +1169,15 @@ SHOWDATE ([0-9]{4}"-"[0-9]{1,2}"-"[0-9]{1,2})?({WS}*[0-9]{1,2}":"[0-9]{1,2}(":"[
                          yyextra->token.name=yytext;
                          return Token::make_TK_WORD();
                        }
+ /* Do not include an internal line break in a reference or file name. */
+<St_Ref>{REFWORD}/"\\ilinebr" {
+                         yyextra->token.name=yytext;
+                         return Token::make_TK_WORD();
+                       }
+<St_Ref>{REFWORD}/"\.\\ilinebr" {
+                         yyextra->token.name=yytext;
+                         return Token::make_TK_WORD();
+                       }
 <St_Ref>{REFWORD}      { // label to refer to
                          yyextra->token.name=yytext;
                          return Token::make_TK_WORD();
