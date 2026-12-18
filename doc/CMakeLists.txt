@@ -66,6 +66,7 @@ set(DOC_FILES
     autolink.dox
     changelog.dox
     commands.dox
+    compilerexplorer.dox
     custcmd.dox
     customize.dox
     diagrams.dox

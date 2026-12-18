@@ -3314,11 +3314,16 @@ static bool handleExample(yyscan_t yyscanner,const DString &cmd, const StringVec
 {
   struct yyguts_t *yyg = (struct yyguts_t*)yyscanner;
   MakeEntryType sectionMaker = EntryType::makeExample;
-  for (const auto &opt : optList)
+  DString compilerExplorer;
+  for (const DString opt : optList)
   {
     if (opt=="lineno")
     {
       sectionMaker=EntryType::makeExampleLineno;
+    }
+    if (opt.startsWith("compiler_explorer"))
+    {
+      compilerExplorer = opt;
     }
     else
     {
@@ -3327,7 +3332,11 @@ static bool handleExample(yyscan_t yyscanner,const DString &cmd, const StringVec
     }
   }
   bool stop=makeStructuralIndicator(yyscanner,sectionMaker);
-  if (!stop) yyextra->current->name = yyextra->fileName;
+  if (!stop) 
+  { 
+    yyextra->current->name = yyextra->fileName;
+    yyextra->current->compilerExplorer = compilerExplorer;
+  }
   BEGIN( FileDocArg1 );
   return stop;
 }
