@@ -22,13 +22,19 @@
 #include "docparser.h"
 #include "doxygen.h"
 #include "entry.h"
+#include "filedef.h"
+#include "fileinfo.h"
+#include "filename.h"
 #include "groupdef.h"
 #include "indexlist.h"
 #include "language.h"
+#include "markdown.h"
 #include "message.h"
 #include "namespacedef.h"
 #include "outputlist.h"
+#include "portable.h"
 #include "reflist.h"
+#include "section.h"
 #include "util.h"
 
 //------------------------------------------------------------------------------------------
@@ -664,3 +670,52 @@ const PageDef *toPageDef(const Definition *d)
   return (d && typeid(*d) == typeid(PageDefImpl)) ? static_cast<const PageDef*>(d) : nullptr;
 }
 
+//------------------------------------------------------------------------------------------
+
+PageDef *resolvePage(const DString &name,const DString &contextFile)
+{
+  if (PageDef *page = Doxygen::pageLinkedMap->find(name)) return page;
+  DString target = name;
+  if (target.length()>=2 && target.startsWith("\"") && target.endsWith("\""))
+  {
+    target = target.mid(1,target.length()-2);
+    if (PageDef *page = Doxygen::pageLinkedMap->find(target)) return page;
+  }
+  if (getLanguageFromFileName(target)!=SrcLangExt::Markdown) return nullptr;
+  FileInfo file(target.str());
+  if (file.isRelative() && !file.exists())
+  {
+    FileInfo source(contextFile.str());
+    target = source.dirPath() + "/" + target;
+  }
+  bool ambiguous = false;
+  FileDef *input = Doxygen::inputNameLinkedMap->findFileDef(FileInfo(target.str()).absFilePath(),ambiguous);
+  if (input==nullptr || ambiguous) return nullptr;
+  const DString inputPath = input->absFilePath();
+  auto sameFile = [&](const PageDef *page)
+  {
+    DString path = FileInfo(page->docFile().str()).absFilePath();
+    return Portable::fileSystemIsCaseSensitive() ? path==inputPath : path.lower()==inputPath.lower();
+  };
+  DString id = markdownFileNameToId(inputPath);
+  if (PageDef *page = Doxygen::pageLinkedMap->find(id); page && sameFile(page)) return page;
+  const SectionInfo *section = SectionManager::instance().find(id);
+  if (PageDef *page = section ? toPageDef(section->definition()) : nullptr; page && sameFile(page)) return page;
+
+  // An explicit \page declaration need not have a generated file-name alias.
+  PageDef *match = nullptr;
+  for (const auto &page : *Doxygen::pageLinkedMap)
+  {
+    if (sameFile(page.get()))
+    {
+      if (match) return nullptr;
+      match = page.get();
+    }
+  }
+  if (Doxygen::mainPage && sameFile(Doxygen::mainPage.get()))
+  {
+    if (match) return nullptr;
+    match = Doxygen::mainPage.get();
+  }
+  return match;
+}

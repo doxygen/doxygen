@@ -242,6 +242,26 @@ will be interpreted as:
     @ref MyClass "The link text"
 
 
+An explicit \c "@ref" destination starting with \c ./ or \c ../ refers to a
+Markdown file relative to the file containing the link. For example, these
+links have equivalent destinations:
+
+    [The link text](./chapter.md)
+    [The link text](@ref ./chapter.md)
+
+Use \c "@subpage" instead of \c "@ref" to also establish a parent-child
+relationship between the containing page and the linked page:
+
+    [The link text](@subpage ./chapter.md)
+    [The link text](@subpage ../guide/chapter.md)
+    [The link text](@subpage MyPageID)
+
+The explicit \c ./ or \c ../ prefix distinguishes file paths from page labels.
+File destinations must refer to Markdown pages included in the input.
+Ordinary Markdown links do not establish a parent-child relationship.
+The restrictions of the \ref cmdsubpage "\\subpage" command also apply:
+each page can have only one parent, and cyclic relationships are not allowed.
+
 \subsubsection md_reflinks Reference Links
 
 Instead of putting the URL inline, you can also define the link separately
@@ -282,6 +302,18 @@ Link definitions will not be visible in the output.
 Like for inline links Doxygen also supports \@ref inside a link definition:
 
     [myclass]: @ref MyClass "My class"
+
+Relative Markdown files and subpages can also be used in reference definitions:
+
+    [Chapter][chapter]
+    [Installation][install]
+
+    [chapter]: @ref ./chapter.md
+    [install]: @subpage ./installation.md
+
+An unused definition does not establish a subpage relationship. Repeated links
+to the same subpage within one parent do not add duplicate children.
+
 
 \subsection md_images Images
 
