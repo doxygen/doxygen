@@ -4,6 +4,8 @@
 // check: snippet_cpp.xml
 // check: snippet_stars.xml
 // check: snippet_bold.xml
+// check: struct_snippet_comment_columns.xml
+// input: more_174_comment_columns.h
 // config: WARN_AS_ERROR = YES
 
 /*! \page snippet_plain Plain block-comment snippet
