@@ -298,6 +298,9 @@ class MemberDef : public Definition
 
 };
 
+/** The anchors given to the members of a list, with the member that has each anchor. */
+using MemberAnchorMap = std::unordered_map<std::string,const MemberDef *>;
+
 class MemberDefMutable : public DefinitionMutable, public MemberDef
 {
   public:
@@ -312,6 +315,7 @@ class MemberDefMutable : public DefinitionMutable, public MemberDef
     virtual void setDefinition(const DString &d) = 0;
     virtual void setFileDef(FileDef *fd) = 0;
     virtual void setAnchor() = 0;
+    virtual void setAnchor(MemberAnchorMap &anchors) = 0;
     virtual void setProtection(Protection p) = 0;
     virtual void setMemberSpecifiers(TypeSpecifier s) = 0;
     virtual void setVhdlSpecifiers(VhdlSpecifier s) = 0;

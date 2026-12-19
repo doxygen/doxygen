@@ -260,6 +260,7 @@ class MemberDefImpl final : public DefinitionMixin<MemberDefMutable>
     void setDefinition(const DString &d) override;
     void setFileDef(FileDef *fd) override;
     void setAnchor() override;
+    void setAnchor(MemberAnchorMap &anchors) override;
     void setProtection(Protection p) override;
     void setMemberSpecifiers(TypeSpecifier s) override;
     void setVhdlSpecifiers(VhdlSpecifier s) override;
@@ -4459,6 +4460,27 @@ void MemberDefImpl::setAnchor()
 
   // convert to md5 hash
   m_anc = "a"+md5str(memAnchor.view());
+}
+
+void MemberDefImpl::setAnchor(MemberAnchorMap &anchors)
+{
+  setAnchor();
+  // members that doxygen cannot tell apart, like function templates that only differ
+  // in their template parameters, get the same anchor, so number the later ones
+  if (m_templateMaster==nullptr) // a member of a template instance uses the anchor of its template
+  {
+    DString anc = anchor();
+    auto it = anchors.find(anc.str());
+    while (it!=anchors.end() && it->second!=this)
+    {
+      m_redefineCount++;
+      setAnchor();
+      if (anchor()==anc) break; // anchor is taken from another member, e.g. from the declaration of a grouped function
+      anc = anchor();
+      it = anchors.find(anc.str());
+    }
+    anchors.emplace(anc.str(),this);
+  }
 }
 
 void MemberDefImpl::setGroupDef(GroupDef *gd,Grouping::GroupPri_t pri,

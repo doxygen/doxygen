@@ -933,13 +933,13 @@ void MemberList::writeTagFile(TextStream &tagFile,bool useQualifiedName,bool sho
 // compute the HTML anchors for a list of members
 void MemberList::setAnchors()
 {
-  //int count=0;
+  MemberAnchorMap anchors;
   for (const auto &md : m_members)
   {
     MemberDefMutable *mdm = toMemberDefMutable(md);
     if (mdm && !md->isReference())
     {
-      mdm->setAnchor();
+      mdm->setAnchor(anchors);
     }
   }
 }
