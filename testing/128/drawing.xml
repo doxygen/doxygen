@@ -13,6 +13,6 @@
  void fl_other(const char **, int n, int x, int y)</para>
       <para>This is <bold>bold with a trailing space </bold> </para>
     </detaileddescription>
-    <location file="164_markdown_emphasis_pairs.h"/>
+    <location file="128_markdown_emphasis_pairs.h"/>
   </compounddef>
 </doxygen>
