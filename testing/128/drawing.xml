@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="drawing" kind="page">
+    <compoundname>drawing</compoundname>
+    <title>Drawing Things in FLTK</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>It is undefined whether this location or the characters are modified by the current transformation.</para>
+      <para>void fl_draw(const char *, int x, int y) <linebreak/>
+ void fl_draw(const char *, int n, int x, int y)</para>
+      <para>void fl_other(const char **, int x, int y) <linebreak/>
+ void fl_other(const char **, int n, int x, int y)</para>
+      <para>This is <bold>bold with a trailing space </bold> </para>
+    </detaileddescription>
+    <location file="128_markdown_emphasis_pairs.h"/>
+  </compounddef>
+</doxygen>
