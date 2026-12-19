@@ -30,15 +30,15 @@
 #include "util.h"
 
 // top part of the interactive SVG header
-static const char svgZoomHeader0[] = R"svg(
+static const char *const svgZoomHeader0 = R"svg(
 <svg id="main" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve">
 )svg";
 
-static const char svgZoomHeader0_noinit[] = R"svg(
+static const char *const svgZoomHeader0_noinit = R"svg(
 <svg id="main" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve">
 )svg";
 
-static const char svgZoomHeader1[] = R"svg(
+static const char *const svgZoomHeader1 = R"svg(
 <style type="text/css"><![CDATA[
 .node, .edge {opacity: 0.7;}
 .node.selected, .edge.selected {opacity: 1;}
@@ -48,7 +48,7 @@ static const char svgZoomHeader1[] = R"svg(
 )svg";
 
 // conditional part of the interactive SVG header in case the navigation panel is shown
-static const char svgZoomHeader2[] = R"svg(
+static const char *const svgZoomHeader2 = R"svg(
 <defs>
   <circle id="rim" cx="0" cy="0" r="7"/>
   <circle id="rim2" cx="0" cy="0" r="3.5"/>
@@ -83,7 +83,7 @@ static const char svgZoomHeader2[] = R"svg(
 )svg";
 
 // part of the footer that is needed if the navigation panel is shown
-static const char svgZoomFooter1[] = R"svg(
+static const char *const svgZoomFooter1 = R"svg(
 <g id="navigator" transform="translate(0 0)" fill="#404254">
   <rect fill="#f2f5e9" fill-opacity="0.5" stroke="#606060" stroke-width=".5" x="0" y="0" width="60" height="60"/>
   <use id="zoomplus" xlink:href="#zoomPlus" x="17" y="9" data-zoom="in"/>
@@ -108,7 +108,7 @@ static const char svgZoomFooter1[] = R"svg(
 )svg";
 
 // generic part of the interactive SVG footer
-static const char svgZoomFooter2[] = R"svg(
+static const char *const svgZoomFooter2 = R"svg(
 <style type='text/css'>
 <![CDATA[
 [data-mouse-over-selected='false'] { opacity: 0.7; }

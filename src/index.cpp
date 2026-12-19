@@ -21,6 +21,7 @@
 #include "index.h"
 
 // standard includes
+#include <string_view>
 #include <array>
 #include <cstdlib>
 #include <map>
@@ -2273,7 +2274,7 @@ static DString letterToLabel(const DString &startLetter)
   else
   {
     result="0x";
-    const char hex[]="0123456789abcdef";
+    constexpr std::string_view hex="0123456789abcdef";
     while ((c=*p++))
     {
       result+=hex[static_cast<unsigned char>(c)>>4];
@@ -2824,7 +2825,7 @@ static void writeMemberList(OutputList &ol,bool useSections,const std::string &p
                                    DString &prevNamespaceName);
 
   // each index tab has its own write function
-  static writeLinkForMember_t writeLinkForMemberMap[numIndices] =
+  static const std::array<writeLinkForMember_t,numIndices> writeLinkForMemberMap =
   {
     &writeClassLinkForMember,
     &writeFileLinkForMember,
@@ -3226,7 +3227,7 @@ static const CmhlInfo *getCmhlInfo(size_t hl)
 {
   bool fortranOpt = Config_getBool(OPTIMIZE_FOR_FORTRAN);
   bool vhdlOpt    = Config_getBool(OPTIMIZE_OUTPUT_VHDL);
-  static CmhlInfo cmhlInfo[] =
+  static const std::array<CmhlInfo,ClassMemberHighlight::Total> cmhlInfo =
   {
     CmhlInfo("functions",     theTranslator->trAll()),
     CmhlInfo("functions_func",
@@ -3419,7 +3420,7 @@ static const FmhlInfo *getFmhlInfo(size_t hl)
   bool fortranOpt = Config_getBool(OPTIMIZE_FOR_FORTRAN);
   bool vhdlOpt    = Config_getBool(OPTIMIZE_OUTPUT_VHDL);
   bool sliceOpt   = Config_getBool(OPTIMIZE_OUTPUT_SLICE);
-  static FmhlInfo fmhlInfo[] =
+  static const std::array<FmhlInfo,FileMemberHighlight::Total> fmhlInfo =
   {
     FmhlInfo("globals",     theTranslator->trAll()),
     FmhlInfo("globals_func",
@@ -3605,7 +3606,7 @@ static const NmhlInfo *getNmhlInfo(size_t hl)
   bool fortranOpt = Config_getBool(OPTIMIZE_FOR_FORTRAN);
   bool vhdlOpt    = Config_getBool(OPTIMIZE_OUTPUT_VHDL);
   bool sliceOpt   = Config_getBool(OPTIMIZE_OUTPUT_SLICE);
-  static NmhlInfo nmhlInfo[] =
+  static const std::array<NmhlInfo,NamespaceMemberHighlight::Total> nmhlInfo =
   {
     NmhlInfo("namespacemembers",     theTranslator->trAll()),
     NmhlInfo("namespacemembers_func",
@@ -3787,7 +3788,7 @@ struct MmhlInfo
 
 static const MmhlInfo *getMmhlInfo(size_t hl)
 {
-  static MmhlInfo nmhlInfo[] =
+  static const std::array<MmhlInfo,ModuleMemberHighlight::Total> nmhlInfo =
   {
     MmhlInfo("modulemembers",     theTranslator->trAll()),
     MmhlInfo("modulemembers_func",theTranslator->trFunctions()),

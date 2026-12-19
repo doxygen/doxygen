@@ -16,6 +16,8 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+#include <array>
+
 #include "dstring.h"
 
 /** @file
@@ -666,7 +668,7 @@ class LocalToc
 
   private:
     int m_mask = None;
-    int m_level[numTocTypes] = {};
+    std::array<int,numTocTypes> m_level = {};
 };
 
 //---------------------------------------------------------------------------------------

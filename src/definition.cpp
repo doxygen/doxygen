@@ -17,6 +17,7 @@
 #include "definition.h"
 
 // standard includes
+#include <array>
 #include <algorithm>
 #include <mutex>
 #include <optional>
@@ -614,10 +615,9 @@ class FilterCache
         size_t size=0;
         while (!feof(f))
         {
-          const int blockSize = 4096;
-          char buf[blockSize];
-          size_t bytesRead = fread(buf,1,blockSize,f);
-          size_t bytesWritten = fwrite(buf,1,bytesRead,bf);
+          std::array<char,4096> buf;
+          size_t bytesRead = fread(buf.data(),1,buf.size(),f);
+          size_t bytesWritten = fwrite(buf.data(),1,bytesRead,bf);
           if (bytesRead!=bytesWritten)
           {
             // handle error
@@ -628,7 +628,7 @@ class FilterCache
             return false;
           }
           size+=bytesWritten;
-          str+=std::string_view(buf,bytesWritten);
+          str+=std::string_view(buf.data(),bytesWritten);
         }
         item.fileSize = size;
         // add location entry to the dictionary
@@ -869,7 +869,7 @@ bool readCodeFragment(const DString &fileName,bool isMacro,
         result+=cn;
         if (cn=='\n') lineNr++;
       }
-      char lineStr[blockSize];
+      std::array<char,blockSize> lineStr;
       do
       {
         //printf("reading line %d in range %d-%d\n",lineNr,startLine,endLine);
@@ -886,7 +886,7 @@ bool readCodeFragment(const DString &fileName,bool isMacro,
           }
           lineStr[i]=0;
           size_read=i;
-          result+=lineStr; // append line to the output
+          result+=lineStr.data(); // append line to the output
         } while (size_read == (blockSize-1)); // append more if line does not fit in buffer
         lineNr++;
       } while (*p);
@@ -942,21 +942,18 @@ DString DefinitionImpl::getSourceFileBase() const
 
 DString DefinitionImpl::getSourceAnchor() const
 {
-  const int maxAnchorStrLen = 20;
-  char anchorStr[maxAnchorStrLen];
-  anchorStr[0]='\0';
   if (p->body && p->body->startLine!=-1)
   {
     if (Htags::useHtags)
     {
-      snprintf(anchorStr,maxAnchorStrLen,"L%d",p->body->defLine);
+      return fmt::format("L{}",p->body->defLine);
     }
     else
     {
-      snprintf(anchorStr,maxAnchorStrLen,"l%05d",p->body->defLine);
+      return fmt::format("l{:05d}",p->body->defLine);
     }
   }
-  return anchorStr;
+  return DString();
 }
 
 /*! Write a reference to the source code defining this definition */
@@ -1139,11 +1136,8 @@ void DefinitionImpl::_writeSourceRefList(OutputList &ol,const DString &scopeName
             md->getBodyDef()
            )
         {
-          const int maxLineNrStr = 10;
-          char anchorStr[maxLineNrStr];
-          snprintf(anchorStr,maxLineNrStr,"l%05d",md->getStartBodyLine());
           //printf("Write object link to %s\n",qPrint(md->getBodyDef()->getSourceFileBase()));
-          ol.writeObjectLink(DString(),md->getBodyDef()->getSourceFileBase(),anchorStr,name);
+          ol.writeObjectLink(DString(),md->getBodyDef()->getSourceFileBase(),fmt::format("l{:05d}",md->getStartBodyLine()),name);
         }
         else if (md->isLinkable())
         {

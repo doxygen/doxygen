@@ -16,6 +16,7 @@
 #ifndef DATETIME_H
 #define DATETIME_H
 
+#include <array>
 #include <ctime>
 #include "dstring.h"
 
@@ -31,7 +32,7 @@ constexpr int SF_NumBits = 3;    //!< number of bits in SF vector
  */
 constexpr const char *SF_bit2str(int bitNumber)
 {
-  constexpr const char *partNames[] = { "date", "time", "seconds" };
+  constexpr std::array partNames = { "date", "time", "seconds" };
   return bitNumber>=0 && bitNumber<SF_NumBits ? partNames[bitNumber] : "";
 }
 

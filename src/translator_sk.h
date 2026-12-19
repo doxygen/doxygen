@@ -1737,8 +1737,8 @@ class TranslatorSlovak : public TranslatorAdapter_1_8_15
                                 int hour,int minutes,int seconds,
                                 DateTimeType includeTime) override
     {
-      static const char *days[]   = { "po","ut","st","št","pi","so","ne" };
-      static const char *months[] = { "jan","feb","mar","apr","máj","jún","júl","aug","sep","okt","nov","dec" };
+      static const std::array days = { "po","ut","st","št","pi","so","ne" };
+      static const std::array months = { "jan","feb","mar","apr","máj","jún","júl","aug","sep","okt","nov","dec" };
       DString sdate;
       if (includeTime == DateTimeType::DateTime || includeTime == DateTimeType::Date)
       {
@@ -1755,23 +1755,23 @@ class TranslatorSlovak : public TranslatorAdapter_1_8_15
     }
     DString trDayOfWeek(int dayOfWeek, bool first_capital, bool full) override
     {
-      static const char *days_short[]   = { "po", "ut", "st", "št", "pi", "so", "ne" };
-      static const char *days_full[]    = { "pondelok", "utorok", "streda", "štvrtok", "piatok", "sobota", "nedeľa" };
+      static const std::array days_short = { "po", "ut", "st", "št", "pi", "so", "ne" };
+      static const std::array days_full = { "pondelok", "utorok", "streda", "štvrtok", "piatok", "sobota", "nedeľa" };
       DString text  = full? days_full[dayOfWeek-1] : days_short[dayOfWeek-1];
       if (first_capital) return text.mid(0,1).upper()+text.mid(1);
       else return text;
     }
     DString trMonth(int month, bool first_capital, bool full) override
     {
-      static const char *months_short[] = { "jan", "feb", "mar", "apr", "máj", "jún", "júl", "aug", "sep", "okt", "nov", "dec" };
-      static const char *months_full[]  = { "január", "február", "marec", "apríl", "máj", "jún", "júl", "august", "september", "október", "november", "december" };
+      static const std::array months_short = { "jan", "feb", "mar", "apr", "máj", "jún", "júl", "aug", "sep", "okt", "nov", "dec" };
+      static const std::array months_full = { "január", "február", "marec", "apríl", "máj", "jún", "júl", "august", "september", "október", "november", "december" };
       DString text  = full? months_full[month-1] : months_short[month-1];
       if (first_capital) return text.mid(0,1).upper()+text.mid(1);
       else return text;
     }
     DString trDayPeriod(bool period) override
     {
-      static const char *dayPeriod[] = { "AM", "PM" };
+      static const std::array dayPeriod = { "AM", "PM" };
       return dayPeriod[period?1:0];
     }
 

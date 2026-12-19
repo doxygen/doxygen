@@ -17,6 +17,7 @@
 #include "dotdirdeps.h"
 
 // standard includes
+#include <string_view>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -70,7 +71,7 @@ static DString getDirectoryBackgroundColor(int depthIndex)
   int gamma = Config_getInt(HTML_COLORSTYLE_GAMMA);
   ASSERT(depthIndex>=0 && depthIndex<=Config_getInt(DIR_GRAPH_MAX_DEPTH));
   float fraction = static_cast<float>(depthIndex)/static_cast<float>(Config_getInt(DIR_GRAPH_MAX_DEPTH));
-  const char hex[] = "0123456789abcdef";
+  constexpr std::string_view hex = "0123456789abcdef";
   int range = 0x40; // range from darkest color to lightest color
   int luma   = 0xef-static_cast<int>(fraction*static_cast<float>(range)); // interpolation
   double r=0, g=0, b=0;
@@ -82,15 +83,7 @@ static DString getDirectoryBackgroundColor(int depthIndex)
   ASSERT(red>=0   && red<=255);
   ASSERT(green>=0 && green<=255);
   ASSERT(blue>=0  && blue<=255);
-  char colStr[8];
-  colStr[0]='#';
-  colStr[1]=hex[red>>4];
-  colStr[2]=hex[red&0xf];
-  colStr[3]=hex[green>>4];
-  colStr[4]=hex[green&0xf];
-  colStr[5]=hex[blue>>4];
-  colStr[6]=hex[blue&0xf];
-  colStr[7]=0;
+  std::string colStr{'#',hex[red>>4],hex[red&0xf],hex[green>>4],hex[green&0xf],hex[blue>>4],hex[blue&0xf]};
   //printf("i=%d max=%d fraction=%f luma=%d %02x %02x %02x -> color=%s\n",
   //    depthIndex,Config_getInt(DIR_GRAPH_MAX_DEPTH),fraction,luma,red,green,blue,colStr);
   return colStr;

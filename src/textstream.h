@@ -16,6 +16,7 @@
 #ifndef TEXTSTREAM_H
 #define TEXTSTREAM_H
 
+#include <array>
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
@@ -265,7 +266,7 @@ class TextStream final
      */
     void output_int32( uint32_t n, bool neg )
     {
-      char buf[20];
+      std::array<char,20> buf;
       char *p = &buf[19];
       *p = '\0';
       if ( neg )
@@ -278,9 +279,7 @@ class TextStream final
     }
     void output_double( double d)
     {
-      char buf[64];
-      snprintf(buf,64,"%f",d);
-      m_buffer+=buf;
+      m_buffer+=std::to_string(d); // same as printf's "%f"
     }
     std::string m_buffer;
     std::ostream *m_s = nullptr;

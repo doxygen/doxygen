@@ -12,6 +12,7 @@
 %option never-interactive
 %option prefix="configimplYY"
 %top{
+#include <array>
 #include <stdint.h>
 }
 
@@ -1577,9 +1578,9 @@ static DString configFileToString(const DString &name)
   auto stream2string = [](std::istream &in) -> std::string
   {
     std::string ret;
-    char buffer[4096];
-    while (in.read(buffer, sizeof(buffer))) ret.append(buffer, sizeof(buffer));
-    ret.append(buffer, static_cast<uint32_t>(in.gcount()));
+    std::array<char,4096> buffer;
+    while (in.read(buffer.data(), buffer.size())) ret.append(buffer.data(), buffer.size());
+    ret.append(buffer.data(), static_cast<uint32_t>(in.gcount()));
     if (!ret.empty() && ret[ret.length()-1]!='\n') ret+='\n'; // to help the scanner
     return ret;
   };

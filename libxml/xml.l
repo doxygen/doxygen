@@ -22,6 +22,7 @@
 %option extra-type="struct xmlYY_state *"
 %option 8bit noyywrap
 %top{
+#include <array>
 #include <stdint.h>
 #define yyguts_t xmlYYguts_t
 }
@@ -372,9 +373,9 @@ static void reportError(yyscan_t yyscanner,const std::string &msg)
   }
 }
 
-static const char *entities_enc[] = { "amp", "quot", "gt", "lt", "apos" };
-static const char  entities_dec[] = { '&',   '"',    '>',  '<',  '\''   };
-static const int   num_entities = 5;
+static const std::array entities_enc = { "amp", "quot", "gt", "lt", "apos" };
+static const std::array entities_dec = { '&',   '"',    '>',  '<',  '\''   };
+static_assert(entities_enc.size()==entities_dec.size());
 
 // replace character entities such as &amp; in txt and return the string where entities
 // are replaced
@@ -388,8 +389,7 @@ static std::string processData(yyscan_t yyscanner,const char *txt,yy_size_t len)
     if (c=='&')
     {
       const int maxEntityLen = 10;
-      char entity[maxEntityLen+1];
-      entity[maxEntityLen]='\0';
+      std::array<char,maxEntityLen+1> entity {};
       for (yy_size_t j=0; j<maxEntityLen && i+j+1<len; j++)
       {
         if (txt[i+j+1]!=';')
@@ -403,9 +403,9 @@ static std::string processData(yyscan_t yyscanner,const char *txt,yy_size_t len)
         }
       }
       bool found=false;
-      for (int e=0; !found && e<num_entities; e++)
+      for (size_t e=0; !found && e<entities_enc.size(); e++)
       {
-        if (strcmp(entity,entities_enc[e])==0)
+        if (strcmp(entity.data(),entities_enc[e])==0)
         {
           result+=entities_dec[e];
           i+=strlen(entities_enc[e])+1;
@@ -414,7 +414,7 @@ static std::string processData(yyscan_t yyscanner,const char *txt,yy_size_t len)
       }
       if (!found)
       {
-        std::string msg = std::string("Invalid character entity '&") + entity + ";' found\n";
+        std::string msg = std::string("Invalid character entity '&") + entity.data() + ";' found\n";
         reportError(yyscanner,msg);
       }
     }

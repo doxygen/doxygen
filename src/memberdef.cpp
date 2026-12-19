@@ -4446,10 +4446,7 @@ void MemberDefImpl::setAnchor()
   // specializations that only differ in the template parameters.
   if (m_tArgList.hasParameters())
   {
-    char buf[20];
-    snprintf(buf,20,"%d:",static_cast<int>(m_tArgList.size()));
-    buf[19]='\0';
-    memAnchor.prepend(buf);
+    memAnchor.prepend(std::to_string(m_tArgList.size())+":");
   }
   if (!m_requiresClause.empty())
   {
@@ -4457,10 +4454,7 @@ void MemberDefImpl::setAnchor()
   }
   if (m_redefineCount>0)
   {
-    char buf[20];
-    snprintf(buf,20,":%d",m_redefineCount);
-    buf[19]='\0';
-    memAnchor.append(buf);
+    memAnchor.append(":"+std::to_string(m_redefineCount));
   }
 
   // convert to md5 hash

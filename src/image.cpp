@@ -17,6 +17,7 @@
 #include "image.h"
 
 // standard includes
+#include <array>
 #include <cmath>
 #include <memory>
 #include <vector>
@@ -40,7 +41,7 @@ const int charSetWidth=80;
 const int charHeight=12;
 const int numChars=96;
 
-const unsigned short charPos[numChars]    =
+const std::array<unsigned short,numChars> charPos =
   {
       0,  5,  8, 13, 20, 27, 38, 47,
      50, 54, 58, 65, 72, 76, 83, 87,
@@ -56,7 +57,7 @@ const unsigned short charPos[numChars]    =
     594,600,607,613,617,620,624,631
   };
 
-const unsigned char charWidth[numChars] =
+const std::array<unsigned char,numChars> charWidth =
   {
      5, 3, 5, 7, 7,11, 9, 3,
      4, 4, 7, 7, 4, 7, 4, 4,
@@ -73,7 +74,7 @@ const unsigned char charWidth[numChars] =
      6, 7, 6, 4, 3, 4, 7, 5
   };
 
-const unsigned char fontRaw[charSetWidth*charHeight] = {
+const std::array<unsigned char,charSetWidth*charHeight> fontRaw = {
   0x02, 0x50, 0x01, 0x06, 0x20, 0x60, 0xc6, 0x04, 0x00, 0x00, 0x00, 0x27,
   0x04, 0x1c, 0x38, 0x11, 0xf1, 0xc7, 0xc7, 0x0e, 0x00, 0x00, 0x00, 0x03,
   0x81, 0xf0, 0x10, 0x7c, 0x1e, 0x3e, 0x1f, 0x9f, 0x87, 0x88, 0x24, 0x09,

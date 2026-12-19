@@ -16,6 +16,7 @@
 #ifndef LATEXDOCVISITOR_H
 #define LATEXDOCVISITOR_H
 
+#include <array>
 #include <stack>
 
 #include "docnode.h"
@@ -205,7 +206,7 @@ class LatexDocVisitor final : public DocVisitor
       bool isEnum = false;
     };
 
-    LatexListItemInfo m_listItemInfo[maxIndentLevels];
+    std::array<LatexListItemInfo,maxIndentLevels> m_listItemInfo;
 
     void pushTableState()
     {

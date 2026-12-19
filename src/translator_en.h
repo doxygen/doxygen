@@ -1795,8 +1795,8 @@ class TranslatorEnglish : public Translator
                                 int hour,int minutes,int seconds,
                                 DateTimeType includeTime) override
     {
-      static const char *days[]   = { "Mon","Tue","Wed","Thu","Fri","Sat","Sun" };
-      static const char *months[] = { "Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec" };
+      static const std::array days = { "Mon","Tue","Wed","Thu","Fri","Sat","Sun" };
+      static const std::array months = { "Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec" };
       DString sdate;
       if (includeTime == DateTimeType::DateTime || includeTime == DateTimeType::Date)
       {
@@ -1813,19 +1813,19 @@ class TranslatorEnglish : public Translator
     }
     DString trDayOfWeek(int dayOfWeek, bool, bool full) override
     {
-      static const char *days_short[]   = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
-      static const char *days_full[]    = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
+      static const std::array days_short = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+      static const std::array days_full = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
       return full? days_full[dayOfWeek-1] : days_short[dayOfWeek-1];
     }
     DString trMonth(int month, bool, bool full) override
     {
-      static const char *months_short[] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
-      static const char *months_full[]  = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+      static const std::array months_short = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+      static const std::array months_full = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
       return full? months_full[month-1] : months_short[month-1];
     }
     DString trDayPeriod(bool period) override
     {
-      static const char *dayPeriod[] = { "AM", "PM" };
+      static const std::array dayPeriod = { "AM", "PM" };
       return dayPeriod[period?1:0];
     }
 

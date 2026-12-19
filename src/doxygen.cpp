@@ -17,6 +17,7 @@
 #include "doxygen.h"
 
 // standard includes
+#include <array>
 #include <algorithm>
 #include <cerrno>
 #include <chrono>
@@ -10682,17 +10683,15 @@ static void runQHelpGenerator()
     }
     else
     {
-      const size_t bufSize = 1024;
-      char inBuf[bufSize+1];
-      size_t numRead=fread(inBuf,1,bufSize,f);
-      inBuf[numRead] = '\0';
-      Debug::print(Debug::Qhp,0,"{}",inBuf);
+      std::array<char,1024> inBuf;
+      size_t numRead=fread(inBuf.data(),1,inBuf.size(),f);
+      std::string s(inBuf.data(),numRead);
+      Debug::print(Debug::Qhp,0,"{}",s);
       Portable::pclose(f);
 
       int qtVersion=0;
       static const reg::Ex versionReg(R"(Qt (\d+)\.(\d+)\.(\d+))");
       reg::Match match;
-      std::string s = inBuf;
       if (reg::search(s,match,versionReg))
       {
         qtVersion = 10000*DString(match[1].str()).toInt() +
@@ -10713,10 +10712,9 @@ static void runQHelpGenerator()
         else
         {
           std::string output;
-          while ((numRead=fread(inBuf,1,bufSize,f))>0)
+          while ((numRead=fread(inBuf.data(),1,inBuf.size(),f))>0)
           {
-            inBuf[numRead] = '\0';
-            output += inBuf;
+            output.append(inBuf.data(),numRead);
           }
           Portable::pclose(f);
           Debug::print(Debug::Qhp,0,"{}",output);

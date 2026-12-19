@@ -16,6 +16,8 @@
 #ifndef TRANSLATOR_H
 #define TRANSLATOR_H
 
+#include <array>
+
 #include "classdef.h"
 #include "config.h"
 #include "construct.h"

@@ -17,6 +17,7 @@
 #include "searchindex.h"
 
 // standard includes
+#include <array>
 #include <cctype>
 #include <mutex>
 
@@ -273,7 +274,7 @@ void SearchIndex::write(const DString &fileName)
   }
 
   // second pass: compute the offsets in the index
-  size_t indexOffsets[numIndexEntries];
+  std::array<size_t,numIndexEntries> indexOffsets;
   size_t offset=wordsOffset;
   for (size_t i=0;i<numIndexEntries;i++)
   {

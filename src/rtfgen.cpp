@@ -19,6 +19,7 @@
 #include "rtfgen.h"
 
 // standard includes
+#include <array>
 #include <algorithm>
 #include <mutex>
 #include <stdlib.h>
@@ -1854,10 +1855,7 @@ void RTFGenerator::docify(const DString &str)
 
 void RTFGenerator::writeChar(char c)
 {
-  char cs[2];
-  cs[0]=c;
-  cs[1]=0;
-  docify(cs);
+  docify(std::string(1,c));
 }
 
 void RTFGenerator::startClassDiagram()
@@ -1965,8 +1963,8 @@ void RTFGenerator::startDescTable(const DString &title,const bool hasInits)
        "\\trbrdrr\\brdrs\\brdrw10\\brdrcf15 "
        "\\trbrdrh\\brdrs\\brdrw10\\brdrcf15 "
        "\\trbrdrv\\brdrs\\brdrw10\\brdrcf15 \n";
-  int columnPos2[2] = { 25, 100 };
-  int columnPos3[3] = { 25, 45, 100 };
+  const std::array columnPos2 = { 25, 100 };
+  const std::array columnPos3 = { 25, 45, 100 };
   for (int i=0;i<(hasInits?3:2);i++)
   {
     m_t << "\\clvertalt\\clbrdrt\\brdrs\\brdrw10\\brdrcf15 "
@@ -2226,9 +2224,7 @@ static void encodeForOutput(TextStream &t,const DString &s)
 
     if (c>=0x80 || multiByte)
     {
-      char esc[10];
-      snprintf(esc,10,"\\'%X",c);        // escape sequence for SBCS and DBCS(1st&2nd bytes).
-      t << esc;
+      t << fmt::format("\\'{:X}",c);  // escape sequence for SBCS and DBCS(1st&2nd bytes).
 
       if (!multiByte)
       {
@@ -2770,7 +2766,8 @@ void RTFGenerator::startMemberDocSimple(bool isEnum)
        "\\trbrdrr\\brdrs\\brdrw10\\brdrcf15 "
        "\\trbrdrh\\brdrs\\brdrw10\\brdrcf15 "
        "\\trbrdrv\\brdrs\\brdrw10\\brdrcf15 \n";
-  int n=3,columnPos[3] = { 25, 50, 100 };
+  int n=3;
+  std::array columnPos = { 25, 50, 100 };
   if (isEnum)
   {
     columnPos[0]=30;

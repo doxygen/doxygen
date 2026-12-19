@@ -1734,10 +1734,7 @@ void LatexGenerator::docify(const DString &str)
 
 void LatexGenerator::writeChar(char c)
 {
-  char cs[2];
-  cs[0]=c;
-  cs[1]=0;
-  docify(cs);
+  docify(std::string(1,c));
 }
 
 void LatexGenerator::startClassDiagram()
@@ -2317,19 +2314,10 @@ void writeExtraLatexPackages(TextStream &t)
 
 void writeLatexSpecialFormulaChars(TextStream &t)
 {
-    unsigned char minus[4]; // Superscript minus
-    unsigned char sup2[3]; // Superscript two
-    unsigned char sup3[3];
-    minus[0]= 0xE2;
-    minus[1]= 0x81;
-    minus[2]= 0xBB;
-    minus[3]= 0;
-    sup2[0]= 0xC2;
-    sup2[1]= 0xB2;
-    sup2[2]= 0;
-    sup3[0]= 0xC2;
-    sup3[1]= 0xB3;
-    sup3[2]= 0;
+    // UTF-8 encoded characters
+    const char *minus = "\xE2\x81\xBB"; // Superscript minus (U+207B)
+    const char *sup2  = "\xC2\xB2";      // Superscript two (U+00B2)
+    const char *sup3  = "\xC2\xB3";      // Superscript three (U+00B3)
 
     t << "\\ifPDFTeX\n";
     t << "\\usepackage{newunicodechar}\n";

@@ -17,6 +17,7 @@
 #include "filedef.h"
 
 // standard includes
+#include <array>
 #include <unordered_set>
 
 // other includes
@@ -1789,14 +1790,12 @@ void FileDefImpl::acquireFileVersion()
       err("could not execute {}\n",vercmd);
       return;
     }
-    const int bufSize=1024;
-    char buf[bufSize];
-    int numRead = static_cast<int>(fread(buf,1,bufSize-1,f));
+    std::array<char,1023> buf;
+    size_t numRead = fread(buf.data(),1,buf.size(),f);
     Portable::pclose(f);
-    if (numRead>0 && numRead<bufSize)
+    if (numRead>0)
     {
-      buf[numRead]='\0';
-      m_fileVersion=DString(buf,numRead).stripWhiteSpace();
+      m_fileVersion=DString(buf.data(),numRead).stripWhiteSpace();
       if (!m_fileVersion.empty())
       {
         msg("{}\n",m_fileVersion);
