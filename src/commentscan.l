@@ -3314,13 +3314,13 @@ static bool handleExample(yyscan_t yyscanner,const DString &cmd, const StringVec
   struct yyguts_t *yyg = (struct yyguts_t*)yyscanner;
   MakeEntryType sectionMaker = EntryType::makeExample;
   DString compilerExplorer;
-  for (const DString opt : optList)
+  for (const auto &opt : optList)
   {
     if (opt=="lineno")
     {
       sectionMaker=EntryType::makeExampleLineno;
     }
-    if (opt.startsWith("compiler_explorer"))
+    if (opt.find("compiler_explorer") == 0)
     {
       compilerExplorer = opt;
     }
