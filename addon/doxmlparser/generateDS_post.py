@@ -34,6 +34,9 @@ def main():
             line = "  " + line
         outputFile.write(str.encode(line))
         outputFile.write(str.encode('\n'))
+        # mixed content: content_ already holds all children, don't export them twice
+        if line.find("                item_.export(outfile, level, item_.name,") == 0:
+            outputFile.write(str.encode('            return\n'))
 
 
 if __name__ == '__main__':

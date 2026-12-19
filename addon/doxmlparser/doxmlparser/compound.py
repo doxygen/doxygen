@@ -4259,6 +4259,7 @@ class titleRefType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -6570,6 +6571,7 @@ class descriptionType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -7592,6 +7594,7 @@ class linkedTextType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -8544,6 +8547,7 @@ class highlightType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -9185,6 +9189,7 @@ class docSect1Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -9407,6 +9412,7 @@ class docSect2Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -9629,6 +9635,7 @@ class docSect3Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -9851,6 +9858,7 @@ class docSect4Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -10073,6 +10081,7 @@ class docSect5Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -10279,6 +10288,7 @@ class docSect6Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -10457,6 +10467,7 @@ class docInternalType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -10619,6 +10630,7 @@ class docInternalS1Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -10781,6 +10793,7 @@ class docInternalS2Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -10943,6 +10956,7 @@ class docInternalS3Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -11105,6 +11119,7 @@ class docInternalS4Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -11267,6 +11282,7 @@ class docInternalS5Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -11413,6 +11429,7 @@ class docInternalS6Type(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -12010,6 +12027,7 @@ class docTitleType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -12979,6 +12997,7 @@ class docSummaryType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -14380,6 +14399,7 @@ class docParaType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -16129,6 +16149,7 @@ class docMarkupType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -17454,6 +17475,7 @@ class docURLLink(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -19432,6 +19454,7 @@ class docRefTextType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -20948,6 +20971,7 @@ class docCaptionType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -21943,6 +21967,7 @@ class docHeadingType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -23004,6 +23029,7 @@ class docImageType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -24037,6 +24063,7 @@ class docDotMscType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -25049,6 +25076,7 @@ class docImageFileType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -26086,6 +26114,7 @@ class docPlantumlType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -27110,6 +27139,7 @@ class docMermaidType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -28102,6 +28132,7 @@ class docTocItemType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -29187,6 +29218,7 @@ class docParamType(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -29332,6 +29364,7 @@ class docParamName(GeneratedsSuper):
         if not fromsubclass_:
             for item_ in self.content_:
                 item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
