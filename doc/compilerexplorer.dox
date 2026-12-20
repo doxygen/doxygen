@@ -47,7 +47,7 @@ Showing usage examples live, has become an integral part of daily workflows. See
 To ease that task, Doxygen has an integrated <em>Compiler Explorer Bridge</em>. 
 <ol>
 <li> This allows us to ensure that the code snippets in the documentation are tested and kept up to date. 
-<li> the code is sent to [Compiler Explorer](https://www.godbolt.org) using the environment you define directly within the source code via the <em>Compiler Explorer</em> configuration file (“Client State”) . So you are sure, the code runs under the condition you tested it!
+<li> the code is sent to [Compiler Explorer](https://godbolt.org) using the environment you define directly within the source code via the <em>Compiler Explorer</em> configuration file (“Client State”) . So you are sure, the code runs under the condition you tested it!
 </ol>
 
 \section howtodo How to do?
