@@ -21,13 +21,11 @@ tags
 .cache/
 
 .idea
+out/
 cmake-build-debug/
 cmake-build-debug-event-trace/
 .vscode/
+.vs/
 
 /examples/html/*
 /examples/latex/*
-
-/.vs
-/out
-/CMakeSettings.json
