@@ -407,18 +407,38 @@
   </xsd:complexType>
 
   <xsd:complexType name="htmlAnchorType" mixed="true">
-    <xsd:sequence minOccurs="0" maxOccurs="1">
-      <xsd:any minOccurs="0" maxOccurs="unbounded"/>
+    <xsd:sequence minOccurs="0">
+      <xsd:choice minOccurs="0" maxOccurs="unbounded">
+        <xsd:element name="svg" type="htmlSvgType"/>
+        <xsd:element name="span" type="htmlSpanType"/>
+      </xsd:choice>
     </xsd:sequence>
-    <xsd:anyAttribute/>
+    <xsd:attribute name="href" type="xsd:string" use="optional"/>
+    <xsd:attribute name="style" type="xsd:string" use="optional"/>
   </xsd:complexType>
 
-  <xsd:complexType name="htmlIFrameType" mixed="true">
-    <xsd:sequence minOccurs="0" maxOccurs="1">
-      <xsd:any minOccurs="0" maxOccurs="unbounded"/>
-    </xsd:sequence>
-    <xsd:anyAttribute/>
+  <xsd:complexType name="htmlIFrameType">
+    <xsd:attribute name="width" type="xsd:string" use="optional"/>
+    <xsd:attribute name="height" type="xsd:string" use="optional"/>
+    <xsd:attribute name="src" type="xsd:string" use="optional"/>
   </xsd:complexType>
+
+  <xsd:complexType name="htmlSvgType" mixed="true">
+    <xsd:sequence minOccurs="0">
+      <xsd:element name="path" type="htmlPathType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="width" type="xsd:string" use="optional"/>
+    <xsd:attribute name="height" type="xsd:string" use="optional"/>
+    <xsd:attribute name="viewBox" type="xsd:string" use="optional"/>
+    <xsd:attribute name="fill" type="xsd:string" use="optional"/>
+    <xsd:attribute name="aria-hidden" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="htmlPathType">
+    <xsd:attribute name="d" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="htmlSpanType" mixed="true"/>
 
   <xsd:complexType name="codelineType">
     <xsd:sequence>
