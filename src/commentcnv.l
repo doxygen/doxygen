@@ -1163,10 +1163,16 @@ SLASHopt [/]*
                                    }
 <SkipLang>.                        { /* any other character */
                                    }
-<SComment>^[ \t]*{CPPC}[/!]"<"[ \t]*/\n |
+<SComment>^[ \t]*{CPPC}[/!]"<"[ \t]*/\n {
+                                     yyextra->cppDetailedParagraph=true;
+                                     replaceComment(yyscanner,0);
+                                     yyextra->readLineCtx=YY_START;
+                                     YY_CURRENT_BUFFER->yy_at_bol=1;
+                                     BEGIN(ReadLine);
+                                   }
 <SComment>\n[ \t]*{CPPC}[/!]"<"[ \t]*/\n {
                                      yyextra->cppDetailedParagraph=true;
-                                     replaceComment(yyscanner,yytext[0]=='\n' ? 1 : 0);
+                                     replaceComment(yyscanner,1);
                                      yyextra->readLineCtx=YY_START;
                                      YY_CURRENT_BUFFER->yy_at_bol=1;
                                      BEGIN(ReadLine);
