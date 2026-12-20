@@ -221,8 +221,7 @@ You can apply to these commands also the option <em>compiler_explorer[=param|'('
 If you use two `param`s, the first must be `iframe` or `link`, and the second the configuration file for the “Client State”;  
 
 \htmlonly
-Go to the <a href="markdown.html">next</a> section or return to the
- <a href="index.html">index</a>.
+Return to the <a href="index.html">index</a>.
 \endhtmlonly
 
 */
