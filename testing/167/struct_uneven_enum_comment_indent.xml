@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_uneven_enum_comment_indent" kind="struct" language="C++" prot="public">
+    <compoundname>UnevenEnumCommentIndent</compoundname>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034f" prot="public" static="no" strong="yes">
+        <type/>
+        <name>Values</name>
+        <qualifiedname>UnevenEnumCommentIndent::Values</qualifiedname>
+        <enumvalue id="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034fa9e2aa028218871f2c5d09bd665ca80a8" prot="public">
+          <name>increasedCode</name>
+          <briefdescription>
+            <para>An explicit example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <programlisting filename=".cpp">
+                <codeline>
+                  <highlight class="keywordflow">if</highlight>
+                  <highlight class="normal"><sp/>(enabled)</highlight>
+                </codeline>
+                <codeline>
+                  <highlight class="normal"><sp/><sp/><sp/><sp/>Execute();</highlight>
+                </codeline>
+              </programlisting>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034fad91c91aa24d8da2c5647989b8e825c50" prot="public">
+          <name>decreasedCode</name>
+          <briefdescription>
+            <para>An explicit example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <programlisting filename=".cpp">
+                <codeline>
+                  <highlight class="keywordflow">if</highlight>
+                  <highlight class="normal"><sp/>(enabled)</highlight>
+                </codeline>
+                <codeline>
+                  <highlight class="normal"><sp/><sp/><sp/><sp/>Execute();</highlight>
+                </codeline>
+              </programlisting>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034fa68e21ce7efd238a6186054597e8a5d13" prot="public">
+          <name>alternatingProse</name>
+          <briefdescription>
+            <para>A brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: ordinary prose. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034faf5562ba90d28fe8db24949b01c8e4220" prot="public">
+          <name>markdownCode</name>
+          <briefdescription>
+            <para>An indented example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>Execute();
+    Nested();
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034fa5c436b0a56dbcd7f4e0a5cc38b601ff4" prot="public">
+          <name>nestedList</name>
+          <briefdescription>
+            <para>A list. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <itemizedlist>
+                <listitem>
+                  <para>first<itemizedlist><listitem><para>nested continuation</para></listitem></itemizedlist>
+</para>
+                </listitem>
+                <listitem>
+                  <para>second </para>
+                </listitem>
+              </itemizedlist>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034faf1ad49fa5b04dda0c8d95f0f302b01c6" prot="public">
+          <name>verbatim</name>
+          <briefdescription>
+            <para>A verbatim example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>  a
+    b
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034fa4638cc27eff996e9dd8ac99614c06fd3" prot="public">
+          <name>fencedCode</name>
+          <briefdescription>
+            <para>A fenced example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <programlisting filename=".cpp">
+                <codeline>
+                  <highlight class="keywordflow">if</highlight>
+                  <highlight class="normal"><sp/>(enabled)</highlight>
+                </codeline>
+                <codeline>
+                  <highlight class="normal"><sp/><sp/><sp/><sp/>Execute();</highlight>
+                </codeline>
+              </programlisting>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034facc4593e2922400bacde46b5fccaf08c9" prot="public">
+          <name>blankFirst</name>
+          <briefdescription>
+            <para>A brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: prose after an empty first line. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034fa6cdeff550e61b9ccdc869699cc41a4fc" prot="public">
+          <name>tabIndentedCode</name>
+          <briefdescription>
+            <para>A tab-indented example. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para>
+              <verbatim>Execute();
+    Nested();
+</verbatim>
+            </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+          <para><ref refid="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034f" kindref="member">Values</ref>. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="167_uneven_enum_comment_indentation.cpp" line="10" column="3" bodyfile="167_uneven_enum_comment_indentation.cpp" bodystart="11" bodyend="75"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Uneven comment marker alignment. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="167_uneven_enum_comment_indentation.cpp" line="7" column="1" bodyfile="167_uneven_enum_comment_indentation.cpp" bodystart="8" bodyend="76"/>
+    <listofallmembers>
+      <member refid="struct_uneven_enum_comment_indent_1ac3966a2a0e7b4230247e1f97ba2f034f" prot="public" virt="non-virtual">
+        <scope>UnevenEnumCommentIndent</scope>
+        <name>Values</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

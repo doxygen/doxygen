@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_inline_enum_columns" kind="struct" language="C++" prot="public">
+    <compoundname>InlineEnumColumns</compoundname>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="struct_inline_enum_columns_1ab5bb4df81cc2fa9c6141bc3a60a2a341" prot="public" static="no" strong="yes">
+        <type/>
+        <name>Values</name>
+        <qualifiedname>InlineEnumColumns::Values</qualifiedname>
+        <enumvalue id="struct_inline_enum_columns_1ab5bb4df81cc2fa9c6141bc3a60a2a341a2063c1608d6e0baf80249c42e2be5804" prot="public">
+          <name>value</name>
+          <initializer>= (1 &lt;&lt; 2)</initializer>
+          <briefdescription>
+            <para>A brief. </para>
+          </briefdescription>
+          <detaileddescription>
+            <para><bold>Details</bold>: formatted prose. </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para><ref refid="struct_inline_enum_columns_1ab5bb4df81cc2fa9c6141bc3a60a2a341" kindref="member">Values</ref>. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="172_inline_enum_comment_columns.cpp" line="11" column="24" bodyfile="172_inline_enum_comment_columns.cpp" bodystart="11" bodyend="15"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Inline enum column coverage. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="172_inline_enum_comment_columns.cpp" line="11" column="1" bodyfile="172_inline_enum_comment_columns.cpp" bodystart="11" bodyend="15"/>
+    <listofallmembers>
+      <member refid="struct_inline_enum_columns_1ab5bb4df81cc2fa9c6141bc3a60a2a341" prot="public" virt="non-virtual">
+        <scope>InlineEnumColumns</scope>
+        <name>Values</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
