@@ -212,9 +212,9 @@ struct fortranscannerYY_state
   char                     stringStartSymbol; // single or double quote
   bool                     parsingPrototype = false; // see parsePrototype()
 
-//! Accumulated modifiers of current statement, eg variable declaration.
+  //! Accumulated modifiers of current statement, eg variable declaration.
   SymbolModifiers          currentModifiers;
-//! Holds program scope->symbol name->symbol modifiers.
+  //! Holds program scope->symbol name->symbol modifiers.
   std::map<Entry*,std::map<std::string,SymbolModifiers> > modifiers;
   int                      anonCount    = 0 ;
 
@@ -3197,15 +3197,14 @@ static void subrHandleCommentBlock(yyscan_t yyscanner,const DString &doc,bool br
   // direction as defined with the declaration of the parameter
   int dir1 = yyextra->modifiers[yyextra->current_root][yyextra->argName.lower().str()].direction;
   // in description [in] is specified
-  if (loc_doc.lower().find(directionParam[SymbolModifiers::IN]) == 0)
+  DString lower_loc_doc = loc_doc.lower();
+  if (lower_loc_doc.find(directionParam[SymbolModifiers::IN]) == 0)
   {
     // check if with the declaration intent(in) or nothing has been specified
-    if ((directionParam[dir1] == directionParam[SymbolModifiers::NONE_D]) ||
-        (directionParam[dir1] == directionParam[SymbolModifiers::IN]))
+    if (dir1==SymbolModifiers::NONE_D || dir1==SymbolModifiers::IN)
     {
       // strip direction
-      loc_doc = loc_doc.mid(strlen(directionParam[SymbolModifiers::IN]));
-      loc_doc.stripWhiteSpace();
+      loc_doc = loc_doc.mid(strlen(directionParam[SymbolModifiers::IN])).stripWhiteSpace();
       // in case of empty documentation or (now) just name, consider it as no documentation
       if (!loc_doc.empty() && (loc_doc.lower() != yyextra->argName.lower()))
       {
@@ -3223,14 +3222,12 @@ static void subrHandleCommentBlock(yyscan_t yyscanner,const DString &doc,bool br
     }
   }
   // analogous to the [in] case, here [out] direction specified
-  else if (loc_doc.lower().find(directionParam[SymbolModifiers::OUT]) == 0)
+  else if (lower_loc_doc.find(directionParam[SymbolModifiers::OUT]) == 0)
   {
-    if ((directionParam[dir1] == directionParam[SymbolModifiers::NONE_D]) ||
-        (directionParam[dir1] == directionParam[SymbolModifiers::OUT]))
+    if (dir1==SymbolModifiers::NONE_D || dir1==SymbolModifiers::OUT)
     {
-      loc_doc = loc_doc.mid(strlen(directionParam[SymbolModifiers::OUT]));
-      loc_doc.stripWhiteSpace();
-      if (loc_doc.empty() || (loc_doc.lower() == yyextra->argName.lower()))
+      loc_doc = loc_doc.mid(strlen(directionParam[SymbolModifiers::OUT])).stripWhiteSpace();
+      if (loc_doc.empty() || (lower_loc_doc==yyextra->argName.lower()))
       {
         yyextra->current = tmp_entry;
         return;
@@ -3247,14 +3244,12 @@ static void subrHandleCommentBlock(yyscan_t yyscanner,const DString &doc,bool br
     }
   }
   // analogous to the [in] case, here [in,out] direction specified
-  else if (loc_doc.lower().find(directionParam[SymbolModifiers::INOUT]) == 0)
+  else if (lower_loc_doc.find(directionParam[SymbolModifiers::INOUT]) == 0)
   {
-    if ((directionParam[dir1] == directionParam[SymbolModifiers::NONE_D]) ||
-        (directionParam[dir1] == directionParam[SymbolModifiers::INOUT]))
+    if (dir1==SymbolModifiers::NONE_D || dir1==SymbolModifiers::INOUT)
     {
-      loc_doc = loc_doc.mid(strlen(directionParam[SymbolModifiers::INOUT]));
-      loc_doc.stripWhiteSpace();
-      if (!loc_doc.empty() && (loc_doc.lower() != yyextra->argName.lower()))
+      loc_doc = loc_doc.mid(strlen(directionParam[SymbolModifiers::INOUT])).stripWhiteSpace();
+      if (!loc_doc.empty() && (lower_loc_doc != yyextra->argName.lower()))
       {
         handleCommentBlock(yyscanner,DString("\n\n@param ") + directionParam[SymbolModifiers::INOUT] + " " +
                            yyextra->argName + " " + loc_doc,brief);
@@ -3269,7 +3264,7 @@ static void subrHandleCommentBlock(yyscan_t yyscanner,const DString &doc,bool br
     }
   }
   // analogous to the [in] case; here no direction specified
-  else if (!loc_doc.empty() && (loc_doc.lower() != yyextra->argName.lower()))
+  else if (!loc_doc.empty() && (lower_loc_doc!=yyextra->argName.lower()))
   {
     handleCommentBlock(yyscanner,DString("\n\n@param ") + directionParam[dir1] + " " +
                        yyextra->argName + " " + loc_doc,brief);
