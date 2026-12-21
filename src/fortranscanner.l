@@ -3468,35 +3468,23 @@ void FortranOutlineParser::parsePrototype(const DString &text)
 static void scanner_abort(yyscan_t yyscanner)
 {
   struct yyguts_t *yyg = (struct yyguts_t*)yyscanner;
-  fprintf(stderr,"********************************************************************\n");
   if (yyextra->blockLineNr == -1)
   {
-    fprintf(stderr,"Error in file %s line: %d, state: %d(%s)\n",
-      qPrint(yyextra->fileName),yyextra->lineNr,YY_START,stateToString(YY_START));
+    warn(yyextra->fileName,yyextra->lineNr,"Parse error in state: {}", stateToString(YY_START));
   }
   else
   {
-    fprintf(stderr,"Error in file %s line: %d, state: %d(%s), starting command: '%s' probable line reference: %d\n",
-      qPrint(yyextra->fileName),yyextra->lineNr,YY_START,stateToString(YY_START),qPrint(yyextra->blockString),yyextra->blockLineNr);
+    warn(yyextra->fileName,yyextra->lineNr,"Parser error in state: {}, starting command: '{}' probable line reference: {}",
+         stateToString(YY_START),yyextra->blockString,yyextra->blockLineNr);
   }
-  fprintf(stderr,"********************************************************************\n");
 
   // empty the stack
   while (!yyextra->blockStack.empty()) yyextra->blockStack.pop();
-
-  bool start=false;
-
-  for (const auto &ce : yyextra->global_root->children())
-  {
-     if (ce == yyextra->file_root) start=true;
-     if (start) ce->reset();
-  }
 
   // dummy call to avoid compiler warning
   (void)yy_top_state(yyscanner);
 
   return;
-  //exit(-1);
 }
 
 static inline void pop_state(yyscan_t yyscanner)
