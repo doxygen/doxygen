@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="classexample_1_1_derived" kind="class" language="C++" prot="public">
+    <compoundname>example::Derived</compoundname>
+    <basecompoundref refid="classexample_1_1_base" prot="public" virt="non-virtual">example::Base&lt; int &gt;</basecompoundref>
+    <briefdescription>
+      <para>Class derived from an instance of the primary template. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="2">
+        <label>example::Base&lt; int &gt;</label>
+        <link refid="classexample_1_1_base"/>
+        <childnode refid="3" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>example::Base&lt; void &gt;</label>
+        <link refid="classexample_1_1_base_3_01void_01_4"/>
+      </node>
+      <node id="1">
+        <label>example::Derived</label>
+        <link refid="classexample_1_1_derived"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="2">
+        <label>example::Base&lt; int &gt;</label>
+        <link refid="classexample_1_1_base"/>
+        <childnode refid="3" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>example::Base&lt; void &gt;</label>
+        <link refid="classexample_1_1_base_3_01void_01_4"/>
+      </node>
+      <node id="1">
+        <label>example::Derived</label>
+        <link refid="classexample_1_1_derived"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="176_template_specialization_base.cpp" line="34" column="1" bodyfile="176_template_specialization_base.cpp" bodystart="35" bodyend="36"/>
+    <listofallmembers>
+      <member refid="classexample_1_1_base_1a2056752980e3783eb6300400b04552dd" prot="public" virt="non-virtual">
+        <scope>example::Derived</scope>
+        <name>get_data</name>
+      </member>
+      <member refid="classexample_1_1_base_3_01void_01_4_1a90755c1bb228d78362275221ca96849b" prot="public" virt="non-virtual">
+        <scope>example::Derived</scope>
+        <name>reset</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

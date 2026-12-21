@@ -5232,6 +5232,8 @@ static bool findClassRelation(
       //     // and prevent recursion.
       if (!isRecursiveBaseClass(root->name,baseClassName)
           || explicitGlobalScope
+          // a template can derive from one of its explicit or partial specializations, see issue #12026
+          || (baseClass && baseClass->templateMaster() && !baseClass->isImplicitTemplateInstance())
           // sadly isRecursiveBaseClass always true for UNO IDL ifc/svc members
           // (i.e. this is needed for addInterfaceOrServiceToServiceOrSingleton)
           || (root->lang==SrcLangExt::IDL &&
