@@ -4867,7 +4867,8 @@ DString stripIndentation(const DString &s,bool skipFirstLine)
       result << "\\ilinebr ";
       p+=8;
       int skipAmount=0;
-      for (int j=0;j<minIndent;j++) if (*(p+j)==' ') skipAmount++; // test to see if we have the indent
+      const char *q=p;
+      for (int j=0;*q && j<minIndent;j++) if (*q==' ') skipAmount++,q++; // test to see if we have the indent
       if (skipAmount==minIndent)
       {
         p+=skipAmount; // remove the indent
