@@ -1799,7 +1799,7 @@ void DefinitionImpl::mergeReferences(const Definition *other)
     for (const auto &kv : defImpl->p->sourceRefsDict)
     {
       auto it = p->sourceRefsDict.find(kv.first);
-      if (it != p->sourceRefsDict.end())
+      if (it == p->sourceRefsDict.end())
       {
         p->sourceRefsDict.insert(kv);
       }
@@ -1815,7 +1815,7 @@ void DefinitionImpl::mergeReferencedBy(const Definition *other)
     for (const auto &kv : defImpl->p->sourceRefByDict)
     {
       auto it = p->sourceRefByDict.find(kv.first);
-      if (it != p->sourceRefByDict.end())
+      if (it == p->sourceRefByDict.end())
       {
         p->sourceRefByDict.emplace(kv.first,kv.second);
       }
