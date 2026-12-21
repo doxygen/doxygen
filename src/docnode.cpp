@@ -21,7 +21,7 @@
 #include "anchor.h"
 #include "cite.h"
 #include "cmdmapper.h"
-#include "compilerexplorer.h"
+#include "compilerexplorerbridge.h"
 #include "config.h"
 #include "configimpl.h"
 #include "configoptions.h"

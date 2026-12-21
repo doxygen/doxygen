@@ -17,7 +17,7 @@
 #include "presentdocinclude.h"
 
 // other includes
-#include "compilerexplorer.h"
+#include "compilerexplorerbridge.h"
 #include "outputlist.h"
 #include "textstream.h"
 

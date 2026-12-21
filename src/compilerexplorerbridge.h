@@ -13,8 +13,8 @@
  *
  */
 
-#ifndef COMPILER_EXPLORER_H
-#define COMPILER_EXPLORER_H
+#ifndef COMPILER_EXPLORER_BRIDGE_H
+#define COMPILER_EXPLORER_BRIDGE_H
 
 #include "dstring.h"
 #include "containers.h"
@@ -27,23 +27,6 @@ bool    canEmbed(const DString &clientStateTemplateName);
 DString embedUrlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
 DString linkHtml(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
 DString linkIFrame(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
-
-enum class Bridge
-{
-  link,
-  iframe
-};
-
-struct Params
-{
-    Bridge      bridge;
-    std::string clientState;
-};
-
-using Options = std::optional<Params>;
-Options scanOptions(const std::string &input);
-Options scanOptions(const StringVector &input);
-DString asDoxygenOption(const DString &pure);
 
 } // namespace CompilerExplorer
 
