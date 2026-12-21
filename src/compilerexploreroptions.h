@@ -30,14 +30,15 @@ enum class Bridge
 
 struct Params
 {
-    Bridge      bridge;
-    std::string clientState;
+    Bridge      bridge      = Bridge::link;
+    std::string clientState = "compiler_explorer";
 };
 
 using Options = std::optional<Params>;
-Options scanOptions(const std::string &input);
+bool scanOption(Options& options, std::string_view input);
 Options scanOptions(const StringVector &input);
-DString asDoxygenOption(const DString &pure);
+DString asDoxygenOptionPure(const Options &options);
+DString asDoxygenOption(const Options &options);
 
 } // namespace CompilerExplorer
 

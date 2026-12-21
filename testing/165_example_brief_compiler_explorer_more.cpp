@@ -11,7 +11,7 @@ class Test
     void example();
 };
 
-/** \example{compiler_explorer=(iframe;simple_on_ce)} example_test.cpp
+/** \example{ce:iframe,ce_client_state:simple_on_ce} example_test.cpp
  *  \brief Brief description of the example.
  *
  *  Detailed description of the example.

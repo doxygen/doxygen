@@ -28,8 +28,11 @@ using namespace CompilerExplorer;
 namespace
 {
 
-static const std::string iframe = "iframe";
-static const std::string link   = "link";
+static const std::string ce_pure         = "ce";
+static const std::string ce              = "ce:";
+static const std::string ce_client_state = "ce_client_state:";
+static const std::string iframe          = "iframe";
+static const std::string link            = "link";
 
 Params                   interpretOne(const std::string &value)
 {
@@ -41,63 +44,86 @@ Params                   interpretOne(const std::string &value)
     return { Bridge::link, value };
 }
 
+bool setBridge(Options &options, Bridge bridge)
+{
+  if (!options) options = Params{};
+  options->bridge = bridge;
+  return true;
+}
+bool setClientState(Options &options, std::string_view clientState)
+{
+  if (!options) options = Params{};
+  options->clientState = clientState;
+  return true;
+}
+
 } // namespace
 
-Options CompilerExplorer::scanOptions(const std::string &input)
+bool CompilerExplorer::scanOption(Options &options, std::string_view input)
 {
-  if (!Config_getBool(COMPILER_EXPLORER))
-    return {};
-
-  std::string_view prefix = "compiler_explorer";
-
-  auto             start  = input.find(prefix);
-  if (start == std::string::npos)
-    return {};
-  auto rest = input.substr(start + prefix.size());
-  if (!rest.empty() && rest[0] == '=')
+  auto stripped = stripWhiteSpace(input);
+  if (stripped == ce_pure)
   {
-    rest = rest.substr(1);
-    if (rest.empty())
-      return {};
-    if (rest[0] == '(' && input.back() == ')')
+    return setBridge(options, Bridge::link);
+  }
+  if (startsWith(stripped, ce) && stripped.size() > ce.size())
+  {
+    if (iframe == stripped.substr(ce.size()))
     {
-      std::string        inner = rest.substr(1, rest.size() - 2);
-      std::istringstream parser(inner);
-      std::string        bridgeOpt;
-      std::string        clientState;
-      if (std::getline(parser, bridgeOpt, ';'))
-      {
-        if (std::getline(parser, clientState) && !bridgeOpt.empty() && !clientState.empty())
-          return { { bridgeOpt == iframe ? Bridge::iframe : Bridge::link, clientState } };
-        if (!bridgeOpt.empty() && parser.eof())
-          return interpretOne(bridgeOpt);
-      }
+      return setBridge(options, Bridge::iframe);
     }
     else
     {
-      std::string        value;
-      std::istringstream parser(rest);
-      std::getline(parser, value);
-      if (!value.empty())
-        return interpretOne(value);
+      return setBridge(options, Bridge::link);
     }
   }
-  return { { Bridge::link, "compiler_explorer" } };
+  if (startsWith(stripped, ce_client_state) && stripped.size() > ce_client_state.size())
+  {
+    return setClientState(options, stripped.substr(ce_client_state.size()));
+  }
+  return false;
 }
+
 
 Options CompilerExplorer::scanOptions(const StringVector &input)
 {
+  Options options;
   for (const auto &opt : input)
-    if (auto found = scanOptions(std::string{ stripWhiteSpace(opt) }))
-      return found;
-  return {};
+  {
+    auto stripped = stripWhiteSpace(opt);
+    if (stripped == ce_pure)
+    {
+      setBridge(options, Bridge::link);
+    }
+    if (startsWith(stripped, ce) && stripped.size() > ce.size())
+    {
+      if (iframe == stripped.substr(ce.size()))
+      {
+        setBridge(options, Bridge::iframe);
+      }
+      else
+      {
+        setBridge(options, Bridge::link);
+      }
+    }
+    if (startsWith(stripped, ce_client_state) && stripped.size() > ce_client_state.size())
+    {
+      setClientState(options, stripped.substr(ce_client_state.size()));
+    }
+  }
+  return options;
 }
 
-DString CompilerExplorer::asDoxygenOption(const DString &pure)
+DString CompilerExplorer::asDoxygenOptionPure(const Options &options)
 {
-  if (pure.empty())
+  return ce + (options->bridge == Bridge::iframe ? iframe : link) + "," +
+         ce_client_state + options->clientState;
+}
+DString CompilerExplorer::asDoxygenOption(const Options &options)
+{
+  if (!options)
     return {};
-  return "{" + pure + "}";
+  return "{" + asDoxygenOptionPure(options);
 }
 
 #else

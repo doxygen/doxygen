@@ -4170,7 +4170,7 @@ namespace
 DString langFromOptions(const StringVector &optList)
 {
   if (optList.empty()) return {};
-  if (optList.size() == 1u && optList.at(0).find("compiler_explorer") == std::string::npos)
+  if (optList.size() == 1u && optList.at(0).find("ce") == std::string::npos)
   {
     auto lang = optList.at(0);
     if (lang.at(0)!='.') return "."+lang;

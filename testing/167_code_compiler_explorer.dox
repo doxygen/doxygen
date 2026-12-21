@@ -3,13 +3,13 @@
 // config: COMPILER_EXPLORER = YES
 // config: COMPILER_EXPLORER_PATH = $INPUTDIR
 /** \mainpage
- * \code{.py,compiler_explorer}
+ * \code{.py,ce}
  * # comment in Python
  * class Python:
  *   pass
  * \endcode
  *
- * \code{.cpp,compiler_explorer}
+ * \code{.cpp,ce}
  * // comment in a code block
  * #include <print>
  * int main() {
@@ -17,7 +17,7 @@
  * }
  * \endcode
  *
- * \code{.cpp,compiler_explorer=(link;simple_on_ce)}
+ * \code{.cpp,ce:link,ce_client_state:simple_on_ce}
  * // comment in a code block
  * #include <print>
  * int main() {
@@ -25,7 +25,7 @@
  * }
  * \endcode
  *
- * \code{.cpp,compiler_explorer=(iframe)}
+ * \code{.cpp,ce:iframe}
  * // comment in a code block
  * #include <print>
  * int main() {

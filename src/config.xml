@@ -2066,7 +2066,7 @@ to disable this feature.
     <option type='bool' id='COMPILER_EXPLORER' defval='0'>
       <docs>
         <![CDATA[
- If the \c COMPILER_EXPLORER tag is set to \c YES, the \c \\compiler_explorer options in the \c \\snippet, \c \\include, \c \\code 
+ If the \c COMPILER_EXPLORER tag is set to \c YES, the \c \\ce options in the \c \\snippet, \c \\include, \c \\code 
  and \c \\example commands are available.
 ]]>
       </docs>
@@ -2075,7 +2075,7 @@ to disable this feature.
       <docs>
         <![CDATA[
  The \c COMPILER_EXPLORER_PATH tag can be used to specify one or more
- directories that contain .json files for the "client state" to the \\compiler_explorer option in the \c \\snippet, \c \\include, \c \\code 
+ directories that contain .json files for the "client state" to the \\ce option in the \c \\snippet, \c \\include, \c \\code 
  and \c \\example commands.
 ]]>
       </docs>

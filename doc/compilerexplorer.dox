@@ -68,7 +68,7 @@ COMPILER_EXPLORER = YES
 Now you are set up for the simplest way to show your code on <em>Compiler Explorer</em>:
 
 \verbatim
- * \code{.cpp,compiler_explorer}
+ * \code{.cpp,ce}
  * // comment in a code block
  * #include <print>
  * int main() {
@@ -79,7 +79,7 @@ Now you are set up for the simplest way to show your code on <em>Compiler Explor
 
 will look like this:
 
- * \code{.cpp,compiler_explorer}
+ * \code{.cpp,ce}
  * // comment in a code block
  * #include <print>
  * int main() {
@@ -92,7 +92,7 @@ When you click on the <code>Run on Compiler Explorer</code> button, you see your
 \subsection simpleiframe Embedding \a Compiler Explorer directly in the \a HTML page
 
 \verbatim
- * \code{.cpp,compiler_explorer=iframe}
+ * \code{.cpp,ce:iframe}
  * // comment in a code block
  * #include <print>
  * int main() {
@@ -103,7 +103,7 @@ When you click on the <code>Run on Compiler Explorer</code> button, you see your
 
 will produce HTML code, which renders in the browser like this:
 
- * \code{.cpp,compiler_explorer=iframe}
+ * \code{.cpp,ce:iframe}
  * // comment in a code block
  * #include <print>
  * int main() {
@@ -118,7 +118,7 @@ So far our presented code was only dependent on the standard library. In real li
 Here we show an example from the [Any++](https://github.com/bitfactory-software/anyxx) library documentation.
 
 \verbatim
- * \code{.cpp,compiler_explorer}
+ * \code{.cpp,ce}
  * #include <bit_factory/anyxx.hpp>
  * #include <catch2/catch_test_macros.hpp>
  * #include <string>
@@ -174,11 +174,11 @@ COMPILER_EXPLORER_PATH = ../examples
 \endcode
 We can now specify the <em>CompilerExplorer Client State</em> for our code example:
 \verbatim
- * \code{.cpp,compiler_explorer=anyxx_ce.json}
+ * \code{.cpp,ce_client_state:anyxx_ce.json}
  * ...
 \endverbatim
 This is presented now with the well-known <em>Compiler Explorer</em> link:
- * \code{.cpp,compiler_explorer=anyxx_ce}
+ * \code{.cpp,ce_client_state:anyxx_ce}
  * #include <bit_factory/anyxx.hpp>
  * #include <catch2/catch_test_macros.hpp>
  * #include <string>
@@ -217,8 +217,8 @@ To counter this problem, \a Doxygen provides the \ref cmdexample, \ref cmdinclud
 - \ref cmdsnippet 
 commands.
  
-You can apply to these commands also the option <em>compiler_explorer[=param|'('param(';'param)*')']</em> to enable the <em>CompilerExplorer Bridge</em>. 
-If you use two `param`s, the first must be `iframe` or `link`, and the second the configuration file for the “Client State”;  
+You can apply to these commands also the options <em>[ce[:iframe|link]]</em> and <em>[ce_client_state:'file'[.json]]</em> to 
+enable the <em>CompilerExplorer Bridge</em>. 
 
 \htmlonly
 Return to the <a href="index.html">index</a>.

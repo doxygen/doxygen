@@ -11,7 +11,7 @@ class Test
     void example();
 };
 
-/** \example{compiler_explorer} example_test.cpp
+/** \example{ce} example_test.cpp
  *  \brief Brief description of the example.
  *
  *  Detailed description of the example.
