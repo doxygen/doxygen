@@ -15,6 +15,7 @@
 
 // own header
 #include "compilerexplorer.h"
+#ifdef BUILD_COMPILER_EXPLORER_BRIDGE
 
 #include "config.h"
 #include "fileinfo.h"
@@ -430,7 +431,6 @@ Params                   interpretOne(const std::string &value)
 
 Options CompilerExplorer::scanOptions(const std::string &input)
 {
-#ifdef BUILD_COMPILER_EXPLORER_BRIDGE
   if (!Config_getBool(COMPILER_EXPLORER))
     return {};
 
@@ -469,9 +469,6 @@ Options CompilerExplorer::scanOptions(const std::string &input)
     }
   }
   return { { Bridge::link, "compiler_explorer" } };
-#else
-  return {};
-#endif
 }
 
 Options CompilerExplorer::scanOptions(const StringVector &input)
@@ -488,3 +485,42 @@ DString CompilerExplorer::asDoxygenOption(const DString &pure)
     return {};
   return "{" + pure + "}";
 }
+
+#else
+
+using namespace CompilerExplorer;
+
+DString CompilerExplorer::urlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
+{
+  return {};
+}
+bool CompilerExplorer::canEmbed(const DString &clientStateTemplateName)
+{
+  return {};
+}
+DString CompilerExplorer::embedUrlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
+{
+  return {};
+}
+DString CompilerExplorer::linkHtml(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
+{
+  return {};
+}
+DString CompilerExplorer::linkIFrame(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
+{
+  return {};
+}
+Options CompilerExplorer::scanOptions(const std::string &input)
+{
+  return {};
+}
+Options CompilerExplorer::scanOptions(const StringVector &input)
+{
+  return {};
+}
+DString CompilerExplorer::asDoxygenOption(const DString &pure)
+{
+  return {};
+}
+
+#endif
