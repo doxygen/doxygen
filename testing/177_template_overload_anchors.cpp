@@ -1,9 +1,9 @@
 // objective: test that overloads that only differ in their template parameters get different anchors, see issue #9468
-// input: more_169_template_overload_anchors.h
+// input: more_177_template_overload_anchors.h
 // check: class_conv.xml
 // check: namespacens.xml
 
-#include "more_169_template_overload_anchors.h"
+#include "more_177_template_overload_anchors.h"
 
 /// A class template
 template <typename A>
