@@ -92,15 +92,14 @@ void CodeFragmentManager::Private::FragmentInfo::findBlockMarkers()
   // Sort the valid snippet blocks by line number, Look for blocks that appears twice,
   // where candidate has block id as key and the start and end line as value.
   // Store the key in marker.key
-  for (auto &kv : candidates)
+  for (auto &[key, marker] : candidates)
   {
-    auto &marker = kv.second;
     if (marker.lines.size()==2 && marker.lines[0]+1<=marker.lines[1]-1)
     {
-      marker.key = kv.first;
+      marker.key = key;
       int startLine = marker.lines[0];
       blocks[startLine] = marker;
-      blocksById["["+kv.first+"]"] = &blocks[startLine];
+      blocksById["["+key+"]"] = &blocks[startLine];
     }
   }
 

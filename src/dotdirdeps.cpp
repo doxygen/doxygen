@@ -361,10 +361,8 @@ void writeDotDirDepGraph(TextStream &t,const DirDef *dd,bool linkRelations)
 
   // add relations between all selected directories
   {
-    for (const auto &relationPair : dependencies)
+    for (const auto &[relation, directRelation] : dependencies)
     {
-      const auto &relation         = relationPair.first;
-      const bool directRelation    = relationPair.second;
       const auto &udir             = relation->destination();
       const auto &usedDir          = udir->dir();
       const bool destIsSibling     = std::find(std::begin(usedDirsDrawn), std::end(usedDirsDrawn), usedDir) != std::end(usedDirsDrawn);

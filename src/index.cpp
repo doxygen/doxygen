@@ -2382,25 +2382,25 @@ static void writeAlphabeticalClassList(OutputList &ol, ClassDef::CompoundType ct
   {
     ol.writeString("<div class=\"classindex\">\n");
     int counter=0;
-    for (const auto &cl : classesByLetter)
+    for (const auto &[letter, classes] : classesByLetter)
     {
       DString parity = (counter++%2)==0 ? "even" : "odd";
       ol.writeString("<dl class=\"classindex " + parity + "\">\n");
 
       // write character heading
       ol.writeString("<dt class=\"alphachar\">");
-      DString s = letterToLabel(cl.first);
+      DString s = letterToLabel(letter);
       ol.writeString("<a id=\"letter_");
       ol.writeString(s);
       ol.writeString("\" name=\"letter_");
       ol.writeString(s);
       ol.writeString("\">");
-      ol.writeString(cl.first);
+      ol.writeString(letter);
       ol.writeString("</a>");
       ol.writeString("</dt>\n");
 
       // write class links
-      for (const auto &cd : cl.second)
+      for (const auto &cd : classes)
       {
         ol.writeString("<dd>");
         DString namesp,cname;
@@ -2839,7 +2839,7 @@ static void writeMemberList(OutputList &ol,bool useSections,const std::string &p
   bool firstItem=true;
   const Index::MemberIndexList *mil = nullptr;
   std::string letter;
-  for (const auto &kv : memberIndexMap)
+  for (const auto &[kvLetter, kvList] : memberIndexMap)
   {
     if (!page.empty()) // specific page mode
     {
@@ -2852,8 +2852,8 @@ static void writeMemberList(OutputList &ol,bool useSections,const std::string &p
     }
     else // do all pages
     {
-      mil = &kv.second;
-      letter = kv.first;
+      mil = &kvList;
+      letter = kvLetter;
     }
     if (mil==nullptr || mil->empty()) continue;
     for (const auto &md : *mil)

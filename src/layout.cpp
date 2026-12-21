@@ -1634,11 +1634,11 @@ static void mergeNavTreeNodesRec(LayoutNavEntry *targetTree,LayoutNavEntry *sour
     // appear before these id in the target list. To do this find the lowest target index of all shared
     // ids that come after position i in the source list
     size_t minIdx = targetTree->children().size();
-    for (const auto &kv : sourceMap) // iterator over shared ids
+    for (const auto &[sharedId, sourceIdx] : sourceMap) // iterator over shared ids
     {
-      if (i < kv.second) // i appears before this shared id
+      if (i < sourceIdx) // i appears before this shared id
       {
-        size_t idx = targetMap[kv.first]; // get the corresponding index in the target list
+        size_t idx = targetMap[sharedId]; // get the corresponding index in the target list
         if (idx<minIdx) // update minimum
         {
           minIdx=idx;
@@ -1725,12 +1725,12 @@ static void mergeDocEntryLists(const DString &fileName,LayoutDocEntryList &targe
     // appear before these id in the target list. To do this find the lowest target index of all shared
     // ids that come after position i in the source list
     size_t minIdx = targetList.size();
-    for (const auto &kv : sourceMap) // iterator over shared ids
+    for (const auto &[sharedId, sourceIdx] : sourceMap) // iterator over shared ids
     {
-      if (i < kv.second) // i appears before this shared id
+      if (i < sourceIdx) // i appears before this shared id
       {
-        size_t idx = targetMap[kv.first]; // get the corresponding index in the target list
-        //printf("  evaluating %s->%zu min=%zu\n",qPrint(kv.first),idx,minIdx);
+        size_t idx = targetMap[sharedId]; // get the corresponding index in the target list
+        //printf("  evaluating %s->%zu min=%zu\n",qPrint(sharedId),idx,minIdx);
         if (idx<minIdx) // update minimum
         {
           minIdx=idx;
