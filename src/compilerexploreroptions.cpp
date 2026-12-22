@@ -123,7 +123,7 @@ DString CompilerExplorer::asDoxygenOption(const Options &options)
 {
   if (!options)
     return {};
-  return "{" + asDoxygenOptionPure(options);
+  return "{" + asDoxygenOptionPure(options) + "}";
 }
 
 #else

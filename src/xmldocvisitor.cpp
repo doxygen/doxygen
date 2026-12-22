@@ -420,10 +420,10 @@ void XmlDocVisitor::operator()(const DocInclude &inc)
          m_t << "<programlisting filename=\"" << inc.file() << "\">";
          FileInfo cfi( inc.file().str() );
          auto fd = createFileDef( cfi.dirPath(), cfi.fileName());
-        presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(), 
-          [langExt, &fd, &inc, this](OutputCodeList &ci)
-          { 
-            getCodeParser(inc.extension()).parseCode(m_ci,inc.context(),
+         presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(), 
+           [langExt, &fd, &inc, this](OutputCodeList &ci)
+           { 
+             getCodeParser(inc.extension()).parseCode(m_ci,inc.context(),
                                            inc.text(),
                                            langExt,
                                            inc.stripCodeComments(),

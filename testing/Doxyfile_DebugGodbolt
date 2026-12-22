@@ -12,9 +12,9 @@ EXTRACT_PRIVATE        = YES
 EXTRACT_STATIC         = YES
 
 # Ausgabeformate (nur HTML, kein LaTeX)
-GENERATE_HTML          = YES
+GENERATE_HTML          = NO
 GENERATE_LATEX         = NO
-GENERATE_XML           = NO
+GENERATE_XML           = YES
 
 # Rauschen reduzieren
 QUIET                  = YES
