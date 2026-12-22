@@ -8,8 +8,8 @@
  *  Some text.
  *  \include{ce} example_test.cpp
  *  More text.
- *  \include{lineno,ce:link;ce_client_state:simple_on_ce} example_test.cpp
+ *  \include{lineno,ce:link,ce_client_state:simple_on_ce} example_test.cpp
  *  Here is the same example with stripped comments
- *  \include{ce:link;ce_client_state:simple_on_ce,lineno,strip} example_test.cpp
+ *  \include{ce:link,ce_client_state:simple_on_ce,lineno,strip} example_test.cpp
  *  End.
  */
