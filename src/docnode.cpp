@@ -3325,8 +3325,17 @@ Token DocSimpleSect::parseXml()
 
     // parse the contents of the paragraph
     retval = par->parse();
+    if (par->empty() && par->attribs().empty())
+    {
+      children().pop_back();
+      if (!children().empty() && std::holds_alternative<DocPara>(children().back()))
+      {
+        std::get<DocPara>(children().back()).markLast();
+      }
+    }
     if (retval.is_any_of(TokenRetval::TK_NONE,TokenRetval::TK_EOF)) break;
-    if (retval.is(TokenRetval::RetVal_CloseXml))
+    if (retval.is(TokenRetval::RetVal_CloseXml) &&
+        Mappers::htmlTagMapper->map(parser()->context.token->name)!=HtmlTagType::XML_PARA)
     {
       retval = Token::make_RetVal_OK();
       break;
@@ -3501,20 +3510,6 @@ Token DocParamList::parseXml(const DString &paramName)
       m_paragraphs.pop_back();
       break;
     }
-    else // append the paragraph to the list
-    {
-      if (!m_paragraphs.empty())
-      {
-        m_paragraphs.get_last<DocPara>()->markLast(false);
-      }
-      bool markFirst = m_paragraphs.empty();
-      par = &std::get<DocPara>(m_paragraphs.back());
-      if (markFirst)
-      {
-        par->markFirst();
-      }
-      par->markLast();
-    }
 
     if (retval.is_any_of(TokenRetval::TK_NONE,TokenRetval::TK_EOF)) break;
 
@@ -3522,6 +3517,12 @@ Token DocParamList::parseXml(const DString &paramName)
            Mappers::htmlTagMapper->map(parser()->context.token->name)!=HtmlTagType::XML_PARAM &&
            Mappers::htmlTagMapper->map(parser()->context.token->name)!=HtmlTagType::XML_TYPEPARAM &&
            Mappers::htmlTagMapper->map(parser()->context.token->name)!=HtmlTagType::XML_EXCEPTION);
+
+  if (!m_paragraphs.empty())
+  {
+    std::get<DocPara>(m_paragraphs.front()).markFirst();
+    m_paragraphs.get_last<DocPara>()->markLast();
+  }
 
   if (retval.is_any_of(TokenRetval::TK_NONE,TokenRetval::TK_EOF)) /* premature end of comment block */
   {
