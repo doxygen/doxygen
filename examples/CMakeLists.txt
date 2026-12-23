@@ -102,13 +102,8 @@ foreach (f_inp  ${BASIC_EXAMPLES})
     endif()
 endforeach()
 
-add_custom_target(examples_files
-  DEPENDS ${OUT_EXAMPLE_FILES}
-  WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/examples
-)
-
 add_custom_target(examples
-  DEPENDS examples_files
+  DEPENDS ${OUT_EXAMPLE_FILES}
                 ${EXAMPLES_RES}
                 ${DIAGRAM_EXAMPLE}
         WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/examples

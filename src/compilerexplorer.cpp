@@ -282,7 +282,34 @@ std::string buildEmbedUrlFromClientState(const json &clientState)
                         //
                         {
                           //
-                          { "g", json::array({
+                          { "k", 50 },  //
+                          { "l", "4" }, //
+                          { "n", "0" }, //
+                          { "o", "" },  //
+                          { "s", 0 },   //
+                          { "t", "0" }  //
+                        },              //
+                        {
+                          //
+                          { "k", 50 },  //
+                          { "l", "4" }, //
+                          { "m", 100 }, //
+                          { "n", "0" }, //
+                          { "o", "" },  //
+                          { "s", 0 },   //
+                          { "t", "0" }  //
+                        } //
+                      }) },  //
+               { "l", "2" }, //
+               { "n", "0" }, //
+               { "o", "" },  //
+               { "t", "0" }  //
+             } //
+           }) },     //
+    { "version", 4 } //
+  }; //
+
+  json glState_low0 = json::array({
                                    //
                                    {
                                      //
@@ -300,17 +327,8 @@ std::string buildEmbedUrlFromClientState(const json &clientState)
                                      { "o", "C++ source #" + std::to_string(sessionId) }, //
                                      { "t", "0" }                                         //
                                    } //
-                                 }) },  //
-                          { "k", 50 },  //
-                          { "l", "4" }, //
-                          { "n", "0" }, //
-                          { "o", "" },  //
-                          { "s", 0 },   //
-                          { "t", "0" }  //
-                        },              //
-                        {
-                          //
-                          { "g", json::array({
+                                 });
+  json glState_low1 = json::array({
                                    //
                                    {
                                      //
@@ -338,26 +356,12 @@ std::string buildEmbedUrlFromClientState(const json &clientState)
                                      { "o", "Executor " + compilerId },                       //
                                      { "t", "0" }                                             //
                                    } //
-                                 }) },  //
-                          { "k", 50 },  //
-                          { "l", "4" }, //
-                          { "m", 100 }, //
-                          { "n", "0" }, //
-                          { "o", "" },  //
-                          { "s", 0 },   //
-                          { "t", "0" }  //
-                        } //
-                      }) },  //
-               { "l", "2" }, //
-               { "n", "0" }, //
-               { "o", "" },  //
-               { "t", "0" }  //
-             } //
-           }) },     //
-    { "version", 4 } //
-  }; //
+                                 });
 
   glState["hideEditorToolbars"] = true;
+
+  glState["g"][0]["g"][0]["g"] = glState_low0;
+  glState["g"][0]["g"][1]["g"] = glState_low1;
 
   std::string risonBody         = toRison(glState);
   if (risonBody.size() >= 2 && risonBody.front() == '(' && risonBody.back() == ')')

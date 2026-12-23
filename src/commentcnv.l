@@ -1705,7 +1705,7 @@ static bool parseIncludeOptions(yyscan_t yyscanner,std::string_view s)
       break;
     }
   }
- 
+
   if (isDoc)
   {
     yyextra->replacements.clear();
