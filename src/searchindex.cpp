@@ -317,11 +317,11 @@ void SearchIndex::write(const DString &fileName)
     }
   }
   std::vector<size_t> urlOffsets(m_urls.size());
-  for (const auto &udi : m_urls)
+  for (const auto &[idx, url] : m_urls)
   {
-    urlOffsets[udi.first]=size;
-    size+=udi.second.name.length()+1+
-          udi.second.url.length()+1;
+    urlOffsets[idx]=size;
+    size+=url.name.length()+1+
+          url.url.length()+1;
   }
 
   //printf("Total size %x bytes (word=%x stats=%x urls=%x)\n",size,wordsOffset,statsOffset,urlsOffset);

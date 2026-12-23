@@ -1679,8 +1679,9 @@ DString SymbolResolver::Private::substTypedef(
     auto it = g_substMap.find(key);
     if (it!=g_substMap.end())
     {
-      if (pTypeDef) *pTypeDef = it->second.second;
-      return it->second.first;
+      const auto &[substName, substTypeDef] = it->second;
+      if (pTypeDef) *pTypeDef = substTypeDef;
+      return substName;
     }
   }
 
@@ -1864,12 +1865,11 @@ void SymbolResolver::clearTypeLookupCache(SymbolResolver::ClearScope scope)
     case ClearScope::Unresolved:
       {
         StringVector elementsToRemove;
-        for (const auto &ci : cache)
+        for (const auto &[key, li] : cache)
         {
-          const LookupInfo &li = ci.second;
           if (li.definition==nullptr && li.typeDef==nullptr)
           {
-            elementsToRemove.push_back(ci.first);
+            elementsToRemove.push_back(key);
           }
         }
         for (const auto &k : elementsToRemove)
@@ -1881,12 +1881,11 @@ void SymbolResolver::clearTypeLookupCache(SymbolResolver::ClearScope scope)
     case ClearScope::Classes:
       {
         StringVector elementsToRemove;
-        for (const auto &ci : cache)
+        for (const auto &[key, li] : cache)
         {
-          const LookupInfo &li = ci.second;
           if (li.definition)
           {
-            elementsToRemove.push_back(ci.first);
+            elementsToRemove.push_back(key);
           }
         }
         for (const auto &k : elementsToRemove)

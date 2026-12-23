@@ -298,9 +298,9 @@ static void addElement(yyscan_t yyscanner)
     if (yy_flex_debug)
     {
       fprintf(stderr,"%d: startElement(%s,attr=[",yyextra->lineNr,yyextra->name.data());
-      for (auto attr : yyextra->attrs)
+      for (const auto &[name, value] : yyextra->attrs)
       {
-        fprintf(stderr,"%s='%s' ",attr.first.c_str(),attr.second.c_str());
+        fprintf(stderr,"%s='%s' ",name.c_str(),value.c_str());
       }
       fprintf(stderr,"])\n");
     }

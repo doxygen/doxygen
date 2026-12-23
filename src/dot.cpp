@@ -111,9 +111,9 @@ DotFilePatcher *DotManager::createFilePatcher(const DString &fileName)
 
   if (patcher != m_filePatchers.end()) return &(patcher->second);
 
-  auto rv = m_filePatchers.emplace(fileName.str(), fileName);
-  ASSERT(rv.second);
-  return &(rv.first->second);
+  auto [it, inserted] = m_filePatchers.emplace(fileName.str(), fileName);
+  ASSERT(inserted);
+  return &(it->second);
 }
 
 bool DotManager::run()
