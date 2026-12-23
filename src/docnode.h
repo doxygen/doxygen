@@ -32,7 +32,7 @@
 #include "construct.h"
 #include "doctokenizer.h"
 #include "cite.h"
-#include "compilerexplorer.h"
+#include "compilerexploreroptions.h"
 
 class MemberDef;
 class Definition;

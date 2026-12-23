@@ -231,7 +231,8 @@ add_library(doxymain STATIC
     classdef.cpp
     classlist.cpp
     cmdmapper.cpp
-    compilerexplorer.cpp
+    compilerexplorerbridge.cpp
+    compilerexploreroptions.cpp
     codefragment.cpp
     conceptdef.cpp
     condparser.cpp

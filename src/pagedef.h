@@ -18,6 +18,8 @@
 
 #include "definition.h"
 
+#include "compilerexploreroptions.h"
+
 class OutputList;
 class PageLinkedRefMap;
 class TagInfo;
@@ -49,7 +51,7 @@ class PageDef : public DefinitionMutable, public Definition
     virtual void setPageScope(Definition *) = 0;
     virtual Definition *getPageScope() const = 0;
     virtual bool showLineNo() const = 0;
-    virtual DString getCompilerExplorer() const = 0;
+    virtual CompilerExplorer::Options getCompilerExplorer() const = 0;
 
     virtual void writeDocumentation(OutputList &) = 0;
     virtual void writeTagFile(TextStream &) = 0;
@@ -61,7 +63,8 @@ class PageDef : public DefinitionMutable, public Definition
 
 };
 
-std::unique_ptr<PageDef> createPageDef(const DString &f,int l,const DString &n,const DString &d,const DString &t, const DString &compiler_explorer={});
+std::unique_ptr<PageDef> createPageDef(const DString &f,int l,const DString &n,const DString &d,const DString &t,
+                                       const CompilerExplorer::Options &compiler_explorer={});
 
 // ----------------------
 

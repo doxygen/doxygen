@@ -10499,18 +10499,18 @@ static void generateExampleDocs()
     endTitle(*g_outputList,n,DString());
     g_outputList->startContents();
     DString lineNoOptStr;
-    if (pd->showLineNo() || !pd->getCompilerExplorer().empty())
+    if (pd->showLineNo() || pd->getCompilerExplorer())
     {
       lineNoOptStr="{";
       if (pd->showLineNo())
       {
         lineNoOptStr+="lineno";
       }
-      if (!pd->getCompilerExplorer().empty())
+      if (pd->getCompilerExplorer())
       {
         if (lineNoOptStr.size() > 1u)
           lineNoOptStr+=",";
-        lineNoOptStr+=pd->getCompilerExplorer();
+        lineNoOptStr+=asDoxygenOptionPure(pd->getCompilerExplorer());
       }
       lineNoOptStr+="}";
     }

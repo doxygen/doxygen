@@ -18,7 +18,7 @@
 
 #include "docnode.h"
 #include "dstring.h"
-#include "compilerexplorer.h"
+#include "compilerexploreroptions.h"
 
 class OutputCodeList;
 class TextStream;

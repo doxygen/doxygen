@@ -6,10 +6,10 @@
 
 /** \mainpage
  *  Some text.
- *  \include{compiler_explorer} example_test.cpp
+ *  \include{ce} example_test.cpp
  *  More text.
- *  \include{lineno,compiler_explorer=(link;simple_on_ce)} example_test.cpp
+ *  \include{lineno,ce:link,ce_client_state:simple_on_ce} example_test.cpp
  *  Here is the same example with stripped comments
- *  \include{compiler_explorer=(link;simple_on_ce),lineno,strip} example_test.cpp
+ *  \include{ce:link,ce_client_state:simple_on_ce,lineno,strip} example_test.cpp
  *  End.
  */

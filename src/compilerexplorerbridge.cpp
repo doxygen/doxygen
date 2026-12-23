@@ -14,12 +14,11 @@
  */
 
 // own header
-#include "compilerexplorer.h"
+#include "compilerexplorerbridge.h"
 #ifdef BUILD_COMPILER_EXPLORER_BRIDGE
 
-#include "config.h"
 #include "fileinfo.h"
-#include "stringutil.h"
+#include "config.h"
 #include "util.h"
 
 #include <base64.h>
@@ -415,81 +414,6 @@ DString CompilerExplorer::linkIFrame(const DString &clientStateTemplateName, con
          R"html("></iframe>)html";
 }
 
-namespace
-{
-
-static const std::string iframe = "iframe";
-static const std::string link   = "link";
-
-Params                   interpretOne(const std::string &value)
-{
-  if (value == iframe)
-    return { Bridge::iframe, "compiler_explorer" };
-  else if (value == link)
-    return { Bridge::link, "compiler_explorer" };
-  else
-    return { Bridge::link, value };
-}
-
-} // namespace
-
-Options CompilerExplorer::scanOptions(const std::string &input)
-{
-  if (!Config_getBool(COMPILER_EXPLORER))
-    return {};
-
-  std::string_view prefix = "compiler_explorer";
-
-  auto             start  = input.find(prefix);
-  if (start == std::string::npos)
-    return {};
-  auto rest = input.substr(start + prefix.size());
-  if (!rest.empty() && rest[0] == '=')
-  {
-    rest = rest.substr(1);
-    if (rest.empty())
-      return {};
-    if (rest[0] == '(' && input.back() == ')')
-    {
-      std::string        inner = rest.substr(1, rest.size() - 2);
-      std::istringstream parser(inner);
-      std::string        bridgeOpt;
-      std::string        clientState;
-      if (std::getline(parser, bridgeOpt, ';'))
-      {
-        if (std::getline(parser, clientState) && !bridgeOpt.empty() && !clientState.empty())
-          return { { bridgeOpt == iframe ? Bridge::iframe : Bridge::link, clientState } };
-        if (!bridgeOpt.empty() && parser.eof())
-          return interpretOne(bridgeOpt);
-      }
-    }
-    else
-    {
-      std::string        value;
-      std::istringstream parser(rest);
-      std::getline(parser, value);
-      if (!value.empty())
-        return interpretOne(value);
-    }
-  }
-  return { { Bridge::link, "compiler_explorer" } };
-}
-
-Options CompilerExplorer::scanOptions(const StringVector &input)
-{
-  for (const auto &opt : input)
-    if (auto found = scanOptions(std::string{ stripWhiteSpace(opt) }))
-      return found;
-  return {};
-}
-
-DString CompilerExplorer::asDoxygenOption(const DString &pure)
-{
-  if (pure.empty())
-    return {};
-  return "{" + pure + "}";
-}
-
 #else
 
 using namespace CompilerExplorer;
@@ -511,18 +435,6 @@ DString CompilerExplorer::linkHtml(const DString &clientStateTemplateName, const
   return {};
 }
 DString CompilerExplorer::linkIFrame(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
-{
-  return {};
-}
-Options CompilerExplorer::scanOptions(const std::string &input)
-{
-  return {};
-}
-Options CompilerExplorer::scanOptions(const StringVector &input)
-{
-  return {};
-}
-DString CompilerExplorer::asDoxygenOption(const DString &pure)
 {
   return {};
 }
