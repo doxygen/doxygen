@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_paragraph_example" kind="struct" language="C++" prot="public">
+    <compoundname>ParagraphExample</compoundname>
+    <includes refid="164__xml__doc__paragraphs_8h" local="no">164_xml_doc_paragraphs.h</includes>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="struct_paragraph_example_1a452f0a92af7bc75537c66a3db5c20ce3" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int ParagraphExample::read</definition>
+        <argsstring>(int value)</argsstring>
+        <name>read</name>
+        <qualifiedname>ParagraphExample::read</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>value</declname>
+        </param>
+        <briefdescription>
+          <para>Returns the value. </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <parameterlist kind="param">
+              <parameteritem>
+                <parameternamelist>
+                  <parametername>value</parametername>
+                </parameternamelist>
+                <parameterdescription>
+                  <para>First parameter paragraph.</para>
+                  <para>Second parameter paragraph.</para>
+                </parameterdescription>
+              </parameteritem>
+            </parameterlist>
+            <simplesect kind="return">
+              <para>First return paragraph.</para>
+              <para>Second return paragraph.</para>
+            </simplesect>
+          </para>
+          <para>Outside the return description.</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_xml_doc_paragraphs.h" line="11" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_paragraph_example_1a07f1f41c4f3ee0dd489e75d6696765c6" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int ParagraphExample::readSingle</definition>
+        <argsstring>(int value)</argsstring>
+        <name>readSingle</name>
+        <qualifiedname>ParagraphExample::readSingle</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>value</declname>
+        </param>
+        <briefdescription>
+          <para>Returns another value. </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <parameterlist kind="param">
+              <parameteritem>
+                <parameternamelist>
+                  <parametername>value</parametername>
+                </parameternamelist>
+                <parameterdescription>
+                  <para>One parameter paragraph.</para>
+                </parameterdescription>
+              </parameteritem>
+            </parameterlist>
+            <simplesect kind="return">
+              <para>One return paragraph.</para>
+            </simplesect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="164_xml_doc_paragraphs.h" line="16" column="7"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Demonstrates XML paragraphs. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="164_xml_doc_paragraphs.h" line="5" column="1" bodyfile="164_xml_doc_paragraphs.h" bodystart="6" bodyend="17"/>
+    <listofallmembers>
+      <member refid="struct_paragraph_example_1a452f0a92af7bc75537c66a3db5c20ce3" prot="public" virt="non-virtual">
+        <scope>ParagraphExample</scope>
+        <name>read</name>
+      </member>
+      <member refid="struct_paragraph_example_1a07f1f41c4f3ee0dd489e75d6696765c6" prot="public" virt="non-virtual">
+        <scope>ParagraphExample</scope>
+        <name>readSingle</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
