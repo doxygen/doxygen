@@ -2423,8 +2423,7 @@ void filterLatexString(TextStream &t,const DString &str,
                    }
                    break;
         case '*':  processEntity(t,pdfHyperlinks,"$\\ast$","*");    break;
-        case '_':  if (!insideTabbing && *p) t << "\\+";
-                   t << "\\_";
+        case '_':  t << "\\_";
                    if (!insideTabbing && *p) t << "\\+";
                    break;
         case '{':  t << "\\{";           break;
@@ -2470,7 +2469,7 @@ void filterLatexString(TextStream &t,const DString &str,
         default:
                    //if (!insideTabbing && forceBreaks && c!=' ' && *p!=' ')
                    if (!insideTabbing &&
-                       ((c>='A' && c<='Z' && pc!=' ' && !(pc>='A' && pc <= 'Z') && pc!='\0' && *p) || (pc=='.' && isId(c)))
+                       ((c>='A' && c<='Z' && pc!=' ' && pc!='_' && !(pc>='A' && pc <= 'Z') && pc!='\0' && *p) || (pc=='.' && isId(c)))
                       )
                    {
                      t << "\\+";

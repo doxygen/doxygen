@@ -83,3 +83,7 @@ There is also a CMakeLists.txt, which can be used from the build directory
 to run all tests by simply invoking 'make tests', to use the specific options use
 the flag TEST_FLAGS with make
   e.g. make tests TEST_FLAGS="--id=5 --id=10 --pdf --xhtml"
+
+The PDF table-wrapping regression test additionally requires pdflatex,
+the LaTeX packages used by Doxygen, and pdftotext. Run it with:
+  python testing/test_latex_table_width.py --doxygen /path/to/doxygen

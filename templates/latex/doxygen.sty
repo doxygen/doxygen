@@ -54,15 +54,36 @@
 
 \ExplSyntaxOn
 \dim_new:N \doxytablewidth
+\int_new:N \l__doxy_table_measure_level_int
+\cs_new_eq:NN \__doxy_tblr_build_whole: \__tblr_build_whole:
+\cs_if_exist:NTF \gTblrLevelInt
+  { \cs_new_eq:NN \g__doxy_tblr_level_int \gTblrLevelInt }
+  { \cs_new_eq:NN \g__doxy_tblr_level_int \g_tblr_level_int }
 \NewDocumentCommand \doxycalculatetablewidth {}
   {
+    \int_set:Nn \l__doxy_table_measure_level_int { \g__doxy_tblr_level_int + 1 }
+    % Build nested tables normally so their widths contribute to the measurement.
     \cs_set_protected:Nn \__tblr_build_whole:
       {
-        \__tblr_get_table_width:
-        \dim_gset:Nn \doxytablewidth { \tablewidth }
+        \int_compare:nNnTF { \g__doxy_tblr_level_int } = { \l__doxy_table_measure_level_int }
+          {
+            \__tblr_get_table_width:
+            \dim_gset:Nn \doxytablewidth { \tablewidth }
+          }
+          { \__doxy_tblr_build_whole: }
       }
   }
 \ExplSyntaxOff
+
+\newcommand{\DoxySetTableWidth}[1]{%
+  % Exceed tabularray's 0.1pt adjustment threshold and allow for rounding.
+  \dimen@=\dimexpr\doxytablewidth+0.1pt+#1sp\relax
+  \ifdim\dimen@>\linewidth \dimen@=\linewidth \fi
+  \edef\DoxyTableWidth{\the\dimen@}%
+}
+
+% Keep break opportunities without a marker that can force a premature break.
+\newcommand{\DoxyUnmarkedBreaks}{\def\+{\discretionary{}{}{}}}
 
 \RequirePackage{fancyvrb}
 \RequirePackage{tabularx}
@@ -433,10 +454,9 @@
 % - #1: number of columns
 % - #2: table caption (can be empty)
 % - #3: label to refer to the table (can be empty)
-% - #4: 1=table contains spans or nested tables, 0=otherwise
-% - #5: 1=table has a heading row, 0=no heading row
-% - #6: body of the table (part between start{DoxyTable}..\end{DoxyTable}
-\NewDocumentEnvironment{DoxyTable}{m +m m m m +b}{%
+% - #4: number of heading rows (0=none)
+% - #5: body of the table (part between start{DoxyTable}..\end{DoxyTable}
+\NewDocumentEnvironment{DoxyTable}{m +m m m +b}{%
 \par%
 \def\hascaption{#2}%
 \def\haslabel{#3}%
@@ -450,10 +470,11 @@
   \fi%
 \fi%
 \begingroup
+\DoxyUnmarkedBreaks
 \doxycalculatetablewidth
-\sbox0{% first render the table in a savebox to calculate the width of the table which will be stored in \doxytablewidth
+\sbox0{% first render the table in a savebox to calculate its natural width
 \begin{tblr}{hlines,vlines,measure=vbox,colspec={*{#1}{l}}}%
-#6
+#5
 \end{tblr}%
 }% end of sbox0
 \endgroup
@@ -462,28 +483,19 @@
 \begin{longtblr}{hlines,vlines,% automatically set horizontal and vertical cell lines
                  measure=vbox,% needed to allow nested lists and tables
                  colspec={*{#1}{X[-1]}},% set column type for all columns
-                 rowhead=#5} % set which row is the header (0=disable, 1=enable)
-#6
+                 rowhead=#4} % set the number of header rows
+#5
 \end{longtblr}%
-\else% use columns sized to the natural table width
-\ifnum#4>0
-  % let tabularray recalculate widths for spans and nested content
-  \begin{longtblr}{hlines,vlines,% automatically set horizontal and vertical cell lines
-                   measure=vbox,% needed to allow nested lists and tables
-                   colspec={*{#1}{l}},% set column type for all columns
-                   rowhead=#5} % set which row is the header (0=disable, 1=enable)
-  #6
-  \end{longtblr}%
 \else
-  % simple tables can use the measured width to avoid spurious discretionary breaks
+  \DoxySetTableWidth{#1}%
+  \DoxyUnmarkedBreaks
   \begin{longtblr}{hlines,vlines,% automatically set horizontal and vertical cell lines
-                   width=\doxytablewidth,% retain the measured table width
+                   width=\DoxyTableWidth,%
                    measure=vbox,% needed to allow nested lists and tables
-                   colspec={*{#1}{X[-1,l]}},% preserve natural relative column widths
-                   rowhead=#5} % set which row is the header (0=disable, 1=enable)
-  #6
+                   colspec={*{#1}{X[-1,l]}},% preserve natural widths where possible
+                   rowhead=#4} % set the number of header rows
+  #5
   \end{longtblr}%
-\fi
 \fi%
 }{% no end marker needed anymore
 }%
@@ -494,8 +506,9 @@
 % - #2: 1=table has a heading row, 0=no heading row
 \NewDocumentEnvironment{DoxyTableNested}{m m +b}{%
 \begingroup
+\DoxyUnmarkedBreaks
 \doxycalculatetablewidth
-\sbox0{% first render the table in a savebox to calculate the width of the table which will be stored in \doxytablewidth
+\sbox0{% first render the table in a savebox to calculate its natural width
 \begin{tblr}{hlines,vlines,measure=vbox,colspec={*{#1}{l}}}%
 #3
 \end{tblr}%
@@ -509,11 +522,14 @@
                  rowhead=#2} % set which row is the header (0=disable, 1=enable)
 #3
 \end{tblr}%
-\else% use fixed left aligned columns
+\else% use flexible left aligned columns
 % now render the table for real
+\DoxySetTableWidth{#1}%
+\DoxyUnmarkedBreaks
 \begin{tblr}{hlines,vlines,% automatically set horizontal and vertical cell lines
+                 width=\DoxyTableWidth,%
                  measure=vbox,% needed to allow nested lists and tables
-                 colspec={*{#1}{l}},% set column type for all columns
+                 colspec={*{#1}{X[-1,l]}},% set column type for all columns
                  rowhead=#2} % set which row is the header (0=disable, 1=enable)
 #3
 \end{tblr}%
@@ -528,10 +544,12 @@
 % #3: Title of the table e.g. Params, Enumerator
 % #4: Body
 \NewDocumentCommand{\DoxyParamTable}{m m +m +m}{%
+  \begingroup
   \SetTblrOuter[longtblr]{theme=DoxyTableBareTheme,entry=none}% set table caption and label
   \begingroup
+  \DoxyUnmarkedBreaks
   \doxycalculatetablewidth
-  \sbox0{% render table off-screen first to capture its width in \doxytablewidth
+  \sbox0{%
     \begin{tblr}{measure=vbox,colspec={*{#1}{|l}|}}%
     \SetCell[c=#1]{l} \tf{#3} \\[1ex]%
     \hline%
@@ -539,20 +557,24 @@
     \end{tblr}%
   }%
   \endgroup
-  \ifdim\doxytablewidth>\linewidth% use flexible columns
-    \edef\DoxyTableColSpec{#2X[-1]}%
-  \else%
-    \edef\DoxyTableColSpec{#2l}%
-  \fi%
+  \ifdim\doxytablewidth>\linewidth
+    \edef\DoxyTableWidth{\the\linewidth}%
+  \else
+    \DoxySetTableWidth{#1}%
+    \DoxyUnmarkedBreaks
+  \fi
+  \edef\DoxyTableColSpec{#2X[-1,l]}%
   \expanded{\noexpand\begin{longtblr}[l,theme=DoxyTableBareTheme]%
           {vline{1-Z}={2-Z}{solid},%    show vertical lines for all rows except the first
+           width=\DoxyTableWidth,%
            measure=vbox,%               needed to allow nested lists and tables
-           colspec=\DoxyTableColSpec}}% set column type for all columns
+           colspec={\DoxyTableColSpec}}}% set column type for all columns
   \SetCell[c=#1]{l} \tf{#3} \\\nopagebreak%
   \hline\nopagebreak%
   #4
   \end{longtblr}%
   \par\addvspace{6pt}%
+  \endgroup
 }
 
 
@@ -560,12 +582,12 @@
 \NewDocumentEnvironment{DoxyParams}{O{0} m +b}{%
   \par
   \ifnum#1>1
-    \DoxyParamTable{4}{lll}{#2}{#3}
+    \DoxyParamTable{4}{X[-1,l]X[-1,l]X[-1,l]}{#2}{#3}
   \else
     \ifnum#1>0
-      \DoxyParamTable{3}{ll}{#2}{#3}
+      \DoxyParamTable{3}{X[-1,l]X[-1,l]}{#2}{#3}
     \else
-      \DoxyParamTable{2}{l}{#2}{#3}
+      \DoxyParamTable{2}{X[-1,l]}{#2}{#3}
     \fi
   \fi
 }{}
@@ -574,7 +596,7 @@
 % Used for fields of simple structs
 \NewDocumentEnvironment{DoxyFields}{m +b}{%
   \par
-  \DoxyParamTable{3}{rl}{#1}{#2}
+  \DoxyParamTable{3}{X[-1,r]X[-1,l]}{#1}{#2}
 }{}
 
 
@@ -582,9 +604,9 @@
 \NewDocumentEnvironment{DoxyEnumFields}{O{2} m +b}{%
   \par
   \ifnum#1>2
-    \DoxyParamTable{3}{lr}{#2}{#3}
+    \DoxyParamTable{3}{X[-1,l]X[-1,r]}{#2}{#3}
   \else
-    \DoxyParamTable{2}{l}{#2}{#3}
+    \DoxyParamTable{2}{X[-1,l]}{#2}{#3}
   \fi
 }{}
 
@@ -601,19 +623,19 @@
 % Used by return value lists
 \NewDocumentEnvironment{DoxyRetVals}{m +b}{%
   \par
-  \DoxyParamTable{2}{r}{#1}{#2}
+  \DoxyParamTable{2}{X[-1,r]}{#1}{#2}
 }{}
 
 % Used by exception lists
 \NewDocumentEnvironment{DoxyExceptions}{m +b}{%
   \par
-  \DoxyParamTable{2}{r}{#1}{#2}
+  \DoxyParamTable{2}{X[-1,r]}{#1}{#2}
 }{}
 
 % Used by template parameter lists
 \NewDocumentEnvironment{DoxyTemplParams}{m +b}{%
   \par
-  \DoxyParamTable{2}{r}{#1}{#2}
+  \DoxyParamTable{2}{X[-1,r]}{#1}{#2}
 }{}
 
 % Used for member lists
