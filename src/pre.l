@@ -2184,10 +2184,10 @@ CondLine>{B}*{CMD}doxyconfig{B}+{DOXYCFG} {
                                             // move the local macros definitions for in this file to the translation unit context
                                             for (const auto &kv : yyextra->localDefines)
                                             {
-                                              auto pair = yyextra->contextDefines.insert(kv);
-                                              if (!pair.second) // define already in context -> replace with local version
+                                              auto [it, inserted] = yyextra->contextDefines.insert(kv);
+                                              if (!inserted) // define already in context -> replace with local version
                                               {
-                                                yyextra->contextDefines.erase(pair.first);
+                                                yyextra->contextDefines.erase(it);
                                                 yyextra->contextDefines.insert(kv);
                                               }
                                             }
@@ -3505,12 +3505,12 @@ static DString removeIdsAndMarkers(const DString &s)
         while (*q==' ' || *q=='\t') q++;
         if (*q=='(')
         {
-          auto r = process_cast_or_sizeof(q+1);
-          //printf("sizeof:\nin:  %s\nout: %zu%s\n--> sizeof=%zu\n",p,r.second,r.first,r.second);
-          if (r.first)
+          auto [end, size] = process_cast_or_sizeof(q+1);
+          //printf("sizeof:\nin:  %s\nout: %zu%s\n--> sizeof=%zu\n",p,size,end,size);
+          if (end)
           {
-            result+=DString().setNum(r.second);
-            p=r.first;
+            result+=DString().setNum(size);
+            p=end;
             continue;
           }
         }

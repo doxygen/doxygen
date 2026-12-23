@@ -2685,14 +2685,14 @@ static bool endScope(yyscan_t yyscanner,Entry *scope, bool isGlobalRoot)
   if (scope->section.isFunction())
   {
     // iterate all symbol yyextra->modifiers of the scope
-    for (const auto &kv : mdfsMap)
+    for (const auto &[name, modifiers] : mdfsMap)
     {
       //cout<<it.key()<<": "<<qPrint(it)<<endl;
-      Argument *arg = findArgument(scope, kv.first);
+      Argument *arg = findArgument(scope, name);
 
       if (arg)
       {
-        applyModifiers(arg, kv.second);
+        applyModifiers(arg, modifiers);
       }
     }
 

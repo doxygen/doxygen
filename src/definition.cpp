@@ -1796,12 +1796,12 @@ void DefinitionImpl::mergeReferences(const Definition *other)
   const DefinitionImpl *defImpl = other->toDefinitionImpl_();
   if (defImpl)
   {
-    for (const auto &kv : defImpl->p->sourceRefsDict)
+    for (const auto &[name, md] : defImpl->p->sourceRefsDict)
     {
-      auto it = p->sourceRefsDict.find(kv.first);
+      auto it = p->sourceRefsDict.find(name);
       if (it == p->sourceRefsDict.end())
       {
-        p->sourceRefsDict.insert(kv);
+        p->sourceRefsDict.emplace(name,md);
       }
     }
   }
@@ -1812,12 +1812,12 @@ void DefinitionImpl::mergeReferencedBy(const Definition *other)
   const DefinitionImpl *defImpl = other->toDefinitionImpl_();
   if (defImpl)
   {
-    for (const auto &kv : defImpl->p->sourceRefByDict)
+    for (const auto &[name, md] : defImpl->p->sourceRefByDict)
     {
-      auto it = p->sourceRefByDict.find(kv.first);
+      auto it = p->sourceRefByDict.find(name);
       if (it == p->sourceRefByDict.end())
       {
-        p->sourceRefByDict.emplace(kv.first,kv.second);
+        p->sourceRefByDict.emplace(name,md);
       }
     }
   }

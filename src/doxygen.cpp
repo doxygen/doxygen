@@ -5064,8 +5064,8 @@ static void findTemplateInstanceRelation(const Entry *root,
 
       // search for new template instances caused by base classes of
       // instanceClass
-      auto it_pair = g_classEntries.equal_range(templateClass->name().str());
-      for (auto it=it_pair.first ; it!=it_pair.second ; ++it)
+      auto [first, last] = g_classEntries.equal_range(templateClass->name().str());
+      for (auto it=first ; it!=last ; ++it)
       {
         const Entry *templateRoot = it->second;
         AUTO_TRACE_ADD("template root found '{}' templSpec='{}'",templateRoot->name,templSpec);
