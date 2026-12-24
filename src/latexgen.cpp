@@ -2666,7 +2666,7 @@ void latexWriteIndexItem(TextStream &m_t,const DString &s1,const DString &s2)
       m_t << latexEscapeIndexChars(s2);
       m_t << "}";
     }
-    m_t << "}\n";
+    m_t << "}%\n";
   }
 }
 
