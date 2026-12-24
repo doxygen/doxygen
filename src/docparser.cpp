@@ -1438,9 +1438,12 @@ void DocParser::handleRef(DocNodeVariant *parent, DocNodeList &children, char cm
         tok.to_string(),cmdChar,saveCmdName);
     return;
   }
-  children.append<DocRef>(this,parent,
-                            context.token->name,
-                            context.context);
+  DString target = context.token->name;
+  if (saveCmdName=="subpage" || Portable::isAbsolutePath(target))
+  {
+    if (PageDef *page = resolvePage(target,context.fileName)) target = page->name();
+  }
+  children.append<DocRef>(this,parent,target,context.context);
   children.get_last<DocRef>()->parse(cmdChar,saveCmdName);
 }
 

@@ -10290,7 +10290,7 @@ static void computePageRelations(Entry *root)
     {
       for (const BaseInfo &bi : root->extends)
       {
-        PageDef *subPd = Doxygen::pageLinkedMap->find(bi.name);
+        PageDef *subPd = resolvePage(bi.name,root->docFile);
         if (pd==subPd)
         {
          term("page defined {} with label {} is a direct "

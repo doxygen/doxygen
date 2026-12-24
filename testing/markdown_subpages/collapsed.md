@@ -1,0 +1,3 @@
+# Collapsed child
+
+Child body.

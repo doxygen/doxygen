@@ -1,0 +1,7 @@
+// objective: test Markdown subpage hierarchy below the main page
+// check: indexpage.xml
+// input: 165_markdown_subpage.md
+// input: markdown_subpages
+// config: USE_MDFILE_AS_MAINPAGE = $INPUTDIR/165_markdown_subpage.md
+// config: RECURSIVE = YES
+// config: WARN_AS_ERROR = YES

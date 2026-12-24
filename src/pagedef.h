@@ -78,6 +78,9 @@ std::unique_ptr<PageDef> createPageDef(const DString &f,int l,const DString &n,c
                         SrcLangExt lang=SrcLangExt::Unknown
                        );
 
+/// Resolve a page label or a Markdown file name relative to the referring file.
+PageDef *resolvePage(const DString &name,const DString &contextFile);
+
 // --- Cast functions
 
 PageDef            *toPageDef(Definition *d);
