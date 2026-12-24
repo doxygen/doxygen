@@ -340,6 +340,10 @@ void linkifyText(const TextGeneratorIntf &out, const DString &text,
       {
         //printf("   -> skip\n");
       }
+      else if (cd)
+      {
+        writeCompoundName(cd);
+      }
       else if ((cd=getClass(matchWord)))
       {
         writeCompoundName(cd);

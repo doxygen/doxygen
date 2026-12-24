@@ -2960,7 +2960,11 @@ static void generateClassOrGlobalLink(yyscan_t yyscanner,
     auto checkForSymbol = [&yyg,&bareName,&scopeName](const Definition *parent,
                                                       const Definition *&sym_)
     {
-      sym_ = yyextra->symbolResolver.resolveSymbol(parent,scopeName,DString(),false,true);
+      sym_ = yyextra->symbolResolver.resolveClass(parent,scopeName,true,true);
+      if (sym_==nullptr)
+      {
+        sym_ = yyextra->symbolResolver.resolveSymbol(parent,scopeName,DString(),false,true);
+      }
       DBG_CTX((stderr,"non-local variable name=%s sym=%s!\n",
             qPrint(scopeName),sym_?qPrint(sym_->name()):"<none>"));
       if (sym_==nullptr && !bareName.empty())
@@ -2968,7 +2972,11 @@ static void generateClassOrGlobalLink(yyscan_t yyscanner,
         DBG_CTX((stderr,"bareName=%s\n",qPrint(bareName)));
         if (bareName!=scopeName)
         {
-          sym_ = yyextra->symbolResolver.resolveSymbol(parent,bareName,DString(),false,true); // try unspecialized version
+          sym_ = yyextra->symbolResolver.resolveClass(parent,bareName,true,true); // try unspecialized version
+          if (sym_==nullptr)
+          {
+            sym_ = yyextra->symbolResolver.resolveSymbol(parent,bareName,DString(),false,true);
+          }
         }
       }
     };

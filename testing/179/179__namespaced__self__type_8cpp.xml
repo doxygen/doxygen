@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="179__namespaced__self__type_8cpp" kind="file" language="C++">
+    <compoundname>179_namespaced_self_type.cpp</compoundname>
+    <innerclass refid="structns_1_1_spec" prot="public">ns::Spec</innerclass>
+    <innerclass refid="structns_1_1_spec_3_01_t_01_5_01_4" prot="public">ns::Spec&lt; T * &gt;</innerclass>
+    <innernamespace refid="namespacens">ns</innernamespace>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+      <codeline lineno="1">
+        <highlight class="comment">//<sp/>objective:<sp/>namespaced<sp/>self-type<sp/>references<sp/>should<sp/>link<sp/>to<sp/>the<sp/>containing<sp/>compound,<sp/>see<sp/>issue<sp/>#12515</highlight>
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="2">
+        <highlight class="normal"/>
+        <highlight class="comment">//<sp/>check:<sp/>structns_1_1_spec_3_01_t_01_5_01_4.xml</highlight>
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="3">
+        <highlight class="normal"/>
+        <highlight class="comment">//<sp/>check:<sp/>179__namespaced__self__type_8cpp.xml</highlight>
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="4">
+        <highlight class="normal"/>
+        <highlight class="comment">//<sp/>config:<sp/>XML_PROGRAMLISTING=YES</highlight>
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="5">
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="6">
+        <highlight class="normal"/>
+        <highlight class="keyword">namespace<sp/></highlight>
+        <highlight class="normal">ns<sp/>{</highlight>
+      </codeline>
+      <codeline lineno="7">
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="8">
+        <highlight class="normal"/>
+        <highlight class="keyword">template</highlight>
+        <highlight class="normal"><sp/>&lt;</highlight>
+        <highlight class="keyword">class</highlight>
+        <highlight class="normal"><sp/>T&gt;</highlight>
+      </codeline>
+      <codeline lineno="9" refid="structns_1_1_spec" refkind="compound">
+        <highlight class="normal"/>
+        <highlight class="keyword">struct<sp/></highlight>
+        <highlight class="normal">
+          <ref refid="structns_1_1_spec" kindref="compound">Spec</ref>
+        </highlight>
+      </codeline>
+      <codeline lineno="10">
+        <highlight class="normal">{</highlight>
+      </codeline>
+      <codeline lineno="11">
+        <highlight class="normal">};</highlight>
+      </codeline>
+      <codeline lineno="12">
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="14">
+        <highlight class="normal"/>
+        <highlight class="keyword">template</highlight>
+        <highlight class="normal"><sp/>&lt;</highlight>
+        <highlight class="keyword">class</highlight>
+        <highlight class="normal"><sp/>T&gt;</highlight>
+      </codeline>
+      <codeline lineno="15" refid="structns_1_1_spec_3_01_t_01_5_01_4" refkind="compound">
+        <highlight class="normal"/>
+        <highlight class="keyword">struct<sp/></highlight>
+        <highlight class="normal"><ref refid="structns_1_1_spec" kindref="compound">Spec</ref>&lt;T<sp/>*&gt;</highlight>
+      </codeline>
+      <codeline lineno="16">
+        <highlight class="normal">{</highlight>
+      </codeline>
+      <codeline lineno="18">
+        <highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structns_1_1_spec" kindref="compound">Spec</ref>();</highlight>
+      </codeline>
+      <codeline lineno="20">
+        <highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structns_1_1_spec" kindref="compound">~Spec</ref>();</highlight>
+      </codeline>
+      <codeline lineno="22">
+        <highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structns_1_1_spec" kindref="compound">Spec</ref>&amp;<sp/><ref refid="structns_1_1_spec_3_01_t_01_5_01_4_1ad5860bf83badaa482060162d861c1302" kindref="member">operator=</ref>(</highlight>
+        <highlight class="keyword">const</highlight>
+        <highlight class="normal"><sp/><ref refid="structns_1_1_spec" kindref="compound">Spec</ref>&amp;);</highlight>
+      </codeline>
+      <codeline lineno="23">
+        <highlight class="normal">};</highlight>
+      </codeline>
+      <codeline lineno="24">
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="25">
+        <highlight class="normal">}</highlight>
+      </codeline>
+    </programlisting>
+    <location file="179_namespaced_self_type.cpp"/>
+  </compounddef>
+</doxygen>

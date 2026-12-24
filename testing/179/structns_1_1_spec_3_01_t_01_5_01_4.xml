@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="structns_1_1_spec_3_01_t_01_5_01_4" kind="struct" language="C++" prot="public">
+    <compoundname>ns::Spec&lt; T * &gt;</compoundname>
+    <templateparamlist>
+      <param>
+        <type>class T</type>
+      </param>
+    </templateparamlist>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="structns_1_1_spec_3_01_t_01_5_01_4_1a68ce58ab3be4661a34d067e6639afd0b" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type/>
+        <definition>ns::Spec&lt; T * &gt;::Spec</definition>
+        <argsstring>()</argsstring>
+        <name>Spec</name>
+        <qualifiedname>ns::Spec&lt; T * &gt;::Spec</qualifiedname>
+        <briefdescription>
+          <para>A constructor. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="179_namespaced_self_type.cpp" line="18" column="5"/>
+      </memberdef>
+      <memberdef kind="function" id="structns_1_1_spec_3_01_t_01_5_01_4_1a95a62587529659e06e1546ceda947f37" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type/>
+        <definition>ns::Spec&lt; T * &gt;::~Spec</definition>
+        <argsstring>()</argsstring>
+        <name>~Spec</name>
+        <qualifiedname>ns::Spec&lt; T * &gt;::~Spec</qualifiedname>
+        <briefdescription>
+          <para>A destructor. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="179_namespaced_self_type.cpp" line="20" column="5"/>
+      </memberdef>
+      <memberdef kind="function" id="structns_1_1_spec_3_01_t_01_5_01_4_1ad5860bf83badaa482060162d861c1302" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structns_1_1_spec" kindref="compound">Spec</ref> &amp;</type>
+        <definition>Spec &amp; ns::Spec&lt; T * &gt;::operator=</definition>
+        <argsstring>(const Spec &amp;)</argsstring>
+        <name>operator=</name>
+        <qualifiedname>ns::Spec&lt; T * &gt;::operator=</qualifiedname>
+        <param>
+          <type>const <ref refid="structns_1_1_spec" kindref="compound">Spec</ref> &amp;</type>
+        </param>
+        <briefdescription>
+          <para>An assignment operator. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="179_namespaced_self_type.cpp" line="22" column="10"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para><ref refid="structns_1_1_spec" kindref="compound">Spec</ref> specialization. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="179_namespaced_self_type.cpp" line="15" column="1" bodyfile="179_namespaced_self_type.cpp" bodystart="16" bodyend="23"/>
+    <listofallmembers>
+      <member refid="structns_1_1_spec_3_01_t_01_5_01_4_1ad5860bf83badaa482060162d861c1302" prot="public" virt="non-virtual">
+        <scope>ns::Spec&lt; T * &gt;</scope>
+        <name>operator=</name>
+      </member>
+      <member refid="structns_1_1_spec_3_01_t_01_5_01_4_1a68ce58ab3be4661a34d067e6639afd0b" prot="public" virt="non-virtual">
+        <scope>ns::Spec&lt; T * &gt;</scope>
+        <name>Spec</name>
+      </member>
+      <member refid="structns_1_1_spec_3_01_t_01_5_01_4_1a95a62587529659e06e1546ceda947f37" prot="public" virt="non-virtual">
+        <scope>ns::Spec&lt; T * &gt;</scope>
+        <name>~Spec</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
