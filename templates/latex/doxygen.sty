@@ -55,6 +55,10 @@
 \ExplSyntaxOn
 \dim_new:N \doxytablewidth
 \int_new:N \l__doxy_table_measure_level_int
+\int_new:N \l__doxy_param_row_int
+\dim_new:N \l__doxy_param_height_dim
+\dim_new:N \l__doxy_param_row_height_dim
+\bool_new:N \l__doxy_param_fits_bool
 \cs_new_eq:NN \__doxy_tblr_build_whole: \__tblr_build_whole:
 \cs_if_exist:NTF \gTblrLevelInt
   { \cs_new_eq:NN \g__doxy_tblr_level_int \gTblrLevelInt }
@@ -71,6 +75,44 @@
             \dim_gset:Nn \doxytablewidth { \tablewidth }
           }
           { \__doxy_tblr_build_whole: }
+      }
+  }
+\NewDocumentCommand \doxykeepparamtabletogether {}
+  {
+    \int_set:Nn \l__doxy_table_measure_level_int { \g__doxy_tblr_level_int + 1 }
+    \cs_set_protected:Nn \__tblr_build_whole:
+      {
+        \int_compare:nNnT { \g__doxy_tblr_level_int } = { \l__doxy_table_measure_level_int }
+          {
+            \dim_zero:N \l__doxy_param_height_dim
+            \int_set:Nn \l__doxy_param_row_int { 1 }
+            \bool_set_true:N \l__doxy_param_fits_bool
+            % Stop accumulating once the table exceeds a page to avoid overflow.
+            \bool_while_do:nn
+              {
+                \int_compare_p:n { \l__doxy_param_row_int <= \c@rowcount }
+                && \bool_if_p:N \l__doxy_param_fits_bool
+              }
+              {
+                \dim_set:Nn \l__doxy_param_row_height_dim
+                  {
+                    \__tblr_valign_get_hline_total:n { \int_use:N \l__doxy_param_row_int }
+                    + \__tblr_valign_get_row_total:n { \int_use:N \l__doxy_param_row_int }
+                  }
+                \dim_compare:nNnTF { \l__doxy_param_row_height_dim } > { \textheight - \l__doxy_param_height_dim }
+                  { \bool_set_false:N \l__doxy_param_fits_bool }
+                  { \dim_add:Nn \l__doxy_param_height_dim { \l__doxy_param_row_height_dim } }
+                \int_incr:N \l__doxy_param_row_int
+              }
+            \bool_if:NT \l__doxy_param_fits_bool
+              {
+                \dim_compare:nNnF
+                  { \__tblr_valign_get_hline_total:n { \int_eval:n { \c@rowcount + 1 } } }
+                  > { \textheight - \l__doxy_param_height_dim }
+                  { \tblr_set_hborder:nn { 2-Z } { pagebreak = no } }
+              }
+          }
+        \__doxy_tblr_build_whole:
       }
   }
 \ExplSyntaxOff
@@ -564,6 +606,7 @@
     \DoxyUnmarkedBreaks
   \fi
   \edef\DoxyTableColSpec{#2X[-1,l]}%
+  \doxykeepparamtabletogether
   \expanded{\noexpand\begin{longtblr}[l,theme=DoxyTableBareTheme]%
           {vline{1-Z}={2-Z}{solid},%    show vertical lines for all rows except the first
            width=\DoxyTableWidth,%

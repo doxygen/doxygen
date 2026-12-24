@@ -84,6 +84,87 @@ def run(*args, **kwargs):
     subprocess.run(args, check=True, **kwargs)
 
 
+def check_parameter_pagination(latex, pdflatex, pdftotext):
+    large_rows = "".join(
+        rf"LargeRow{i:02} & description \\ \hline" + "\n"
+        for i in range(60)
+    )
+    huge_rows = "".join(
+        rf"HugeRow{i:02} & \rule{{0pt}}{{250pt}} description \\ \hline" + "\n"
+        for i in range(70)
+    )
+    wrapped_description = "wrapped description " * 40
+    source = r"""
+\documentclass{article}
+\usepackage{hyperref}
+\usepackage{doxygen}
+\begin{document}
+\vspace*{0.25\textheight}
+FitsBefore
+\begin{DoxyParams}{FitsHeading}
+FitsFirst & first description \\ \hline
+FitsLast & last description \\ \hline
+\end{DoxyParams}
+\clearpage
+\vspace*{\dimexpr\textheight-75pt\relax}
+NearBefore
+\begin{DoxyParams}{NearHeading}
+NearFirst & first description \\ \hline
+NearLast & last description \\ \hline
+\end{DoxyParams}
+\clearpage
+\vspace*{0.75\textheight}
+WrappedBefore
+\begin{DoxyParams}{WrappedHeading}
+WrappedFirst & """ + wrapped_description + r""" \\ \hline
+WrappedLast & last description \\ \hline
+\end{DoxyParams}
+\clearpage
+\vspace*{0.3\textheight}
+LargeBefore
+\begin{DoxyParams}{LargeHeading}
+""" + large_rows + r"""
+\end{DoxyParams}
+\clearpage
+\begin{DoxyParams}{HugeHeading}
+""" + huge_rows + r"""
+\end{DoxyParams}
+\end{document}
+"""
+    (latex / "pagination.tex").write_text(source, encoding="utf-8")
+    run(pdflatex, "-interaction=nonstopmode", "-halt-on-error", "pagination.tex",
+        cwd=latex, stdout=subprocess.DEVNULL)
+    result = subprocess.run(
+        [pdftotext, "-layout", str(latex / "pagination.pdf"), "-"],
+        check=True, stdout=subprocess.PIPE, encoding="utf-8",
+    ).stdout
+    pages = result.split("\f")
+
+    def page_of(text):
+        matching = [i for i, page in enumerate(pages) if re.search(rf"\b{text}\b", page)]
+        if len(matching) != 1:
+            raise AssertionError(f"Expected {text} on exactly one page: {matching}")
+        return matching[0]
+
+    if len({page_of(text) for text in
+            ("FitsBefore", "FitsHeading", "FitsFirst", "FitsLast")}) != 1:
+        raise AssertionError("A parameter table that fits was moved or split")
+    near_page = page_of("NearHeading")
+    if page_of("NearBefore") >= near_page or any(
+            page_of(text) != near_page for text in ("NearFirst", "NearLast")):
+        raise AssertionError("A short parameter table was not kept together on the next page")
+    wrapped_page = page_of("WrappedHeading")
+    if page_of("WrappedBefore") >= wrapped_page or any(
+            page_of(text) != wrapped_page for text in ("WrappedFirst", "WrappedLast")):
+        raise AssertionError("A wrapped parameter table was not kept together on the next page")
+    large_page = page_of("LargeHeading")
+    if (page_of("LargeBefore") != large_page or page_of("LargeRow00") != large_page
+            or page_of("LargeRow59") <= large_page):
+        raise AssertionError("An oversized parameter table did not break across pages")
+    if page_of("HugeRow69") <= page_of("HugeHeading"):
+        raise AssertionError("A very tall parameter table did not break across pages")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--doxygen", required=True, help="path to the doxygen executable")
@@ -168,6 +249,7 @@ def main():
             raise AssertionError(f"Long parameter did not break after an underscore:\n{result}")
         if not re.search(r"narrowone_[^\n]*\n\s*narrowtwo_", result):
             raise AssertionError(f"Identifier did not wrap in a narrow table cell:\n{result}")
+        check_parameter_pagination(latex, args.pdflatex, args.pdftotext)
 
 
 if __name__ == "__main__":
