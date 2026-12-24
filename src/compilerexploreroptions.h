@@ -35,7 +35,7 @@ struct Params
 };
 
 using Options = std::optional<Params>;
-bool scanOption(Options& options, std::string_view input);
+bool    scanOption(Options &options, std::string_view input);
 Options scanOptions(const StringVector &input);
 DString asDoxygenOptionPure(const Options &options);
 DString asDoxygenOption(const Options &options);

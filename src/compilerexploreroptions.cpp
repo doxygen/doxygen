@@ -130,7 +130,7 @@ DString CompilerExplorer::asDoxygenOption(const Options &options)
 
 using namespace CompilerExplorer;
 
-Options CompilerExplorer::scanOptions(const std::string &input)
+bool CompilerExplorer::scanOption(Options &options, std::string_view input)
 {
   return {};
 }
@@ -138,7 +138,11 @@ Options CompilerExplorer::scanOptions(const StringVector &input)
 {
   return {};
 }
-DString CompilerExplorer::asDoxygenOption(const DString &pure)
+DString CompilerExplorer::asDoxygenOptionPure(const Options &options)
+{
+  return {};
+}
+DString CompilerExplorer::asDoxygenOption(const Options &pure)
 {
   return {};
 }
