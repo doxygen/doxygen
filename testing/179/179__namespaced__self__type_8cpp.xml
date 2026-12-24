@@ -4,6 +4,8 @@
     <compoundname>179_namespaced_self_type.cpp</compoundname>
     <innerclass refid="structns_1_1_spec" prot="public">ns::Spec</innerclass>
     <innerclass refid="structns_1_1_spec_3_01_t_01_5_01_4" prot="public">ns::Spec&lt; T * &gt;</innerclass>
+    <innerclass refid="classns_1_1_widget" prot="public">ns::Widget</innerclass>
+    <innerclass refid="classns_1_1_gadget" prot="public">ns::Gadget</innerclass>
     <innernamespace refid="namespacens">ns</innernamespace>
     <briefdescription>
     </briefdescription>
@@ -11,7 +13,7 @@
     </detaileddescription>
     <programlisting>
       <codeline lineno="1">
-        <highlight class="comment">//<sp/>objective:<sp/>namespaced<sp/>self-type<sp/>references<sp/>should<sp/>link<sp/>to<sp/>the<sp/>containing<sp/>compound,<sp/>see<sp/>issue<sp/>#12515</highlight>
+        <highlight class="comment">//<sp/>objective:<sp/>namespaced<sp/>self-type<sp/>references<sp/>should<sp/>link<sp/>to<sp/>the<sp/>containing<sp/>compound,<sp/>see<sp/>issues<sp/>#12514<sp/>and<sp/>#12515</highlight>
         <highlight class="normal"/>
       </codeline>
       <codeline lineno="2">
@@ -26,76 +28,162 @@
       </codeline>
       <codeline lineno="4">
         <highlight class="normal"/>
-        <highlight class="comment">//<sp/>config:<sp/>XML_PROGRAMLISTING=YES</highlight>
+        <highlight class="comment">//<sp/>check:<sp/>classns_1_1_widget.xml</highlight>
         <highlight class="normal"/>
       </codeline>
       <codeline lineno="5">
         <highlight class="normal"/>
+        <highlight class="comment">//<sp/>check:<sp/>classns_1_1_gadget.xml</highlight>
+        <highlight class="normal"/>
       </codeline>
       <codeline lineno="6">
         <highlight class="normal"/>
-        <highlight class="keyword">namespace<sp/></highlight>
-        <highlight class="normal">ns<sp/>{</highlight>
+        <highlight class="comment">//<sp/>config:<sp/>XML_PROGRAMLISTING=YES</highlight>
+        <highlight class="normal"/>
       </codeline>
       <codeline lineno="7">
         <highlight class="normal"/>
       </codeline>
       <codeline lineno="8">
         <highlight class="normal"/>
+        <highlight class="keyword">namespace<sp/></highlight>
+        <highlight class="normal">ns<sp/>{</highlight>
+      </codeline>
+      <codeline lineno="9">
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="10">
+        <highlight class="normal"/>
         <highlight class="keyword">template</highlight>
         <highlight class="normal"><sp/>&lt;</highlight>
         <highlight class="keyword">class</highlight>
         <highlight class="normal"><sp/>T&gt;</highlight>
       </codeline>
-      <codeline lineno="9" refid="structns_1_1_spec" refkind="compound">
+      <codeline lineno="11" refid="structns_1_1_spec" refkind="compound">
         <highlight class="normal"/>
         <highlight class="keyword">struct<sp/></highlight>
         <highlight class="normal">
           <ref refid="structns_1_1_spec" kindref="compound">Spec</ref>
         </highlight>
       </codeline>
-      <codeline lineno="10">
+      <codeline lineno="12">
         <highlight class="normal">{</highlight>
       </codeline>
-      <codeline lineno="11">
+      <codeline lineno="13">
         <highlight class="normal">};</highlight>
       </codeline>
-      <codeline lineno="12">
+      <codeline lineno="14">
         <highlight class="normal"/>
       </codeline>
-      <codeline lineno="14">
+      <codeline lineno="16">
         <highlight class="normal"/>
         <highlight class="keyword">template</highlight>
         <highlight class="normal"><sp/>&lt;</highlight>
         <highlight class="keyword">class</highlight>
         <highlight class="normal"><sp/>T&gt;</highlight>
       </codeline>
-      <codeline lineno="15" refid="structns_1_1_spec_3_01_t_01_5_01_4" refkind="compound">
+      <codeline lineno="17" refid="structns_1_1_spec_3_01_t_01_5_01_4" refkind="compound">
         <highlight class="normal"/>
         <highlight class="keyword">struct<sp/></highlight>
         <highlight class="normal"><ref refid="structns_1_1_spec" kindref="compound">Spec</ref>&lt;T<sp/>*&gt;</highlight>
       </codeline>
-      <codeline lineno="16">
+      <codeline lineno="18">
         <highlight class="normal">{</highlight>
       </codeline>
-      <codeline lineno="18">
+      <codeline lineno="20">
         <highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structns_1_1_spec" kindref="compound">Spec</ref>();</highlight>
       </codeline>
-      <codeline lineno="20">
+      <codeline lineno="22">
         <highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structns_1_1_spec" kindref="compound">~Spec</ref>();</highlight>
       </codeline>
-      <codeline lineno="22">
+      <codeline lineno="24">
         <highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structns_1_1_spec" kindref="compound">Spec</ref>&amp;<sp/><ref refid="structns_1_1_spec_3_01_t_01_5_01_4_1ad5860bf83badaa482060162d861c1302" kindref="member">operator=</ref>(</highlight>
         <highlight class="keyword">const</highlight>
         <highlight class="normal"><sp/><ref refid="structns_1_1_spec" kindref="compound">Spec</ref>&amp;);</highlight>
       </codeline>
-      <codeline lineno="23">
+      <codeline lineno="25">
         <highlight class="normal">};</highlight>
       </codeline>
-      <codeline lineno="24">
+      <codeline lineno="26">
         <highlight class="normal"/>
       </codeline>
-      <codeline lineno="25">
+      <codeline lineno="27">
+        <highlight class="normal">}</highlight>
+      </codeline>
+      <codeline lineno="28">
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="29">
+        <highlight class="normal"/>
+        <highlight class="keyword">namespace<sp/></highlight>
+        <highlight class="normal">ns<sp/>{</highlight>
+      </codeline>
+      <codeline lineno="30">
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="32" refid="classns_1_1_widget" refkind="compound">
+        <highlight class="normal"/>
+        <highlight class="keyword">class<sp/></highlight>
+        <highlight class="normal">
+          <ref refid="classns_1_1_widget" kindref="compound">Widget</ref>
+        </highlight>
+      </codeline>
+      <codeline lineno="33">
+        <highlight class="normal">{</highlight>
+      </codeline>
+      <codeline lineno="34">
+        <highlight class="normal"/>
+        <highlight class="keyword">public</highlight>
+        <highlight class="normal">:</highlight>
+      </codeline>
+      <codeline lineno="36">
+        <highlight class="normal"><sp/><sp/><ref refid="classns_1_1_widget_1ae75e2f99a059dfe3e926ee5fe2aba0b4" kindref="member">Widget</ref>(<ref refid="classns_1_1_widget" kindref="compound">Widget</ref><sp/></highlight>
+        <highlight class="keyword">const</highlight>
+        <highlight class="normal"><sp/>&amp;other);</highlight>
+      </codeline>
+      <codeline lineno="38">
+        <highlight class="normal"><sp/><sp/><ref refid="classns_1_1_widget" kindref="compound">Widget</ref><sp/>&amp;<ref refid="classns_1_1_widget_1a56bb22428433cbf8535cbac0be7f8e6d" kindref="member">operator=</ref>(<ref refid="classns_1_1_widget" kindref="compound">Widget</ref><sp/></highlight>
+        <highlight class="keyword">const</highlight>
+        <highlight class="normal"><sp/>&amp;other);</highlight>
+      </codeline>
+      <codeline lineno="39">
+        <highlight class="normal">};</highlight>
+      </codeline>
+      <codeline lineno="40">
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="42" refid="classns_1_1_gadget" refkind="compound">
+        <highlight class="normal"/>
+        <highlight class="keyword">class<sp/></highlight>
+        <highlight class="normal">
+          <ref refid="classns_1_1_gadget" kindref="compound">Gadget</ref>
+        </highlight>
+      </codeline>
+      <codeline lineno="43">
+        <highlight class="normal">{</highlight>
+      </codeline>
+      <codeline lineno="44">
+        <highlight class="normal"/>
+        <highlight class="keyword">public</highlight>
+        <highlight class="normal">:</highlight>
+      </codeline>
+      <codeline lineno="46">
+        <highlight class="normal">
+          <sp/>
+          <sp/>
+        </highlight>
+        <highlight class="keywordtype">void</highlight>
+        <highlight class="normal"><sp/><ref refid="classns_1_1_gadget_1abf4de754d167a5f839028b6d75d7caa2" kindref="member">use</ref>(<ref refid="classns_1_1_widget" kindref="compound">Widget</ref><sp/></highlight>
+        <highlight class="keyword">const</highlight>
+        <highlight class="normal"><sp/>&amp;w);</highlight>
+      </codeline>
+      <codeline lineno="47">
+        <highlight class="normal">};</highlight>
+      </codeline>
+      <codeline lineno="48">
+        <highlight class="normal"/>
+      </codeline>
+      <codeline lineno="49">
         <highlight class="normal">}</highlight>
       </codeline>
     </programlisting>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="classns_1_1_widget" kind="class" language="C++" prot="public">
+    <compoundname>ns::Widget</compoundname>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="classns_1_1_widget_1ae75e2f99a059dfe3e926ee5fe2aba0b4" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type/>
+        <definition>ns::Widget::Widget</definition>
+        <argsstring>(Widget const &amp;other)</argsstring>
+        <name>Widget</name>
+        <qualifiedname>ns::Widget::Widget</qualifiedname>
+        <param>
+          <type><ref refid="classns_1_1_widget" kindref="compound">Widget</ref> const &amp;</type>
+          <declname>other</declname>
+        </param>
+        <briefdescription>
+          <para>Copy constructor. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="179_namespaced_self_type.cpp" line="36" column="3"/>
+      </memberdef>
+      <memberdef kind="function" id="classns_1_1_widget_1a56bb22428433cbf8535cbac0be7f8e6d" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classns_1_1_widget" kindref="compound">Widget</ref> &amp;</type>
+        <definition>Widget &amp; ns::Widget::operator=</definition>
+        <argsstring>(Widget const &amp;other)</argsstring>
+        <name>operator=</name>
+        <qualifiedname>ns::Widget::operator=</qualifiedname>
+        <param>
+          <type><ref refid="classns_1_1_widget" kindref="compound">Widget</ref> const &amp;</type>
+          <declname>other</declname>
+        </param>
+        <briefdescription>
+          <para>Copy assignment. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="179_namespaced_self_type.cpp" line="38" column="10"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>A widget. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="179_namespaced_self_type.cpp" line="32" column="1" bodyfile="179_namespaced_self_type.cpp" bodystart="33" bodyend="39"/>
+    <listofallmembers>
+      <member refid="classns_1_1_widget_1a56bb22428433cbf8535cbac0be7f8e6d" prot="public" virt="non-virtual">
+        <scope>ns::Widget</scope>
+        <name>operator=</name>
+      </member>
+      <member refid="classns_1_1_widget_1ae75e2f99a059dfe3e926ee5fe2aba0b4" prot="public" virt="non-virtual">
+        <scope>ns::Widget</scope>
+        <name>Widget</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

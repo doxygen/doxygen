@@ -21,7 +21,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="179_namespaced_self_type.cpp" line="18" column="5"/>
+        <location file="179_namespaced_self_type.cpp" line="20" column="5"/>
       </memberdef>
       <memberdef kind="function" id="structns_1_1_spec_3_01_t_01_5_01_4_1a95a62587529659e06e1546ceda947f37" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type/>
@@ -36,7 +36,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="179_namespaced_self_type.cpp" line="20" column="5"/>
+        <location file="179_namespaced_self_type.cpp" line="22" column="5"/>
       </memberdef>
       <memberdef kind="function" id="structns_1_1_spec_3_01_t_01_5_01_4_1ad5860bf83badaa482060162d861c1302" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="structns_1_1_spec" kindref="compound">Spec</ref> &amp;</type>
@@ -54,7 +54,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="179_namespaced_self_type.cpp" line="22" column="10"/>
+        <location file="179_namespaced_self_type.cpp" line="24" column="10"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -62,7 +62,7 @@
     </briefdescription>
     <detaileddescription>
     </detaileddescription>
-    <location file="179_namespaced_self_type.cpp" line="15" column="1" bodyfile="179_namespaced_self_type.cpp" bodystart="16" bodyend="23"/>
+    <location file="179_namespaced_self_type.cpp" line="17" column="1" bodyfile="179_namespaced_self_type.cpp" bodystart="18" bodyend="25"/>
     <listofallmembers>
       <member refid="structns_1_1_spec_3_01_t_01_5_01_4_1ad5860bf83badaa482060162d861c1302" prot="public" virt="non-virtual">
         <scope>ns::Spec&lt; T * &gt;</scope>

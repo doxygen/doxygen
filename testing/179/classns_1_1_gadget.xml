@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="classns_1_1_gadget" kind="class" language="C++" prot="public">
+    <compoundname>ns::Gadget</compoundname>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="classns_1_1_gadget_1abf4de754d167a5f839028b6d75d7caa2" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ns::Gadget::use</definition>
+        <argsstring>(Widget const &amp;w)</argsstring>
+        <name>use</name>
+        <qualifiedname>ns::Gadget::use</qualifiedname>
+        <param>
+          <type><ref refid="classns_1_1_widget" kindref="compound">Widget</ref> const &amp;</type>
+          <declname>w</declname>
+        </param>
+        <briefdescription>
+          <para>Uses a widget. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="179_namespaced_self_type.cpp" line="46" column="8"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>A gadget. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="179_namespaced_self_type.cpp" line="42" column="1" bodyfile="179_namespaced_self_type.cpp" bodystart="43" bodyend="47"/>
+    <listofallmembers>
+      <member refid="classns_1_1_gadget_1abf4de754d167a5f839028b6d75d7caa2" prot="public" virt="non-virtual">
+        <scope>ns::Gadget</scope>
+        <name>use</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
