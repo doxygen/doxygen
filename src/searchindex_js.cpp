@@ -590,6 +590,19 @@ static void writeJavascriptSearchData(const DString &searchDirName)
   }
 }
 
+//! Returns the label used to tell apart files that have the same name.
+static DString fileLabel(const FileDef *fd)
+{
+  if (fd->isReference())
+  {
+    // the path of a file from a tag file is prefixed with "<tag file name>:"
+    const auto prefix = fd->getReference()+":";
+    const auto path   = fd->absFilePath();
+    return path.startsWith(prefix) ? path.mid(prefix.length()) : path;
+  }
+  return fd->docName(); // includes the path (after STRIP_FROM_PATH) if FULL_PATH_NAMES is enabled
+}
+
 static void writeJavasScriptSearchDataPage(const DString &baseName,const DString &dataFileName,const SearchIndexList &list)
 {
   auto isDef = [](const SearchTerm::LinkInfo &info)
@@ -741,6 +754,7 @@ static void writeJavasScriptSearchDataPage(const DString &baseName,const DString
           case Definition::TypeClass:     name = convertToXML((toClassDef(d))->displayName());                    found=true; break;
           case Definition::TypeNamespace: name = convertToXML((toNamespaceDef(d))->displayName());                found=true; break;
           case Definition::TypeModule:    name = convertToXML(d->name()+" "+theTranslator->trModule(false,true)); found=true; break;
+          case Definition::TypeFile:      name = convertToXML(fileLabel(toFileDef(d)));                          found=true; break;
           case Definition::TypePage:      name = convertToXML(filterTitle(toPageDef(d)->title()));                found=true; break;
           case Definition::TypeGroup:     name = convertToXML(filterTitle(toGroupDef(d)->groupTitle()));          found=true; break;
           default:
