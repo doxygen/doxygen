@@ -1,4 +1,4 @@
-# build dependencies only, use with: docker build --target toolchain .
+# dependencies for building, debugging and testing, use with: docker build --target toolchain .
 FROM ubuntu:jammy AS toolchain
 
 RUN apt-get update && apt-get install -y \
@@ -8,6 +8,9 @@ RUN apt-get update && apt-get install -y \
     cmake \
     flex \
     bison \
+    && apt-get install --no-install-recommends -y \
+    libxml2-utils \
+    texlive-base \
     && rm -rf /var/lib/apt/lists/*
 
 
