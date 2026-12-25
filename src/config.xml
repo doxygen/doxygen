@@ -1735,7 +1735,7 @@ PATH=/Library/TeX/texbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
  certain files from those directories.
  <br>Note that the wildcards are matched
  against the file with absolute path, so to exclude all test directories
- for example use the pattern `*``/test/``*`
+ for example use the pattern `*`&zwnj;`/test/`&zwnj;`*`
 ]]>
       </docs>
     </option>

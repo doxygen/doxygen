@@ -767,7 +767,7 @@ Doxygen을 사용하여 사용된 설정 파일을 템플릿 설정 파일과 �
     </option>
     <option type="list" id="EXCLUDE_PATTERNS" format="string">
       <docs>
-<![CDATA[\ref cfg_input "INPUT" 태그의 값에 디렉터리가 포함된 경우 \c EXCLUDE_PATTERNS 태그를 사용하여 해당 디렉터리에서 특정 파일을 제외하는 하나 이상의 와일드카드 패턴을 지정할 수 있습니다.<br>와일드카드는 절대 경로를 가진 파일과 일치하므로 모든 테스트 디렉터리를 제외하려면 예를 들어 패턴 `*``/test/``*`를 사용하세요.]]>
+<![CDATA[\ref cfg_input "INPUT" 태그의 값에 디렉터리가 포함된 경우 \c EXCLUDE_PATTERNS 태그를 사용하여 해당 디렉터리에서 특정 파일을 제외하는 하나 이상의 와일드카드 패턴을 지정할 수 있습니다.<br>와일드카드는 절대 경로를 가진 파일과 일치하므로 모든 테스트 디렉터리를 제외하려면 예를 들어 패턴 `*`&zwnj;`/test/`&zwnj;`*`를 사용하세요.]]>
       </docs>
     </option>
     <option type="list" id="EXCLUDE_SYMBOLS" format="string">
