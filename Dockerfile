@@ -1,12 +1,17 @@
-FROM ubuntu:jammy AS builder
+# build dependencies only, use with: docker build --target toolchain .
+FROM ubuntu:jammy AS toolchain
 
 RUN apt-get update && apt-get install -y \
     g++ \
+    gdb \
     python3 \
     cmake \
     flex \
     bison \
     && rm -rf /var/lib/apt/lists/*
+
+
+FROM toolchain AS builder
 
 WORKDIR /doxygen
 COPY . .
@@ -14,7 +19,7 @@ COPY . .
 RUN mkdir build \
     && cd build \
     && cmake -G "Unix Makefiles" .. \
-    && make \
+    && make -j"$(nproc)" \
     && make install
 
 
