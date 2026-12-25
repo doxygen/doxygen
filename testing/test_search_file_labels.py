@@ -12,15 +12,21 @@ INPUT_DIR = Path(__file__).resolve().parent / "search_file_labels"
 EXPECTED = ["a/same.h", "b/same.h", "c/same.h"]
 
 
+def prepare_test(tmp):
+    """Returns the output directory and the doxygen configuration that writes to it."""
+    output = Path(tmp).resolve()
+    config = (INPUT_DIR / "Doxyfile").read_text(encoding="utf-8")
+    config += f'OUTPUT_DIRECTORY = "{output.as_posix()}"\n'
+    return output, config
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--doxygen", required=True, help="path to the doxygen executable")
     args = parser.parse_args()
 
     with tempfile.TemporaryDirectory(prefix="doxygen-search-labels-") as tmp:
-        output = Path(tmp).resolve()
-        config = (INPUT_DIR / "Doxyfile").read_text(encoding="utf-8")
-        config += f'OUTPUT_DIRECTORY = "{output.as_posix()}"\n'
+        output, config = prepare_test(tmp)
         subprocess.run([str(Path(args.doxygen).resolve()), "-"], input=config,
                        encoding="utf-8", cwd=INPUT_DIR, check=True)
         text = (output / "html" / "search" / "all_0.js").read_text(encoding="utf-8")
