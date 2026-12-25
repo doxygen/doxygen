@@ -767,7 +767,7 @@ Para un ejemplo, vea la documentación.
     </option>
     <option type="list" id="EXCLUDE_PATTERNS" format="string">
       <docs>
-<![CDATA[Si el valor de la etiqueta \ref cfg_input "INPUT" contiene directorios, puede usar la etiqueta \c EXCLUDE_PATTERNS para especificar uno o más patrones de comodín para excluir ciertos archivos de esos directorios. <br>Nota: Los comodines se comparan contra el archivo con ruta absoluta, por lo que para excluir todos los directorios de prueba, por ejemplo, use el patrón `*``/test``/*`]]>
+<![CDATA[Si el valor de la etiqueta \ref cfg_input "INPUT" contiene directorios, puede usar la etiqueta \c EXCLUDE_PATTERNS para especificar uno o más patrones de comodín para excluir ciertos archivos de esos directorios. <br>Nota: Los comodines se comparan contra el archivo con ruta absoluta, por lo que para excluir todos los directorios de prueba, por ejemplo, use el patrón `*`&zwnj;`/test/`&zwnj;`*`]]>
       </docs>
     </option>
     <option type="list" id="EXCLUDE_SYMBOLS" format="string">

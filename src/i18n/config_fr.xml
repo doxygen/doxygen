@@ -770,7 +770,7 @@ Pour un exemple, consultez la documentation.
     </option>
     <option type="list" id="EXCLUDE_PATTERNS" format="string">
       <docs>
-<![CDATA[Si la valeur de la balise \ref cfg_input "INPUT" contient des répertoires, vous pouvez utiliser la balise \c EXCLUDE_PATTERNS pour spécifier un ou plusieurs modèles de caractères generiques pour exclure certains fichiers de ces répertoires. <br>Notez que les caractères generiques sont comparés au fichier avec le chemin absolu, donc pour exclure tous les répertoires de test par exemple utilisez le modèle `*``/test/``*`]]>
+<![CDATA[Si la valeur de la balise \ref cfg_input "INPUT" contient des répertoires, vous pouvez utiliser la balise \c EXCLUDE_PATTERNS pour spécifier un ou plusieurs modèles de caractères generiques pour exclure certains fichiers de ces répertoires. <br>Notez que les caractères generiques sont comparés au fichier avec le chemin absolu, donc pour exclure tous les répertoires de test par exemple utilisez le modèle `*`&zwnj;`/test/`&zwnj;`*`]]>
       </docs>
     </option>
     <option type="list" id="EXCLUDE_SYMBOLS" format="string">

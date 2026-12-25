@@ -767,7 +767,7 @@ Doxygen (www.doxygen.org) 所使用的设置。
     </option>
     <option type="list" id="EXCLUDE_PATTERNS" format="string">
       <docs>
-<![CDATA[如果 \ref cfg_input "INPUT" 标签的值包含目录，则可以使用 \c EXCLUDE_PATTERNS 标签指定一个或多个通配符模式，以从这些目录中排除某些文件。<br>请注意，通配符与具有绝对路径的文件匹配，因此要排除所有测试目录，例如使用模式 `*``/test/``*`]]>
+<![CDATA[如果 \ref cfg_input "INPUT" 标签的值包含目录，则可以使用 \c EXCLUDE_PATTERNS 标签指定一个或多个通配符模式，以从这些目录中排除某些文件。<br>请注意，通配符与具有绝对路径的文件匹配，因此要排除所有测试目录，例如使用模式 `*`&zwnj;`/test/`&zwnj;`*`]]>
       </docs>
     </option>
     <option type="list" id="EXCLUDE_SYMBOLS" format="string">

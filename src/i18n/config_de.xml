@@ -768,7 +768,7 @@ eine doppelte Maskierung (\c \\\\{ und \c \\\\}) zu verwenden.]]>
     </option>
     <option type="list" id="EXCLUDE_PATTERNS" format="string">
       <docs>
-<![CDATA[Wenn der Wert des \ref cfg_input "INPUT"-Tags Verzeichnisse enthält, können Sie das \c EXCLUDE_PATTERNS-Tag verwenden, um ein oder mehrere Wildcard-Muster anzugeben, um bestimmte Dateien aus diesen Verzeichnissen auszuschließen.]]>
+<![CDATA[Wenn der Wert des \ref cfg_input "INPUT"-Tags Verzeichnisse enthält, können Sie das \c EXCLUDE_PATTERNS-Tag verwenden, um ein oder mehrere Wildcard-Muster anzugeben, um bestimmte Dateien aus diesen Verzeichnissen auszuschließen. <br>Beachten Sie, dass die Platzhalter mit der Datei anhand ihres absoluten Pfads abgeglichen werden. Um beispielsweise alle test Verzeichnisse auszuschließen, verwenden Sie das Muster `*`&zwnj;`/test/`&zwnj;`*`.]]>
       </docs>
     </option>
     <option type="list" id="EXCLUDE_SYMBOLS" format="string">

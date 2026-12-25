@@ -69,6 +69,7 @@ def transformDocs(doc):
     doc = doc.replace("<code>", "")
     doc = doc.replace("</code>", "")
     doc = doc.replace("`", "")
+    doc = doc.replace("&zwnj;", "")
     doc = doc.replace("\\<", "<")
     doc = doc.replace("\\>", ">")
     doc = doc.replace("\\@", "@")

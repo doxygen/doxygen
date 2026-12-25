@@ -767,7 +767,7 @@ Doxygen を使用して、使用した設定ファイルをテンプレート設
     </option>
     <option type="list" id="EXCLUDE_PATTERNS" format="string">
       <docs>
-<![CDATA[\ref cfg_input "INPUT"タグの値にディレクトリが含まれている場合、\c EXCLUDE_PATTERNS タグを使用して、それらのディレクトリから特定のファイルを除外する1つ以上のワイルドカードパターンを指定できます。<br>ワイルドカードは絶対パスを持つファイルと一致するため、すべてのテストディレクトリを除外するには、例えばパターン`*``/test/``*`を使用します。]]>
+<![CDATA[\ref cfg_input "INPUT"タグの値にディレクトリが含まれている場合、\c EXCLUDE_PATTERNS タグを使用して、それらのディレクトリから特定のファイルを除外する1つ以上のワイルドカードパターンを指定できます。<br>ワイルドカードは絶対パスを持つファイルと一致するため、すべてのテストディレクトリを除外するには、例えばパターン`*`&zwnj;`/test/`&zwnj;`*`を使用します。]]>
       </docs>
     </option>
     <option type="list" id="EXCLUDE_SYMBOLS" format="string">
