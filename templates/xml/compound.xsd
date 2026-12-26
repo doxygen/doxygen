@@ -397,12 +397,48 @@
     <xsd:attribute name="external" type="xsd:string" use="optional"/>
   </xsd:complexType>
 
-  <xsd:complexType name="listingType">
-    <xsd:sequence>
-      <xsd:element name="codeline" type="codelineType" minOccurs="0" maxOccurs="unbounded" />
-    </xsd:sequence>
+  <xsd:complexType name="listingType" mixed="true">
+    <xsd:choice minOccurs="0" maxOccurs="unbounded">
+      <xsd:element name="codeline" type="codelineType" />
+      <xsd:element name="a" type="htmlAnchorType" />
+      <xsd:element name="iframe" type="htmlIFrameType" />
+    </xsd:choice>
     <xsd:attribute name="filename" type="xsd:string" use="optional"/>
   </xsd:complexType>
+
+  <xsd:complexType name="htmlAnchorType" mixed="true">
+    <xsd:sequence minOccurs="0">
+      <xsd:choice minOccurs="0" maxOccurs="unbounded">
+        <xsd:element name="svg" type="htmlSvgType"/>
+        <xsd:element name="span" type="htmlSpanType"/>
+      </xsd:choice>
+    </xsd:sequence>
+    <xsd:attribute name="href" type="xsd:string" use="optional"/>
+    <xsd:attribute name="style" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="htmlIFrameType">
+    <xsd:attribute name="width" type="xsd:string" use="optional"/>
+    <xsd:attribute name="height" type="xsd:string" use="optional"/>
+    <xsd:attribute name="src" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="htmlSvgType" mixed="true">
+    <xsd:sequence minOccurs="0">
+      <xsd:element name="path" type="htmlPathType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="width" type="xsd:string" use="optional"/>
+    <xsd:attribute name="height" type="xsd:string" use="optional"/>
+    <xsd:attribute name="viewBox" type="xsd:string" use="optional"/>
+    <xsd:attribute name="fill" type="xsd:string" use="optional"/>
+    <xsd:attribute name="aria-hidden" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="htmlPathType">
+    <xsd:attribute name="d" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="htmlSpanType" mixed="true"/>
 
   <xsd:complexType name="codelineType">
     <xsd:sequence>

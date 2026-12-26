@@ -43,7 +43,7 @@ INPUT             = $(INDEX_DOC) install.dox starting.dox docblocks.dox addition
                     autolink.dox output.dox searching.dox extsearch.dox customize.dox custcmd.dox \
                     external.dox faq.dox trouble.dox features.dox doxygen_usage.dox doxywizard_usage.dox \
                     config.dox commands.dox htmlcmds.dox xmlcmds.dox emojisup.dox language.dox i18n_guide.md \
-                    perlmod.dox arch.dox changelog.dox
+                    perlmod.dox arch.dox compilerexplorer.dox changelog.dox
 FILE_PATTERNS     = *.cpp *.h
 EXAMPLE_PATH      = ../examples .
 RECURSIVE         = NO
@@ -71,3 +71,6 @@ LATEX_EMOJI_DIRECTORY  = ../doc
 WARN_AS_ERROR = FAIL_ON_WARNINGS
 HTML_PROJECT_COOKIE = doxygen_docs
 MARKDOWN_STRICT = NO
+
+COMPILER_EXPLORER = YES
+COMPILER_EXPLORER_PATH = ../examples

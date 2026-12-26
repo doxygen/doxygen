@@ -22,6 +22,7 @@
 
 #include "arguments.h"
 #include "configvalues.h"
+#include "compilerexploreroptions.h"
 #include "reflist.h"
 #include "requirement.h"
 #include "textstream.h"
@@ -243,6 +244,7 @@ class Entry
     DString     metaData;     //!< Slice metadata
     DString     req;          //!< C++20 requires clause
     std::vector<std::string> qualifiers;  //!< qualifiers specified with the qualifier command
+    CompilerExplorer::Options compilerExplorer; //!< compiler explorer options
 
     /// return the command name used to define GROUPDOC_SEC
     const char *groupDocCmd() const
