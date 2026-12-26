@@ -13,7 +13,7 @@
  * // comment in a code block
  * #include <print>
  * int main() {
- *  std::println("Hello wordl!");
+ *  std::println("Hello world!");
  * }
  * \endcode
  *
@@ -21,7 +21,7 @@
  * // comment in a code block
  * #include <print>
  * int main() {
- *  std::println("Hello wordl!");
+ *  std::println("Hello world!");
  * }
  * \endcode
  *
@@ -29,7 +29,7 @@
  * // comment in a code block
  * #include <print>
  * int main() {
- *  std::println("Hello wordl!");
+ *  std::println("Hello world!");
  * }
  * \endcode
  *

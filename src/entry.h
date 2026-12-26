@@ -22,7 +22,7 @@
 
 #include "arguments.h"
 #include "configvalues.h"
-#include "compilerexploreroptions.h"
+#include "ceoptions.h"
 #include "reflist.h"
 #include "requirement.h"
 #include "textstream.h"

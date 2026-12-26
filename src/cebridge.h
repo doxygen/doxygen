@@ -13,8 +13,8 @@
  *
  */
 
-#ifndef COMPILER_EXPLORER_BRIDGE_H
-#define COMPILER_EXPLORER_BRIDGE_H
+#ifndef CE_BRIDGE_H
+#define CE_BRIDGE_H
 
 #include "dstring.h"
 #include "containers.h"
@@ -22,12 +22,11 @@
 
 namespace CompilerExplorer
 {
-DString urlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
-bool    canEmbed(const DString &clientStateTemplateName);
-DString embedUrlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
-DString linkHtml(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
-DString linkIFrame(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+  DString urlFor(     const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+  DString embedUrlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+  DString linkHtml(   const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+  DString linkIFrame( const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+  bool    canEmbed(   const DString &clientStateTemplateName);
+}
 
-} // namespace CompilerExplorer
-
-#endif
+#endif // CE_BRIDGE_H

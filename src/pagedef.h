@@ -18,7 +18,7 @@
 
 #include "definition.h"
 
-#include "compilerexploreroptions.h"
+#include "ceoptions.h"
 
 class OutputList;
 class PageLinkedRefMap;

@@ -17,7 +17,7 @@
 #include "presentdocinclude.h"
 
 // other includes
-#include "compilerexplorerbridge.h"
+#include "cebridge.h"
 #include "outputlist.h"
 #include "textstream.h"
 
@@ -28,33 +28,29 @@ void presentDocInclude(
   const DString                   &extension,
   const CompilerExplorer::Options &compilerExplorer,
   const DocIncludeParseFunction   &parseCode,
-  tagContent                       tag)
+  TagContent                       tag)
 {
   if (compilerExplorer)
   {
     auto clientState = compilerExplorer->clientState;
-    if (compilerExplorer->bridge == CompilerExplorer::Bridge::iframe && CompilerExplorer::canEmbed(clientState))
+    if (compilerExplorer->bridge == CompilerExplorer::Bridge::Iframe && CompilerExplorer::canEmbed(clientState))
     {
       OutputCodeList dummy;
       parseCode(dummy);
       t << CompilerExplorer::linkIFrame(clientState, text, extension);
     }
-    else
+    else // link only
     {
-      if (tag == tagContent::Yes)
-        ci.startCodeFragment("CompilerExplorer");
+      if (tag == TagContent::Yes) ci.startCodeFragment("CompilerExplorer");
       parseCode(ci);
       t << CompilerExplorer::linkHtml(clientState, text, extension);
-      if (tag == tagContent::Yes)
-        ci.endCodeFragment("CompilerExplorer");
+      if (tag == TagContent::Yes) ci.endCodeFragment("CompilerExplorer");
     }
   }
   else
   {
-    if (tag == tagContent::Yes)
-      ci.startCodeFragment("DoxyCode");
+    if (tag == TagContent::Yes) ci.startCodeFragment("DoxyCode");
     parseCode(ci);
-    if (tag == tagContent::Yes)
-      ci.endCodeFragment("DoxyCode");
+    if (tag == TagContent::Yes) ci.endCodeFragment("DoxyCode");
   }
 }

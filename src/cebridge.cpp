@@ -14,7 +14,8 @@
  */
 
 // own header
-#include "compilerexplorerbridge.h"
+#include "cebridge.h"
+
 #ifdef BUILD_COMPILER_EXPLORER_BRIDGE
 
 #include "fileinfo.h"
@@ -30,12 +31,9 @@
 #include <string>
 #include <unordered_map>
 
-using namespace CompilerExplorer;
 using json = nlohmann::json;
 
-namespace
-{
-auto defaultClientStateTemplate = json::parse(
+static auto defaultClientStateTemplate = json::parse(
   R"json({
   "sessions": [
     {
@@ -57,60 +55,60 @@ auto defaultClientStateTemplate = json::parse(
 }
 )json");
 
-std::unordered_map<std::string, std::string> extensionToLanguageIDMap = {
-  { ".cpp", "c++" },
-  { ".cc", "c++" },
-  { ".cxx", "c++" },
-  { ".hpp", "c++" },
-  { ".c", "c" },
-  { ".h", "c" },
-  { ".rs", "rust" },
-  { ".go", "go" },
-  { ".py", "python" },
-  { ".java", "java" },
-  { ".cs", "csharp" },
-  { ".ts", "typescript" },
-  { ".js", "javascript" },
-  { ".swift", "swift" },
-  { ".kt", "kotlin" },
-  { ".kts", "kotlin" },
-  { ".zig", "zig" },
-  { ".dart", "dart" },
-  { ".scala", "scala" },
-  { ".rb", "ruby" },
-  { ".lua", "lua" },
-  { ".hs", "haskell" },
-  { ".lhs", "haskell" },
-  { ".ml", "ocaml" },
-  { ".fs", "fsharp" },
-  { ".ex", "elixir" },
-  { ".exs", "elixir" },
-  { ".erl", "erlang" },
-  { ".clj", "clojure" },
-  { ".f90", "fortran" },
-  { ".f95", "fortran" },
-  { ".f03", "fortran" },
-  { ".d", "d" },
-  { ".nim", "nim" },
-  { ".v", "v" },
-  { ".jl", "julia" },
-  { ".m", "objc" },
-  { ".mm", "objc++" },
-  { ".cu", "cuda" },
-  { ".sol", "solidity" },
-  { ".asm", "assembly" },
-  { ".s", "assembly" },
-  { ".ll", "llvm" },
-  { ".pas", "pascal" },
-  { ".ada", "ada" },
-  { ".adb", "ada" },
-  { ".ads", "ada" },
-  { ".cob", "cobol" },
-  { ".cbl", "cobol" },
-  { ".vb", "vb" }
+static std::unordered_map<std::string, std::string> extensionToLanguageIDMap = {
+  { ".cpp",   "c++"        },
+  { ".cc",    "c++"        },
+  { ".cxx",   "c++"        },
+  { ".hpp",   "c++"        },
+  { ".c",     "c"          },
+  { ".h",     "c"          },
+  { ".rs",    "rust"       },
+  { ".go",    "go"         },
+  { ".py",    "python"     },
+  { ".java",  "java"       },
+  { ".cs",    "csharp"     },
+  { ".ts",    "typescript" },
+  { ".js",    "javascript" },
+  { ".swift", "swift"      },
+  { ".kt",    "kotlin"     },
+  { ".kts",   "kotlin"     },
+  { ".zig",   "zig"        },
+  { ".dart",  "dart"       },
+  { ".scala", "scala"      },
+  { ".rb",    "ruby"       },
+  { ".lua",   "lua"        },
+  { ".hs",    "haskell"    },
+  { ".lhs",   "haskell"    },
+  { ".ml",    "ocaml"      },
+  { ".fs",    "fsharp"     },
+  { ".ex",    "elixir"     },
+  { ".exs",   "elixir"     },
+  { ".erl",   "erlang"     },
+  { ".clj",   "clojure"    },
+  { ".f90",   "fortran"    },
+  { ".f95",   "fortran"    },
+  { ".f03",   "fortran"    },
+  { ".d",     "d"          },
+  { ".nim",   "nim"        },
+  { ".v",     "v"          },
+  { ".jl",    "julia"      },
+  { ".m",     "objc"       },
+  { ".mm",    "objc++"     },
+  { ".cu",    "cuda"       },
+  { ".sol",   "solidity"   },
+  { ".asm",   "assembly"   },
+  { ".s",     "assembly"   },
+  { ".ll",    "llvm"       },
+  { ".pas",   "pascal"     },
+  { ".ada",   "ada"        },
+  { ".adb",   "ada"        },
+  { ".ads",   "ada"        },
+  { ".cob",   "cobol"      },
+  { ".cbl",   "cobol"      },
+  { ".vb",    "vb"         }
 };
 
-std::string extensionToLanguge(const std::string &extension)
+static std::string extensionToLanguge(const std::string &extension)
 {
   if (auto found = extensionToLanguageIDMap.find(extension); found != extensionToLanguageIDMap.end())
   {
@@ -124,11 +122,13 @@ std::optional<json> readFile(const Entry &entry, const DString &clientStateTempl
 {
   auto withJsonExtension = clientStateTemplateName + ".json";
   if (entry.is_regular_file() && entry.path().filename().string() == withJsonExtension)
+  {
     return json::parse(fileToString(entry.path().string()));
+  }
   return {};
 }
 
-json ClientStateTemplateFor(const DString &clientStateTemplateName, const DString &extension)
+static json ClientStateTemplateFor(const DString &clientStateTemplateName, const DString &extension)
 {
   namespace fs           = std::filesystem;
   StringVector inputDirs = Config_getList(COMPILER_EXPLORER_PATH);
@@ -140,13 +140,19 @@ json ClientStateTemplateFor(const DString &clientStateTemplateName, const DStrin
       for (const auto &entry : fs::recursive_directory_iterator(path))
       {
         if (auto found = readFile(entry, clientStateTemplateName))
+        {
           return *found;
+        }
       }
     else
     {
       for (const auto &entry : fs::directory_iterator(path))
+      {
         if (auto found = readFile(entry, clientStateTemplateName))
+        {
           return *found;
+        }
+      }
     }
   }
   auto clientStateTemplate                       = defaultClientStateTemplate;
@@ -154,27 +160,13 @@ json ClientStateTemplateFor(const DString &clientStateTemplateName, const DStrin
   return clientStateTemplate;
 }
 
-std::string ClientStateFor(json clientState, const DString &fragment)
+static std::string ClientStateFor(json clientState, const DString &fragment)
 {
   clientState["sessions"][0]["source"] = fragment.c_str();
   return clientState.dump();
 }
 
-} // namespace
-
-DString CompilerExplorer::urlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
-{
-  DString request             = "https://godbolt.org/clientstate/";
-  auto    clientStateTemplate = ClientStateTemplateFor(clientStateTemplateName, extension);
-  auto    clientState         = ClientStateFor(clientStateTemplate, fragmentRaw.view());
-  auto    clientState64       = base64_encode(clientState, true);
-  return request + clientState64;
-}
-namespace
-{
-using json = nlohmann::json;
-
-bool isSimpleRisonId(const std::string &s)
+static bool isSimpleRisonId(const std::string &s)
 {
   if (s.empty()) return false;
   if (std::isdigit(static_cast<unsigned char>(s[0])) || s[0] == '-') return false;
@@ -188,11 +180,11 @@ bool isSimpleRisonId(const std::string &s)
   return true;
 }
 
-std::string toRison(const json &j)
+static std::string toRison(const json &j)
 {
-  if (j.is_null()) return "!n";
+  if (j.is_null())    return "!n";
   if (j.is_boolean()) return j.get<bool>() ? "!t" : "!f";
-  if (j.is_number()) return j.dump();
+  if (j.is_number())  return j.dump();
   if (j.is_string())
   {
     const std::string &s = j.get_ref<const std::string &>();
@@ -232,7 +224,7 @@ std::string toRison(const json &j)
   return "";
 }
 
-std::string urlEncodeRison(const std::string &rison)
+static std::string urlEncodeRison(const std::string &rison)
 {
   std::string encoded;
   for (unsigned char c : rison)
@@ -257,15 +249,13 @@ std::string urlEncodeRison(const std::string &rison)
 }
 
 // ClientState into GoldenLayout for /e#
-std::string buildEmbedUrlFromClientState(const json &clientState)
+static std::string buildEmbedUrlFromClientState(const json &clientState)
 {
   const auto &session    = clientState["sessions"][0];
   int         sessionId  = session.value("id", 1);
   std::string lang       = session.value("language", "c++");
   std::string source     = session.value("source", "");
-
   const auto &execObj    = session["executors"][0];
-
   const auto &compiler   = execObj["compiler"];
   std::string compilerId = compiler.value("id", "clang_trunk");
   std::string options    = compiler.value("options", "");
@@ -373,17 +363,15 @@ std::string buildEmbedUrlFromClientState(const json &clientState)
   return baseUrl + urlEncodeRison(risonBody);
 }
 
-} // namespace
+//------------------------------------------------------------------------------
 
-bool CompilerExplorer::canEmbed(const DString &clientStateTemplateName)
+DString CompilerExplorer::urlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
 {
-  auto clientState = ClientStateTemplateFor(clientStateTemplateName, "");
-  if (clientState["sessions"].size() > 1u)
-    return false;
-  const auto &session0 = clientState["sessions"][0];
-  if (!session0.contains("executors") || session0["executors"].size() != 1u)
-    return false;
-  return true;
+  DString request             = "https://godbolt.org/clientstate/";
+  auto    clientStateTemplate = ClientStateTemplateFor(clientStateTemplateName, extension);
+  auto    clientState         = ClientStateFor(clientStateTemplate, fragmentRaw.view());
+  auto    clientState64       = base64_encode(clientState, true);
+  return request + clientState64;
 }
 
 DString CompilerExplorer::embedUrlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
@@ -397,7 +385,7 @@ DString CompilerExplorer::embedUrlFor(const DString &clientStateTemplateName, co
 DString CompilerExplorer::linkHtml(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
 {
   return R"html(<a href=")html" + CompilerExplorer::urlFor(clientStateTemplateName, fragmentRaw, extension) + //
-         R"html(" 
+         R"html("
                   style="position: absolute; top: 0; right: 35px;
                   display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -414,29 +402,47 @@ DString CompilerExplorer::linkIFrame(const DString &clientStateTemplateName, con
          R"html("></iframe>)html";
 }
 
-#else
+bool CompilerExplorer::canEmbed(const DString &clientStateTemplateName)
+{
+  auto clientState = ClientStateTemplateFor(clientStateTemplateName, "");
+  if (clientState["sessions"].size() > 1u)
+  {
+    return false;
+  }
+  const auto &session0 = clientState["sessions"][0];
+  if (!session0.contains("executors") || session0["executors"].size() != 1u)
+  {
+    return false;
+  }
+  return true;
+}
 
-using namespace CompilerExplorer;
+
+#else // !BUILD_COMPILER_EXPLORER_BRIDGE
 
 DString CompilerExplorer::urlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
 {
   return {};
 }
-bool CompilerExplorer::canEmbed(const DString &clientStateTemplateName)
-{
-  return {};
-}
+
 DString CompilerExplorer::embedUrlFor(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
 {
   return {};
 }
+
 DString CompilerExplorer::linkHtml(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
 {
   return {};
 }
+
 DString CompilerExplorer::linkIFrame(const DString &clientStateTemplateName, const DString &fragmentRaw, const DString &extension)
 {
   return {};
 }
 
-#endif
+bool CompilerExplorer::canEmbed(const DString &clientStateTemplateName)
+{
+  return {};
+}
+
+#endif //BUILD_COMPILER_EXPLORER_BRIDGE

@@ -13,8 +13,8 @@
  *
  */
 
-#ifndef COMPILER_EXPLORER_OPTIONS_H
-#define COMPILER_EXPLORER_OPTIONS_H
+#ifndef CE_OPTIONS_H
+#define CE_OPTIONS_H
 
 #include "dstring.h"
 #include "containers.h"
@@ -22,16 +22,17 @@
 
 namespace CompilerExplorer
 {
+
 enum class Bridge
 {
-  link,
-  iframe
+  Link,
+  Iframe
 };
 
 struct Params
 {
-    Bridge      bridge      = Bridge::link;
-    std::string clientState = "compiler_explorer";
+  Bridge      bridge      = Bridge::Link;
+  std::string clientState = "compiler_explorer";
 };
 
 using Options = std::optional<Params>;
@@ -42,4 +43,4 @@ DString asDoxygenOption(const Options &options);
 
 } // namespace CompilerExplorer
 
-#endif
+#endif // CE_OPTIONS_H

@@ -758,7 +758,7 @@ void HtmlDocVisitor::operator()(const DocInclude &inc)
     case DocInclude::SnippetWithLines:
       forceEndParagraph(inc);
       presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(),
-                        [this, &inc](OutputCodeList &ci) {
+                        [&inc](OutputCodeList &ci) {
                           CodeFragmentManager::instance().parseCodeFragment(ci,
                                                                             inc.file(),
                                                                             inc.blockId(),

@@ -86,7 +86,7 @@ class PageDefImpl final : public DefinitionMixin<PageDef>
     int m_nestingLevel;
     LocalToc m_localToc;
     bool m_showLineNo;
-    CompilerExplorer::Options m_compilerExplorer ;
+    CompilerExplorer::Options m_compilerExplorer;
 };
 
 std::unique_ptr<PageDef> createPageDef(const DString &f,int l,const DString &n,const DString &d,const DString &t, 
@@ -107,7 +107,7 @@ PageDefImpl::PageDefImpl(const DString &f,int l,const DString &n,
   m_fileName = ::convertNameToFile(n,false,true);
   m_showLineNo = false;
   setTitle(t);
-  m_compilerExplorer  = compilerExplorer;
+  m_compilerExplorer = compilerExplorer;
 }
 
 PageDefImpl::~PageDefImpl()

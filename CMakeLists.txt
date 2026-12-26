@@ -22,6 +22,7 @@ option(build_parse     "Parses source code and dumps the dependencies between th
 option(build_search    "Build external search tools (doxysearch and doxyindexer)" OFF)
 option(build_doc       "Build user manual (HTML and PDF)" OFF)
 option(build_doc_chm   "Build user manual (CHM)" OFF)
+option(build_ce        "Build with Compiler Explorer Bridge" ON)
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   option(use_libc++  "Use libc++ as C++ standard library." ON)
 endif()
@@ -36,7 +37,6 @@ option(enable_console  "Enable that executables on Windows get the CONSOLE bit s
 option(enable_coverage "Enable coverage reporting for gcc/clang [development]" OFF)
 option(enable_tracing  "Enable tracing option in release builds [development]" OFF)
 option(enable_lex_debug "Enable debugging info for lexical scanners in release builds [development]" OFF)
-option(build_compiler_explorer_bridge "Build with Compiler Explorer Bridge" ON)
 
 if(CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION)
   if (CYGWIN OR MINGW OR NOT "${CMAKE_TOOLCHAIN_FILE}" STREQUAL "")
@@ -274,7 +274,7 @@ endif()
 find_package(Iconv REQUIRED)
 include_directories(${Iconv_INCLUDE_DIRS})
 
-if (build_compiler_explorer_bridge)
+if (build_ce)
   add_definitions(-DBUILD_COMPILER_EXPLORER_BRIDGE)
 endif()
 

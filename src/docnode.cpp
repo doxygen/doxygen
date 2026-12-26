@@ -23,7 +23,7 @@
 #include "anchor.h"
 #include "cite.h"
 #include "cmdmapper.h"
-#include "compilerexplorerbridge.h"
+#include "cebridge.h"
 #include "config.h"
 #include "configimpl.h"
 #include "configoptions.h"
@@ -4165,7 +4165,7 @@ bool DocPara::injectToken(Token tok,const DString &tokText)
   return parser()->defaultHandleToken(thisVariant(),tok,children());
 }
 
-namespace 
+namespace
 {
 
 DString langFromOptions(const StringVector &optList)

@@ -33,7 +33,7 @@
 #include "construct.h"
 #include "doctokenizer.h"
 #include "cite.h"
-#include "compilerexploreroptions.h"
+#include "ceoptions.h"
 
 class MemberDef;
 class Definition;
@@ -399,7 +399,7 @@ class DocVerbatim final : public DocNode
     DocNodeList &children()      { return p->children; }
     DString srcFile() const      { return p->srcFile; }
     int srcLine() const          { return p->srcLine; }
-    CompilerExplorer::Options compilerExplorerOptions() const 
+    CompilerExplorer::Options compilerExplorerOptions() const
                                  { return p->compilerExplorerOptions; }
     void setText(const DString &t)    { p->text=t;   }
     void setWidth(const DString &w)   { p->width=w;  }
@@ -415,7 +415,7 @@ class DocVerbatim final : public DocNode
               const DString &exampleFile_, const DString &relPath_,const DString &lang_, bool isBlock_,
               const CompilerExplorer::Options &compilerExplorerOptions_)
          : context(context_),         text(text_),       type(type_),       isExample(isExample_),
-          exampleFile(exampleFile_), relPath(relPath_), lang(lang_), isBlock(isBlock_), 
+          exampleFile(exampleFile_), relPath(relPath_), lang(lang_), isBlock(isBlock_),
           compilerExplorerOptions(compilerExplorerOptions_) {}
       DString   context;
       DString   text;
@@ -453,7 +453,7 @@ class DocInclude final : public DocNode
     : DocNode(parser,parent), m_file(file), m_context(context), m_type(t),
       m_stripCodeComments(stripCodeComments),
       m_isExample(isExample), m_isBlock(isBlock), m_trimLeft(trimLeft),
-      m_exampleFile(exampleFile), m_blockId(blockId), 
+      m_exampleFile(exampleFile), m_blockId(blockId),
       m_compilerExplorer(compilerExplorer) {}
     DString file() const        { return m_file; }
     DString extension() const   { size_t i=m_file.rfind('.'); return i!=DString::npos ? m_file.mid(i) : DString(); }
@@ -481,7 +481,7 @@ class DocInclude final : public DocNode
     bool      m_trimLeft;
     DString  m_exampleFile;
     DString  m_blockId;
-    CompilerExplorer::Options m_compilerExplorer;  
+    CompilerExplorer::Options m_compilerExplorer;
 };
 
 /** Node representing a include/dontinclude operator block */

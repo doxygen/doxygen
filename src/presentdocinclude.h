@@ -18,14 +18,14 @@
 
 #include "docnode.h"
 #include "dstring.h"
-#include "compilerexploreroptions.h"
+#include "ceoptions.h"
 
 class OutputCodeList;
 class TextStream;
 
 using DocIncludeParseFunction = std::function<void(OutputCodeList &ci)>;
 
-enum class tagContent
+enum class TagContent
 {
   No,
   Yes,
@@ -40,6 +40,6 @@ void presentDocInclude(
   const DString                   &extension,
   const CompilerExplorer::Options &compilerExplorer,
   const DocIncludeParseFunction   &parseCode,
-  tagContent                       tag = tagContent::Yes);
+  TagContent                       tag = TagContent::Yes);
 
-#endif
+#endif // PRESENTSOURCECODE_H
