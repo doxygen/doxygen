@@ -41,6 +41,16 @@ Developers
 
 * Project stats: https://www.openhub.net/p/doxygen
 
+### Docker ###
+
+Building the Docker image requires [BuildKit](https://docs.docker.com/build/buildkit/),
+which is the default builder since Docker Engine 23.0. The legacy builder is not supported.
+
+* `docker build -t doxygen .` builds the image with doxygen. The build directory is kept in a
+  cache, so only what changed is compiled again.
+* `docker build --target toolchain -t doxygen-toolchain .` builds an image with only the
+  dependencies for building, debugging and testing, for use as a toolchain in an IDE.
+
 Issues, bugs, requests, ideas
 ----------------------------------
 Use the [issue](https://github.com/doxygen/doxygen/issues) tracker to report bugs.
