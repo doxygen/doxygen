@@ -36,7 +36,8 @@
 class PageDefImpl final : public DefinitionMixin<PageDef>
 {
   public:
-    PageDefImpl(const DString &f,int l,const DString &n,const DString &d,const DString &t);
+    PageDefImpl(const DString &f,int l,const DString &n,const DString &d,const DString &t, 
+                const CompilerExplorer::Options &compilerExplorer);
     ~PageDefImpl() override;
     NON_COPYABLE(PageDefImpl)
 
@@ -74,6 +75,7 @@ class PageDefImpl final : public DefinitionMixin<PageDef>
     void writePageNavigation(OutputList &ol) const override;
     void addListReferences() override;
     void addRequirementReferences() override;
+    CompilerExplorer::Options getCompilerExplorer() const override;
 
   private:
     DString m_fileName;
@@ -84,17 +86,19 @@ class PageDefImpl final : public DefinitionMixin<PageDef>
     int m_nestingLevel;
     LocalToc m_localToc;
     bool m_showLineNo;
+    CompilerExplorer::Options m_compilerExplorer ;
 };
 
-std::unique_ptr<PageDef> createPageDef(const DString &f,int l,const DString &n,const DString &d,const DString &t)
+std::unique_ptr<PageDef> createPageDef(const DString &f,int l,const DString &n,const DString &d,const DString &t, 
+                                       const CompilerExplorer::Options &compilerExplorer)
 {
-  return std::make_unique<PageDefImpl>(f,l,n,d,t);
+  return std::make_unique<PageDefImpl>(f,l,n,d,t, compilerExplorer);
 }
 
 //------------------------------------------------------------------------------------------
 
 PageDefImpl::PageDefImpl(const DString &f,int l,const DString &n,
-                 const DString &d,const DString &t)
+                 const DString &d,const DString &t, const CompilerExplorer::Options& compilerExplorer)
  : DefinitionMixin(f,l,1,n)
 {
   setDocumentation(d,f,l);
@@ -103,6 +107,7 @@ PageDefImpl::PageDefImpl(const DString &f,int l,const DString &n,
   m_fileName = ::convertNameToFile(n,false,true);
   m_showLineNo = false;
   setTitle(t);
+  m_compilerExplorer  = compilerExplorer;
 }
 
 PageDefImpl::~PageDefImpl()
@@ -518,6 +523,11 @@ void PageDefImpl::setTitle(const DString &title)
 DString PageDefImpl::titleAsText() const
 {
   return m_titleAsText;
+}
+
+CompilerExplorer::Options PageDefImpl::getCompilerExplorer() const
+{
+  return m_compilerExplorer ;
 }
 
 // ----------------------

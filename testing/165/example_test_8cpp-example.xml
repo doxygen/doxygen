@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="example_test_8cpp-example" kind="example">
+    <compoundname>example_test.cpp</compoundname>
+    <briefdescription>
+      <para>Brief description of the example. </para>
+    </briefdescription>
+    <detaileddescription>
+      <para>Detailed description of the example. <programlisting filename="example_test.cpp"><codeline><highlight class="normal"/></codeline><codeline><highlight class="normal"/><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>main()</highlight></codeline><codeline><highlight class="normal">{</highlight></codeline><codeline><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal">*<sp/>a<sp/>=<sp/></highlight><highlight class="stringliteral">"Some<sp/>special<sp/>character<sp/>here:<sp/><sp value="7"/><sp/>"</highlight><highlight class="normal">;</highlight></codeline><codeline><highlight class="normal"/></codeline><codeline><highlight class="normal"><sp/><sp/><ref refid="class_test" kindref="compound">Test</ref><sp/>t;</highlight></codeline><codeline><highlight class="normal"><sp/><sp/>t.<ref refid="class_test_1a47b775f65718978f1ffcd96376f8ecfa" kindref="member">example</ref>();</highlight></codeline><codeline><highlight class="normal">}</highlight></codeline><codeline><highlight class="normal"/></codeline><iframe width="100%" height="350px" src="https://godbolt.org/e#g:!((g:!((g:!((h:codeEditor,i:(filename:'1',fontScale:14,id:1,lang:'c%2B%2B',source:'/%2A%2A%20The%20main%20function%20%2A/%0Avoid%20main()%0A%7B%0A%20%20const%20char%2A%20a%20%3D%20%22Some%20special%20character%20here:%20%07%20%22%3B%0A%0A%20%20Test%20t%3B%0A%20%20t.example()%3B%0A%7D%0A%0A'),l:'5',n:'0',o:'C%2B%2B%20source%20%231',t:'0')),k:50,l:'4',n:'0',o:'',s:0,t:'0'),(g:!((h:executor,i:(argsPanelShown:!f,compilationPanelShown:!f,compiler:g162,compilerOutShown:!f,execArgs:'',execStdin:'',fontScale:14,lang:'c%2B%2B',libs:!(),options:'-std%3Dc%2B%2B20',overrides:!(),runtimeTools:!(),source:1,stdinPanelShown:!f,wrap:!f),l:'5',n:'0',o:'Executor%20g162',t:'0')),k:50,l:'4',m:100,n:'0',o:'',s:0,t:'0')),l:'2',n:'0',o:'',t:'0')),hideEditorToolbars:!t,version:4"/></programlisting> </para>
+    </detaileddescription>
+    <location file="165_example_brief_compiler_explorer_more.cpp"/>
+  </compounddef>
+</doxygen>

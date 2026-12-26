@@ -173,7 +173,7 @@
 
 
 <!ENTITY % special
-   "%special.pre; | object | img ">
+   "%special.pre; | object | img | svg ">
 
 <!ENTITY % fontstyle "tt | i | b | big | small ">
 
@@ -519,6 +519,24 @@
 <!ELEMENT span %Inline;> <!-- generic language/style container -->
 <!ATTLIST span
   %attrs;
+  >
+
+<!-- Minimal SVG support used by Doxygen's Compiler Explorer button -->
+<!ELEMENT svg (path | span)*>
+<!ATTLIST svg
+  %coreattrs;
+  width       CDATA          #IMPLIED
+  height      CDATA          #IMPLIED
+  viewBox     CDATA          #IMPLIED
+  fill        CDATA          #IMPLIED
+  aria-hidden CDATA          #IMPLIED
+  >
+
+<!ELEMENT path EMPTY>
+<!ATTLIST path
+  %coreattrs;
+  d           CDATA          #IMPLIED
+  fill        CDATA          #IMPLIED
   >
 
 <!ELEMENT bdo %Inline;>  <!-- I18N BiDi over-ride -->
