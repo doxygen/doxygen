@@ -81,8 +81,13 @@ In both cases the intermediate *'s are optional, so
 */
 \endverbatim
 
-is also valid.
-
+is also valid.<br>
+\anchor note_asterisk
+Note: In, the documentation part of, a line starting with white space followed
+by a sequence of asterisks `*` the "intermediate asterisks" (followed by
+whitespace) are mandatory as Doxygen will strip these initially asterisks.
+This is important fort `*` type lists and for e.g. emphasize by means of `*`s that
+start line. In "verbatim" type of blocks the asterisks are preserved though.
 <li> A third alternative is to use a block of <i>at least two</i> C++ comment
 lines, where each line starts with an additional slash or an
 exclamation mark. Here are examples of the two cases:
