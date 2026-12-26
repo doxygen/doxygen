@@ -666,7 +666,9 @@ The span of the emphasis or strikethrough is limited to a single paragraph.
 Lastly, note that when you want to put emphasis on a piece of text at the start of a line
 by means of `*`s within a C-style Doxygen comment block (i.e. `/** ... */`)
 that does not have leading `*` as column "lineup", then Doxygen will see the sequence
-of `*`s at the beginning of the line as "lineup" and not as emphasis.
+of `*`s at the beginning of the line as "lineup" and not as emphasis
+(see also the \ref note_asterisk "note" in  the paragraph \ref cppblock in the
+\ref docblocks chapter).
 So the following will not render as bold:
 \verbatim
 /**
@@ -766,6 +768,8 @@ Markdown processing. So although the following works fine
 
 When you remove the leading *'s Doxygen will strip the other stars
 as well, making the list disappear!
+(see also the \ref note_asterisk "note" in  the paragraph \ref cppblock in the
+\ref docblocks chapter).
 
 Rulers created with *'s will not be visible at all. They only work
 in Markdown files.
