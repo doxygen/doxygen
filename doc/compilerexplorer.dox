@@ -233,7 +233,8 @@ If this feature is considered a security issue in your organization, you can tak
 3. Block godbolt.org in your corporate firewall.
 
 \htmlonly
-Return to the <a href="index.html">index</a>.
+Go to the <a href="output.html">next</a> section or return to the
+ <a href="index.html">index</a>.
 \endhtmlonly
 
 */
