@@ -31,7 +31,7 @@ enum class TagContent
   Yes,
 };
 
-/*! @brief generates HTML/XML to present source code requested from \snippet \example and \include commands
+/*! @brief generates HTML/XML to present source code requested from `\snippet`, `\example` and `\include` commands
  */
 void presentDocInclude(
   TextStream                      &t,
