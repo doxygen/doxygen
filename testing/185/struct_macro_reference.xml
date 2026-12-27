@@ -18,7 +18,7 @@
         </xrefsect>
       </para>
     </detaileddescription>
-    <location file="166_deprecated_reference.cpp" line="33" column="1" bodyfile="166_deprecated_reference.cpp" bodystart="33" bodyend="33"/>
+    <location file="185_deprecated_reference.cpp" line="33" column="1" bodyfile="185_deprecated_reference.cpp" bodystart="33" bodyend="33"/>
     <listofallmembers>
     </listofallmembers>
   </compounddef>
