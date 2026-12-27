@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_macro_reference" kind="struct" language="C++" prot="public">
+    <compoundname>MacroReference</compoundname>
+    <briefdescription>
+      <para>A macro-deprecated type. </para>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <simplesect kind="note">
+          <para>Use a standard <ref refid="struct_foo_class" kindref="compound">.\ilinebr</ref> </para>
+        </simplesect>
+        <xrefsect id="deprecated_1_deprecated000002">
+          <xreftitle>Deprecated</xreftitle>
+          <xrefdescription>
+            <para>Use <ref refid="struct_foo_class" kindref="compound">FooClass</ref> instead.</para>
+          </xrefdescription>
+        </xrefsect>
+      </para>
+    </detaileddescription>
+    <location file="166_deprecated_reference.cpp" line="33" column="1" bodyfile="166_deprecated_reference.cpp" bodystart="33" bodyend="33"/>
+    <listofallmembers>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
