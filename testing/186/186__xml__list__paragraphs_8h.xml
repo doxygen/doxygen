@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="186__xml__list__paragraphs_8h" kind="file" language="C++">
+    <compoundname>186_xml_list_paragraphs.h</compoundname>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="186__xml__list__paragraphs_8h_1a4be49a7fd486b509120174b9114b26c7" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void paragraphs</definition>
+        <argsstring>()</argsstring>
+        <name>paragraphs</name>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Lists with paragraphs: <itemizedlist><listitem><para>Item 1</para></listitem><listitem><para>Item 2</para><para>Second paragraph of item 2</para></listitem><listitem><para>Item 3 <orderedlist><listitem><para>Nested item 1</para></listitem><listitem><para>Nested item 2</para></listitem></orderedlist>
+</para></listitem><listitem><para>Item 4</para></listitem></itemizedlist>
+Text after the list.</para>
+          <para>Another paragraph.</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_xml_list_paragraphs.h" line="25" column="6" declfile="186_xml_list_paragraphs.h" declline="25" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="186__xml__list__paragraphs_8h_1a6915b73f7317b740d2cbb282e5507fc7" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void plain</definition>
+        <argsstring>()</argsstring>
+        <name>plain</name>
+        <briefdescription>
+          <para>Lists without paragraphs: <itemizedlist><listitem><para>Item 1 </para></listitem><listitem><para>Item 2 </para></listitem></itemizedlist>
+Text after the list. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_xml_list_paragraphs.h" line="35" column="6" declfile="186_xml_list_paragraphs.h" declline="35" declcolumn="6"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="186_xml_list_paragraphs.h"/>
+  </compounddef>
+</doxygen>
