@@ -1133,21 +1133,33 @@ NUMBER {INTEGER_NUMBER}|{FLOAT_NUMBER}
 <Command>"undef"{B}+                    {
                                           BEGIN(UndefName);
                                         }
-<Command>("elif"|"else"{B}*"if")/[ \t(!]        {
+<Command>("elif"|"else"{B}*"if")/[ \t(!] {
                                           if (!otherCaseDone(yyscanner))
                                           {
                                             yyextra->guardExpr.clear();
                                             BEGIN(Guard);
                                           }
                                         }
-<Command>"endif"/[^a-z_A-Z0-9\x80-\xFF]         {
+<Command>"endif"{B}*{CCS}               {
+                                          if (getLanguageFromFileName(yyextra->fileName)==SrcLangExt::Fortran)
+                                          {
+                                            decrLevel(yyscanner);
+                                            yyextra->lastCContext=YY_START;
+                                            BEGIN(RemoveCComment);
+                                          }
+                                          else
+                                          {
+                                            REJECT;
+                                          }
+                                        }
+<Command>"endif"/[^a-z_A-Z0-9\x80-\xFF] {
                                           //printf("Pre.l: #endif\n");
                                           decrLevel(yyscanner);
                                         }
 <Command,IgnoreLine>\n                  {
                                           outputChar(yyscanner,'\n');
-                                          BEGIN(Start);
                                           yyextra->yyLineNr++;
+                                          BEGIN(Start);
                                         }
 <Command>"pragma"{B}+"once"             {
                                           yyextra->expectGuard = false;
@@ -2200,6 +2212,19 @@ CondLine>{B}*{CMD}doxyconfig{B}+{DOXYCFG} {
                                           {
                                             REJECT;
                                           }
+                                          else if (getLanguageFromFileName(yyextra->fileName)==SrcLangExt::Fortran)
+                                          {
+                                            YY_EXTRA_TYPE state = preYYget_extra(yyscanner);
+                                            if (!state->levelGuard.empty())
+                                            {
+                                              yyextra->lastCContext=Start;
+                                              BEGIN(RemoveCComment);
+                                            }
+                                            else
+                                            {
+                                              REJECT;
+                                            }
+                                          }
                                           else
                                           {
                                             outputArray(yyscanner,yytext,yyleng);
@@ -2218,9 +2243,22 @@ CondLine>{B}*{CMD}doxyconfig{B}+{DOXYCFG} {
                                           }
                                         }
 <*>{CPPC}[/!]?                          {
-                                          if (YY_START==SkipVerbatim || YY_START == SkipCondVerbatim || YY_START==SkipCond || getLanguageFromFileName(yyextra->fileName)==SrcLangExt::Fortran || YY_START==IDLquote || YY_START == PragmaOnce)
+                                          if (YY_START==SkipVerbatim || YY_START == SkipCondVerbatim || YY_START==SkipCond || YY_START==IDLquote || YY_START == PragmaOnce)
                                           {
                                             REJECT;
+                                          }
+                                          else if (getLanguageFromFileName(yyextra->fileName)==SrcLangExt::Fortran)
+                                          {
+                                            YY_EXTRA_TYPE state = preYYget_extra(yyscanner);
+                                            if (!state->levelGuard.empty())
+                                            {
+                                              yyextra->lastCPPContext=Start;
+                                              BEGIN(RemoveCPPComment);
+                                            }
+                                            else
+                                            {
+                                              REJECT;
+                                            }
                                           }
                                           else if (YY_START==RulesRoundDouble)
                                           {
