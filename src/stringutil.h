@@ -219,5 +219,9 @@ inline std::string removeEmptyLines(const std::string &s)
   return out;
 }
 
+inline bool startsWith(std::string_view x, std::string_view pred)
+{
+    return x.find(pred) == 0u;
+}
 
 #endif // STRINGUTIL_H

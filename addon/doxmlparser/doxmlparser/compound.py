@@ -8131,7 +8131,7 @@ class listingType(GeneratedsSuper):
     __hash__ = GeneratedsSuper.__hash__
     subclass = None
     superclass = None
-    def __init__(self, filename=None, codeline=None, gds_collector_=None, **kwargs_):
+    def __init__(self, filename=None, codeline=None, a=None, iframe=None, valueOf_=None, mixedclass_=None, content_=None, gds_collector_=None, **kwargs_):
         self.gds_collector_ = gds_collector_
         self.gds_elementtree_node_ = None
         self.original_tagname_ = None
@@ -8144,6 +8144,26 @@ class listingType(GeneratedsSuper):
         else:
             self.codeline = codeline
         self.codeline_nsprefix_ = None
+        if a is None:
+            self.a = []
+        else:
+            self.a = a
+        self.a_nsprefix_ = None
+        if iframe is None:
+            self.iframe = []
+        else:
+            self.iframe = iframe
+        self.iframe_nsprefix_ = None
+        self.valueOf_ = valueOf_
+        if mixedclass_ is None:
+            self.mixedclass_ = MixedContainer
+        else:
+            self.mixedclass_ = mixedclass_
+        if content_ is None:
+            self.content_ = []
+        else:
+            self.content_ = content_
+        self.valueOf_ = valueOf_
     def factory(*args_, **kwargs_):
         if CurrentSubclassModule_ is not None:
             subclass = getSubclassFromModule_(
@@ -8169,13 +8189,39 @@ class listingType(GeneratedsSuper):
         self.codeline.insert(index, value)
     def replace_codeline_at(self, index, value):
         self.codeline[index] = value
+    def get_a(self):
+        return self.a
+    def set_a(self, a):
+        self.a = a
+    def add_a(self, value):
+        self.a.append(value)
+    def insert_a_at(self, index, value):
+        self.a.insert(index, value)
+    def replace_a_at(self, index, value):
+        self.a[index] = value
+    def get_iframe(self):
+        return self.iframe
+    def set_iframe(self, iframe):
+        self.iframe = iframe
+    def add_iframe(self, value):
+        self.iframe.append(value)
+    def insert_iframe_at(self, index, value):
+        self.iframe.insert(index, value)
+    def replace_iframe_at(self, index, value):
+        self.iframe[index] = value
     def get_filename(self):
         return self.filename
     def set_filename(self, filename):
         self.filename = filename
+    def get_valueOf_(self): return self.valueOf_
+    def set_valueOf_(self, valueOf_): self.valueOf_ = valueOf_
     def hasContent_(self):
         if (
-            self.codeline
+            self.codeline or
+            self.a or
+            self.iframe or
+            (1 if type(self.valueOf_) in [int,float] else self.valueOf_) or
+            self.content_
         ):
             return True
         else:
@@ -8208,6 +8254,10 @@ class listingType(GeneratedsSuper):
             already_processed.add('filename')
             outfile.write(' filename=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.filename), input_name='filename')), ))
     def exportChildren(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='listingType', fromsubclass_=False, pretty_print=True):
+        if not fromsubclass_:
+            for item_ in self.content_:
+                item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
         if pretty_print:
             eol_ = '\n'
         else:
@@ -8215,6 +8265,12 @@ class listingType(GeneratedsSuper):
         for codeline_ in self.codeline:
             namespaceprefix_ = self.codeline_nsprefix_ + ':' if (UseCapturedNS_ and self.codeline_nsprefix_) else ''
             codeline_.export(outfile, level, namespaceprefix_, namespacedef_='', name_='codeline', pretty_print=pretty_print)
+        for a_ in self.a:
+            namespaceprefix_ = self.a_nsprefix_ + ':' if (UseCapturedNS_ and self.a_nsprefix_) else ''
+            a_.export(outfile, level, namespaceprefix_, namespacedef_='', name_='a', pretty_print=pretty_print)
+        for iframe_ in self.iframe:
+            namespaceprefix_ = self.iframe_nsprefix_ + ':' if (UseCapturedNS_ and self.iframe_nsprefix_) else ''
+            iframe_.export(outfile, level, namespaceprefix_, namespacedef_='', name_='iframe', pretty_print=pretty_print)
     def build(self, node, gds_collector_=None):
         self.gds_collector_ = gds_collector_
         if SaveElementTreeNode:
@@ -8222,6 +8278,11 @@ class listingType(GeneratedsSuper):
         already_processed = set()
         self.ns_prefix_ = node.prefix
         self.buildAttributes(node, node.attrib, already_processed)
+        self.valueOf_ = get_all_text_(node)
+        if node.text is not None:
+            obj_ = self.mixedclass_(MixedContainer.CategoryText,
+                MixedContainer.TypeNone, '', node.text)
+            self.content_.append(obj_)
         for child in node:
             nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
             self.buildChildren(child, node, nodeName_, gds_collector_=gds_collector_)
@@ -8235,9 +8296,718 @@ class listingType(GeneratedsSuper):
         if nodeName_ == 'codeline':
             obj_ = codelineType.factory(parent_object_=self)
             obj_.build(child_, gds_collector_=gds_collector_)
-            self.codeline.append(obj_)
-            obj_.original_tagname_ = 'codeline'
+            obj_ = self.mixedclass_(MixedContainer.CategoryComplex,
+                MixedContainer.TypeNone, 'codeline', obj_)
+            self.content_.append(obj_)
+            if hasattr(self, 'add_codeline'):
+                self.add_codeline(obj_.value)
+            elif hasattr(self, 'set_codeline'):
+                self.set_codeline(obj_.value)
+        elif nodeName_ == 'a':
+            obj_ = htmlAnchorType.factory(parent_object_=self)
+            obj_.build(child_, gds_collector_=gds_collector_)
+            obj_ = self.mixedclass_(MixedContainer.CategoryComplex,
+                MixedContainer.TypeNone, 'a', obj_)
+            self.content_.append(obj_)
+            if hasattr(self, 'add_a'):
+                self.add_a(obj_.value)
+            elif hasattr(self, 'set_a'):
+                self.set_a(obj_.value)
+        elif nodeName_ == 'iframe':
+            obj_ = htmlIFrameType.factory(parent_object_=self)
+            obj_.build(child_, gds_collector_=gds_collector_)
+            obj_ = self.mixedclass_(MixedContainer.CategoryComplex,
+                MixedContainer.TypeNone, 'iframe', obj_)
+            self.content_.append(obj_)
+            if hasattr(self, 'add_iframe'):
+                self.add_iframe(obj_.value)
+            elif hasattr(self, 'set_iframe'):
+                self.set_iframe(obj_.value)
+        if not fromsubclass_ and child_.tail is not None:
+            obj_ = self.mixedclass_(MixedContainer.CategoryText,
+                MixedContainer.TypeNone, '', child_.tail)
+            self.content_.append(obj_)
 # end class listingType
+
+
+class htmlAnchorType(GeneratedsSuper):
+    __hash__ = GeneratedsSuper.__hash__
+    subclass = None
+    superclass = None
+    def __init__(self, href=None, style=None, svg=None, span=None, valueOf_=None, mixedclass_=None, content_=None, gds_collector_=None, **kwargs_):
+        self.gds_collector_ = gds_collector_
+        self.gds_elementtree_node_ = None
+        self.original_tagname_ = None
+        self.parent_object_ = kwargs_.get('parent_object_')
+        self.ns_prefix_ = None
+        self.href = _cast(None, href)
+        self.href_nsprefix_ = None
+        self.style = _cast(None, style)
+        self.style_nsprefix_ = None
+        if svg is None:
+            self.svg = []
+        else:
+            self.svg = svg
+        self.svg_nsprefix_ = None
+        if span is None:
+            self.span = []
+        else:
+            self.span = span
+        self.span_nsprefix_ = None
+        self.valueOf_ = valueOf_
+        if mixedclass_ is None:
+            self.mixedclass_ = MixedContainer
+        else:
+            self.mixedclass_ = mixedclass_
+        if content_ is None:
+            self.content_ = []
+        else:
+            self.content_ = content_
+        self.valueOf_ = valueOf_
+    def factory(*args_, **kwargs_):
+        if CurrentSubclassModule_ is not None:
+            subclass = getSubclassFromModule_(
+                CurrentSubclassModule_, htmlAnchorType)
+            if subclass is not None:
+                return subclass(*args_, **kwargs_)
+        if htmlAnchorType.subclass:
+            return htmlAnchorType.subclass(*args_, **kwargs_)
+        else:
+            return htmlAnchorType(*args_, **kwargs_)
+    factory = staticmethod(factory)
+    def get_ns_prefix_(self):
+        return self.ns_prefix_
+    def set_ns_prefix_(self, ns_prefix):
+        self.ns_prefix_ = ns_prefix
+    def get_svg(self):
+        return self.svg
+    def set_svg(self, svg):
+        self.svg = svg
+    def add_svg(self, value):
+        self.svg.append(value)
+    def insert_svg_at(self, index, value):
+        self.svg.insert(index, value)
+    def replace_svg_at(self, index, value):
+        self.svg[index] = value
+    def get_span(self):
+        return self.span
+    def set_span(self, span):
+        self.span = span
+    def add_span(self, value):
+        self.span.append(value)
+    def insert_span_at(self, index, value):
+        self.span.insert(index, value)
+    def replace_span_at(self, index, value):
+        self.span[index] = value
+    def get_href(self):
+        return self.href
+    def set_href(self, href):
+        self.href = href
+    def get_style(self):
+        return self.style
+    def set_style(self, style):
+        self.style = style
+    def get_valueOf_(self): return self.valueOf_
+    def set_valueOf_(self, valueOf_): self.valueOf_ = valueOf_
+    def hasContent_(self):
+        if (
+            self.svg or
+            self.span or
+            (1 if type(self.valueOf_) in [int,float] else self.valueOf_) or
+            self.content_
+        ):
+            return True
+        else:
+            return False
+    def export(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='htmlAnchorType', pretty_print=True):
+        imported_ns_def_ = GenerateDSNamespaceDefs_.get('htmlAnchorType')
+        if imported_ns_def_ is not None:
+            namespacedef_ = imported_ns_def_
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.original_tagname_ is not None and name_ == 'htmlAnchorType':
+            name_ = self.original_tagname_
+        if UseCapturedNS_ and self.ns_prefix_:
+            namespaceprefix_ = self.ns_prefix_ + ':'
+        showIndent(outfile, level, pretty_print)
+        outfile.write('<%s%s%s' % (namespaceprefix_, name_, namespacedef_ and ' ' + namespacedef_ or '', ))
+        already_processed = set()
+        self.exportAttributes(outfile, level, already_processed, namespaceprefix_, name_='htmlAnchorType')
+        if self.hasContent_():
+            outfile.write('>%s' % (eol_, ))
+            self.exportChildren(outfile, level + 1, namespaceprefix_, namespacedef_, name_='htmlAnchorType', pretty_print=pretty_print)
+            showIndent(outfile, level, pretty_print)
+            outfile.write('</%s%s>%s' % (namespaceprefix_, name_, eol_))
+        else:
+            outfile.write('/>%s' % (eol_, ))
+    def exportAttributes(self, outfile, level, already_processed, namespaceprefix_='', name_='htmlAnchorType'):
+        if self.href is not None and 'href' not in already_processed:
+            already_processed.add('href')
+            outfile.write(' href=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.href), input_name='href')), ))
+        if self.style is not None and 'style' not in already_processed:
+            already_processed.add('style')
+            outfile.write(' style=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.style), input_name='style')), ))
+    def exportChildren(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='htmlAnchorType', fromsubclass_=False, pretty_print=True):
+        if not fromsubclass_:
+            for item_ in self.content_:
+                item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        for svg_ in self.svg:
+            namespaceprefix_ = self.svg_nsprefix_ + ':' if (UseCapturedNS_ and self.svg_nsprefix_) else ''
+            svg_.export(outfile, level, namespaceprefix_, namespacedef_='', name_='svg', pretty_print=pretty_print)
+        for span_ in self.span:
+            namespaceprefix_ = self.span_nsprefix_ + ':' if (UseCapturedNS_ and self.span_nsprefix_) else ''
+            span_.export(outfile, level, namespaceprefix_, namespacedef_='', name_='span', pretty_print=pretty_print)
+    def build(self, node, gds_collector_=None):
+        self.gds_collector_ = gds_collector_
+        if SaveElementTreeNode:
+            self.gds_elementtree_node_ = node
+        already_processed = set()
+        self.ns_prefix_ = node.prefix
+        self.buildAttributes(node, node.attrib, already_processed)
+        self.valueOf_ = get_all_text_(node)
+        if node.text is not None:
+            obj_ = self.mixedclass_(MixedContainer.CategoryText,
+                MixedContainer.TypeNone, '', node.text)
+            self.content_.append(obj_)
+        for child in node:
+            nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
+            self.buildChildren(child, node, nodeName_, gds_collector_=gds_collector_)
+        return self
+    def buildAttributes(self, node, attrs, already_processed):
+        value = find_attr_value_('href', node)
+        if value is not None and 'href' not in already_processed:
+            already_processed.add('href')
+            self.href = value
+        value = find_attr_value_('style', node)
+        if value is not None and 'style' not in already_processed:
+            already_processed.add('style')
+            self.style = value
+    def buildChildren(self, child_, node, nodeName_, fromsubclass_=False, gds_collector_=None):
+        if nodeName_ == 'svg':
+            obj_ = htmlSvgType.factory(parent_object_=self)
+            obj_.build(child_, gds_collector_=gds_collector_)
+            obj_ = self.mixedclass_(MixedContainer.CategoryComplex,
+                MixedContainer.TypeNone, 'svg', obj_)
+            self.content_.append(obj_)
+            if hasattr(self, 'add_svg'):
+                self.add_svg(obj_.value)
+            elif hasattr(self, 'set_svg'):
+                self.set_svg(obj_.value)
+        elif nodeName_ == 'span':
+            obj_ = htmlSpanType.factory(parent_object_=self)
+            obj_.build(child_, gds_collector_=gds_collector_)
+            obj_ = self.mixedclass_(MixedContainer.CategoryComplex,
+                MixedContainer.TypeNone, 'span', obj_)
+            self.content_.append(obj_)
+            if hasattr(self, 'add_span'):
+                self.add_span(obj_.value)
+            elif hasattr(self, 'set_span'):
+                self.set_span(obj_.value)
+        if not fromsubclass_ and child_.tail is not None:
+            obj_ = self.mixedclass_(MixedContainer.CategoryText,
+                MixedContainer.TypeNone, '', child_.tail)
+            self.content_.append(obj_)
+# end class htmlAnchorType
+
+
+class htmlIFrameType(GeneratedsSuper):
+    __hash__ = GeneratedsSuper.__hash__
+    subclass = None
+    superclass = None
+    def __init__(self, width=None, height=None, src=None, gds_collector_=None, **kwargs_):
+        self.gds_collector_ = gds_collector_
+        self.gds_elementtree_node_ = None
+        self.original_tagname_ = None
+        self.parent_object_ = kwargs_.get('parent_object_')
+        self.ns_prefix_ = None
+        self.width = _cast(None, width)
+        self.width_nsprefix_ = None
+        self.height = _cast(None, height)
+        self.height_nsprefix_ = None
+        self.src = _cast(None, src)
+        self.src_nsprefix_ = None
+    def factory(*args_, **kwargs_):
+        if CurrentSubclassModule_ is not None:
+            subclass = getSubclassFromModule_(
+                CurrentSubclassModule_, htmlIFrameType)
+            if subclass is not None:
+                return subclass(*args_, **kwargs_)
+        if htmlIFrameType.subclass:
+            return htmlIFrameType.subclass(*args_, **kwargs_)
+        else:
+            return htmlIFrameType(*args_, **kwargs_)
+    factory = staticmethod(factory)
+    def get_ns_prefix_(self):
+        return self.ns_prefix_
+    def set_ns_prefix_(self, ns_prefix):
+        self.ns_prefix_ = ns_prefix
+    def get_width(self):
+        return self.width
+    def set_width(self, width):
+        self.width = width
+    def get_height(self):
+        return self.height
+    def set_height(self, height):
+        self.height = height
+    def get_src(self):
+        return self.src
+    def set_src(self, src):
+        self.src = src
+    def hasContent_(self):
+        if (
+
+        ):
+            return True
+        else:
+            return False
+    def export(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='htmlIFrameType', pretty_print=True):
+        imported_ns_def_ = GenerateDSNamespaceDefs_.get('htmlIFrameType')
+        if imported_ns_def_ is not None:
+            namespacedef_ = imported_ns_def_
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.original_tagname_ is not None and name_ == 'htmlIFrameType':
+            name_ = self.original_tagname_
+        if UseCapturedNS_ and self.ns_prefix_:
+            namespaceprefix_ = self.ns_prefix_ + ':'
+        showIndent(outfile, level, pretty_print)
+        outfile.write('<%s%s%s' % (namespaceprefix_, name_, namespacedef_ and ' ' + namespacedef_ or '', ))
+        already_processed = set()
+        self.exportAttributes(outfile, level, already_processed, namespaceprefix_, name_='htmlIFrameType')
+        if self.hasContent_():
+            outfile.write('>%s' % (eol_, ))
+            self.exportChildren(outfile, level + 1, namespaceprefix_, namespacedef_, name_='htmlIFrameType', pretty_print=pretty_print)
+            outfile.write('</%s%s>%s' % (namespaceprefix_, name_, eol_))
+        else:
+            outfile.write('/>%s' % (eol_, ))
+    def exportAttributes(self, outfile, level, already_processed, namespaceprefix_='', name_='htmlIFrameType'):
+        if self.width is not None and 'width' not in already_processed:
+            already_processed.add('width')
+            outfile.write(' width=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.width), input_name='width')), ))
+        if self.height is not None and 'height' not in already_processed:
+            already_processed.add('height')
+            outfile.write(' height=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.height), input_name='height')), ))
+        if self.src is not None and 'src' not in already_processed:
+            already_processed.add('src')
+            outfile.write(' src=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.src), input_name='src')), ))
+    def exportChildren(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='htmlIFrameType', fromsubclass_=False, pretty_print=True):
+        pass
+    def build(self, node, gds_collector_=None):
+        self.gds_collector_ = gds_collector_
+        if SaveElementTreeNode:
+            self.gds_elementtree_node_ = node
+        already_processed = set()
+        self.ns_prefix_ = node.prefix
+        self.buildAttributes(node, node.attrib, already_processed)
+        for child in node:
+            nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
+            self.buildChildren(child, node, nodeName_, gds_collector_=gds_collector_)
+        return self
+    def buildAttributes(self, node, attrs, already_processed):
+        value = find_attr_value_('width', node)
+        if value is not None and 'width' not in already_processed:
+            already_processed.add('width')
+            self.width = value
+        value = find_attr_value_('height', node)
+        if value is not None and 'height' not in already_processed:
+            already_processed.add('height')
+            self.height = value
+        value = find_attr_value_('src', node)
+        if value is not None and 'src' not in already_processed:
+            already_processed.add('src')
+            self.src = value
+    def buildChildren(self, child_, node, nodeName_, fromsubclass_=False, gds_collector_=None):
+        pass
+# end class htmlIFrameType
+
+
+class htmlSvgType(GeneratedsSuper):
+    __hash__ = GeneratedsSuper.__hash__
+    subclass = None
+    superclass = None
+    def __init__(self, width=None, height=None, viewBox=None, fill=None, aria_hidden=None, path=None, valueOf_=None, mixedclass_=None, content_=None, gds_collector_=None, **kwargs_):
+        self.gds_collector_ = gds_collector_
+        self.gds_elementtree_node_ = None
+        self.original_tagname_ = None
+        self.parent_object_ = kwargs_.get('parent_object_')
+        self.ns_prefix_ = None
+        self.width = _cast(None, width)
+        self.width_nsprefix_ = None
+        self.height = _cast(None, height)
+        self.height_nsprefix_ = None
+        self.viewBox = _cast(None, viewBox)
+        self.viewBox_nsprefix_ = None
+        self.fill = _cast(None, fill)
+        self.fill_nsprefix_ = None
+        self.aria_hidden = _cast(None, aria_hidden)
+        self.aria_hidden_nsprefix_ = None
+        if path is None:
+            self.path = []
+        else:
+            self.path = path
+        self.path_nsprefix_ = None
+        self.valueOf_ = valueOf_
+        if mixedclass_ is None:
+            self.mixedclass_ = MixedContainer
+        else:
+            self.mixedclass_ = mixedclass_
+        if content_ is None:
+            self.content_ = []
+        else:
+            self.content_ = content_
+        self.valueOf_ = valueOf_
+    def factory(*args_, **kwargs_):
+        if CurrentSubclassModule_ is not None:
+            subclass = getSubclassFromModule_(
+                CurrentSubclassModule_, htmlSvgType)
+            if subclass is not None:
+                return subclass(*args_, **kwargs_)
+        if htmlSvgType.subclass:
+            return htmlSvgType.subclass(*args_, **kwargs_)
+        else:
+            return htmlSvgType(*args_, **kwargs_)
+    factory = staticmethod(factory)
+    def get_ns_prefix_(self):
+        return self.ns_prefix_
+    def set_ns_prefix_(self, ns_prefix):
+        self.ns_prefix_ = ns_prefix
+    def get_path(self):
+        return self.path
+    def set_path(self, path):
+        self.path = path
+    def add_path(self, value):
+        self.path.append(value)
+    def insert_path_at(self, index, value):
+        self.path.insert(index, value)
+    def replace_path_at(self, index, value):
+        self.path[index] = value
+    def get_width(self):
+        return self.width
+    def set_width(self, width):
+        self.width = width
+    def get_height(self):
+        return self.height
+    def set_height(self, height):
+        self.height = height
+    def get_viewBox(self):
+        return self.viewBox
+    def set_viewBox(self, viewBox):
+        self.viewBox = viewBox
+    def get_fill(self):
+        return self.fill
+    def set_fill(self, fill):
+        self.fill = fill
+    def get_aria_hidden(self):
+        return self.aria_hidden
+    def set_aria_hidden(self, aria_hidden):
+        self.aria_hidden = aria_hidden
+    def get_valueOf_(self): return self.valueOf_
+    def set_valueOf_(self, valueOf_): self.valueOf_ = valueOf_
+    def hasContent_(self):
+        if (
+            self.path or
+            (1 if type(self.valueOf_) in [int,float] else self.valueOf_) or
+            self.content_
+        ):
+            return True
+        else:
+            return False
+    def export(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='htmlSvgType', pretty_print=True):
+        imported_ns_def_ = GenerateDSNamespaceDefs_.get('htmlSvgType')
+        if imported_ns_def_ is not None:
+            namespacedef_ = imported_ns_def_
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.original_tagname_ is not None and name_ == 'htmlSvgType':
+            name_ = self.original_tagname_
+        if UseCapturedNS_ and self.ns_prefix_:
+            namespaceprefix_ = self.ns_prefix_ + ':'
+        showIndent(outfile, level, pretty_print)
+        outfile.write('<%s%s%s' % (namespaceprefix_, name_, namespacedef_ and ' ' + namespacedef_ or '', ))
+        already_processed = set()
+        self.exportAttributes(outfile, level, already_processed, namespaceprefix_, name_='htmlSvgType')
+        if self.hasContent_():
+            outfile.write('>%s' % (eol_, ))
+            self.exportChildren(outfile, level + 1, namespaceprefix_, namespacedef_, name_='htmlSvgType', pretty_print=pretty_print)
+            showIndent(outfile, level, pretty_print)
+            outfile.write('</%s%s>%s' % (namespaceprefix_, name_, eol_))
+        else:
+            outfile.write('/>%s' % (eol_, ))
+    def exportAttributes(self, outfile, level, already_processed, namespaceprefix_='', name_='htmlSvgType'):
+        if self.width is not None and 'width' not in already_processed:
+            already_processed.add('width')
+            outfile.write(' width=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.width), input_name='width')), ))
+        if self.height is not None and 'height' not in already_processed:
+            already_processed.add('height')
+            outfile.write(' height=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.height), input_name='height')), ))
+        if self.viewBox is not None and 'viewBox' not in already_processed:
+            already_processed.add('viewBox')
+            outfile.write(' viewBox=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.viewBox), input_name='viewBox')), ))
+        if self.fill is not None and 'fill' not in already_processed:
+            already_processed.add('fill')
+            outfile.write(' fill=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.fill), input_name='fill')), ))
+        if self.aria_hidden is not None and 'aria_hidden' not in already_processed:
+            already_processed.add('aria_hidden')
+            outfile.write(' aria-hidden=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.aria_hidden), input_name='aria-hidden')), ))
+    def exportChildren(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='htmlSvgType', fromsubclass_=False, pretty_print=True):
+        if not fromsubclass_:
+            for item_ in self.content_:
+                item_.export(outfile, level, item_.name, namespaceprefix_, pretty_print=pretty_print)
+            return
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        for path_ in self.path:
+            namespaceprefix_ = self.path_nsprefix_ + ':' if (UseCapturedNS_ and self.path_nsprefix_) else ''
+            path_.export(outfile, level, namespaceprefix_, namespacedef_='', name_='path', pretty_print=pretty_print)
+    def build(self, node, gds_collector_=None):
+        self.gds_collector_ = gds_collector_
+        if SaveElementTreeNode:
+            self.gds_elementtree_node_ = node
+        already_processed = set()
+        self.ns_prefix_ = node.prefix
+        self.buildAttributes(node, node.attrib, already_processed)
+        self.valueOf_ = get_all_text_(node)
+        if node.text is not None:
+            obj_ = self.mixedclass_(MixedContainer.CategoryText,
+                MixedContainer.TypeNone, '', node.text)
+            self.content_.append(obj_)
+        for child in node:
+            nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
+            self.buildChildren(child, node, nodeName_, gds_collector_=gds_collector_)
+        return self
+    def buildAttributes(self, node, attrs, already_processed):
+        value = find_attr_value_('width', node)
+        if value is not None and 'width' not in already_processed:
+            already_processed.add('width')
+            self.width = value
+        value = find_attr_value_('height', node)
+        if value is not None and 'height' not in already_processed:
+            already_processed.add('height')
+            self.height = value
+        value = find_attr_value_('viewBox', node)
+        if value is not None and 'viewBox' not in already_processed:
+            already_processed.add('viewBox')
+            self.viewBox = value
+        value = find_attr_value_('fill', node)
+        if value is not None and 'fill' not in already_processed:
+            already_processed.add('fill')
+            self.fill = value
+        value = find_attr_value_('aria-hidden', node)
+        if value is not None and 'aria-hidden' not in already_processed:
+            already_processed.add('aria-hidden')
+            self.aria_hidden = value
+    def buildChildren(self, child_, node, nodeName_, fromsubclass_=False, gds_collector_=None):
+        if nodeName_ == 'path':
+            obj_ = htmlPathType.factory(parent_object_=self)
+            obj_.build(child_, gds_collector_=gds_collector_)
+            obj_ = self.mixedclass_(MixedContainer.CategoryComplex,
+                MixedContainer.TypeNone, 'path', obj_)
+            self.content_.append(obj_)
+            if hasattr(self, 'add_path'):
+                self.add_path(obj_.value)
+            elif hasattr(self, 'set_path'):
+                self.set_path(obj_.value)
+        if not fromsubclass_ and child_.tail is not None:
+            obj_ = self.mixedclass_(MixedContainer.CategoryText,
+                MixedContainer.TypeNone, '', child_.tail)
+            self.content_.append(obj_)
+# end class htmlSvgType
+
+
+class htmlPathType(GeneratedsSuper):
+    __hash__ = GeneratedsSuper.__hash__
+    subclass = None
+    superclass = None
+    def __init__(self, d=None, gds_collector_=None, **kwargs_):
+        self.gds_collector_ = gds_collector_
+        self.gds_elementtree_node_ = None
+        self.original_tagname_ = None
+        self.parent_object_ = kwargs_.get('parent_object_')
+        self.ns_prefix_ = None
+        self.d = _cast(None, d)
+        self.d_nsprefix_ = None
+    def factory(*args_, **kwargs_):
+        if CurrentSubclassModule_ is not None:
+            subclass = getSubclassFromModule_(
+                CurrentSubclassModule_, htmlPathType)
+            if subclass is not None:
+                return subclass(*args_, **kwargs_)
+        if htmlPathType.subclass:
+            return htmlPathType.subclass(*args_, **kwargs_)
+        else:
+            return htmlPathType(*args_, **kwargs_)
+    factory = staticmethod(factory)
+    def get_ns_prefix_(self):
+        return self.ns_prefix_
+    def set_ns_prefix_(self, ns_prefix):
+        self.ns_prefix_ = ns_prefix
+    def get_d(self):
+        return self.d
+    def set_d(self, d):
+        self.d = d
+    def hasContent_(self):
+        if (
+
+        ):
+            return True
+        else:
+            return False
+    def export(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='htmlPathType', pretty_print=True):
+        imported_ns_def_ = GenerateDSNamespaceDefs_.get('htmlPathType')
+        if imported_ns_def_ is not None:
+            namespacedef_ = imported_ns_def_
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.original_tagname_ is not None and name_ == 'htmlPathType':
+            name_ = self.original_tagname_
+        if UseCapturedNS_ and self.ns_prefix_:
+            namespaceprefix_ = self.ns_prefix_ + ':'
+        showIndent(outfile, level, pretty_print)
+        outfile.write('<%s%s%s' % (namespaceprefix_, name_, namespacedef_ and ' ' + namespacedef_ or '', ))
+        already_processed = set()
+        self.exportAttributes(outfile, level, already_processed, namespaceprefix_, name_='htmlPathType')
+        if self.hasContent_():
+            outfile.write('>%s' % (eol_, ))
+            self.exportChildren(outfile, level + 1, namespaceprefix_, namespacedef_, name_='htmlPathType', pretty_print=pretty_print)
+            outfile.write('</%s%s>%s' % (namespaceprefix_, name_, eol_))
+        else:
+            outfile.write('/>%s' % (eol_, ))
+    def exportAttributes(self, outfile, level, already_processed, namespaceprefix_='', name_='htmlPathType'):
+        if self.d is not None and 'd' not in already_processed:
+            already_processed.add('d')
+            outfile.write(' d=%s' % (self.gds_encode(self.gds_format_string(quote_attrib(self.d), input_name='d')), ))
+    def exportChildren(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='htmlPathType', fromsubclass_=False, pretty_print=True):
+        pass
+    def build(self, node, gds_collector_=None):
+        self.gds_collector_ = gds_collector_
+        if SaveElementTreeNode:
+            self.gds_elementtree_node_ = node
+        already_processed = set()
+        self.ns_prefix_ = node.prefix
+        self.buildAttributes(node, node.attrib, already_processed)
+        for child in node:
+            nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
+            self.buildChildren(child, node, nodeName_, gds_collector_=gds_collector_)
+        return self
+    def buildAttributes(self, node, attrs, already_processed):
+        value = find_attr_value_('d', node)
+        if value is not None and 'd' not in already_processed:
+            already_processed.add('d')
+            self.d = value
+    def buildChildren(self, child_, node, nodeName_, fromsubclass_=False, gds_collector_=None):
+        pass
+# end class htmlPathType
+
+
+class htmlSpanType(GeneratedsSuper):
+    __hash__ = GeneratedsSuper.__hash__
+    subclass = None
+    superclass = None
+    def __init__(self, valueOf_=None, mixedclass_=None, content_=None, gds_collector_=None, **kwargs_):
+        self.gds_collector_ = gds_collector_
+        self.gds_elementtree_node_ = None
+        self.original_tagname_ = None
+        self.parent_object_ = kwargs_.get('parent_object_')
+        self.ns_prefix_ = None
+        self.valueOf_ = valueOf_
+        if mixedclass_ is None:
+            self.mixedclass_ = MixedContainer
+        else:
+            self.mixedclass_ = mixedclass_
+        if content_ is None:
+            self.content_ = []
+        else:
+            self.content_ = content_
+        self.valueOf_ = valueOf_
+    def factory(*args_, **kwargs_):
+        if CurrentSubclassModule_ is not None:
+            subclass = getSubclassFromModule_(
+                CurrentSubclassModule_, htmlSpanType)
+            if subclass is not None:
+                return subclass(*args_, **kwargs_)
+        if htmlSpanType.subclass:
+            return htmlSpanType.subclass(*args_, **kwargs_)
+        else:
+            return htmlSpanType(*args_, **kwargs_)
+    factory = staticmethod(factory)
+    def get_ns_prefix_(self):
+        return self.ns_prefix_
+    def set_ns_prefix_(self, ns_prefix):
+        self.ns_prefix_ = ns_prefix
+    def get_valueOf_(self): return self.valueOf_
+    def set_valueOf_(self, valueOf_): self.valueOf_ = valueOf_
+    def hasContent_(self):
+        if (
+            (1 if type(self.valueOf_) in [int,float] else self.valueOf_) or
+            self.content_
+        ):
+            return True
+        else:
+            return False
+    def export(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='htmlSpanType', pretty_print=True):
+        imported_ns_def_ = GenerateDSNamespaceDefs_.get('htmlSpanType')
+        if imported_ns_def_ is not None:
+            namespacedef_ = imported_ns_def_
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.original_tagname_ is not None and name_ == 'htmlSpanType':
+            name_ = self.original_tagname_
+        if UseCapturedNS_ and self.ns_prefix_:
+            namespaceprefix_ = self.ns_prefix_ + ':'
+        showIndent(outfile, level, pretty_print)
+        outfile.write('<%s%s%s' % (namespaceprefix_, name_, namespacedef_ and ' ' + namespacedef_ or '', ))
+        already_processed = set()
+        self.exportAttributes(outfile, level, already_processed, namespaceprefix_, name_='htmlSpanType')
+        outfile.write('>')
+        self.exportChildren(outfile, level + 1, namespaceprefix_, namespacedef_, name_, pretty_print=pretty_print)
+        outfile.write(self.convert_unicode(self.valueOf_))
+        outfile.write('</%s%s>%s' % (namespaceprefix_, name_, eol_))
+    def exportAttributes(self, outfile, level, already_processed, namespaceprefix_='', name_='htmlSpanType'):
+        pass
+    def exportChildren(self, outfile, level, namespaceprefix_='', namespacedef_='', name_='htmlSpanType', fromsubclass_=False, pretty_print=True):
+        pass
+    def build(self, node, gds_collector_=None):
+        self.gds_collector_ = gds_collector_
+        if SaveElementTreeNode:
+            self.gds_elementtree_node_ = node
+        already_processed = set()
+        self.ns_prefix_ = node.prefix
+        self.buildAttributes(node, node.attrib, already_processed)
+        self.valueOf_ = get_all_text_(node)
+        if node.text is not None:
+            obj_ = self.mixedclass_(MixedContainer.CategoryText,
+                MixedContainer.TypeNone, '', node.text)
+            self.content_.append(obj_)
+        for child in node:
+            nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
+            self.buildChildren(child, node, nodeName_, gds_collector_=gds_collector_)
+        return self
+    def buildAttributes(self, node, attrs, already_processed):
+        pass
+    def buildChildren(self, child_, node, nodeName_, fromsubclass_=False, gds_collector_=None):
+        if not fromsubclass_ and child_.tail is not None:
+            obj_ = self.mixedclass_(MixedContainer.CategoryText,
+                MixedContainer.TypeNone, '', child_.tail)
+            self.content_.append(obj_)
+        pass
+# end class htmlSpanType
 
 
 class codelineType(GeneratedsSuper):
@@ -31030,6 +31800,11 @@ __all__ = [
     "exportsType",
     "graphType",
     "highlightType",
+    "htmlAnchorType",
+    "htmlIFrameType",
+    "htmlPathType",
+    "htmlSpanType",
+    "htmlSvgType",
     "incType",
     "linkType",
     "linkedTextType",

@@ -22,6 +22,7 @@ option(build_parse     "Parses source code and dumps the dependencies between th
 option(build_search    "Build external search tools (doxysearch and doxyindexer)" OFF)
 option(build_doc       "Build user manual (HTML and PDF)" OFF)
 option(build_doc_chm   "Build user manual (CHM)" OFF)
+option(build_ce        "Build with Compiler Explorer Bridge" ON)
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   option(use_libc++  "Use libc++ as C++ standard library." ON)
 endif()
@@ -272,6 +273,10 @@ endif()
 
 find_package(Iconv REQUIRED)
 include_directories(${Iconv_INCLUDE_DIRS})
+
+if (build_ce)
+  add_definitions(-DBUILD_COMPILER_EXPLORER_BRIDGE)
+endif()
 
 
 #set(DOXYDOCS ${PROJECT_SOURCE_DIR}/doc CACHE INTERNAL "Path to doxygen docs")

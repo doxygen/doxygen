@@ -111,6 +111,8 @@ Entry::Entry(const Entry &e) : section(e.section)
   req         = e.req;
   m_fileDef   = e.m_fileDef;
   qualifiers  = e.qualifiers;
+  compilerExplorer
+              = e.compilerExplorer;
 
   m_parent    = e.m_parent;
   // deep copy child entries
