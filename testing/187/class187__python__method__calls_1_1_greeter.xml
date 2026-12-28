@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="class187__python__method__calls_1_1_greeter" kind="class" language="Python" prot="public">
+    <compoundname>187_python_method_calls::Greeter</compoundname>
+    <innerclass refid="class187__python__method__calls_1_1_greeter_1_1_loud" prot="public">187_python_method_calls::Greeter::Loud</innerclass>
+    <sectiondef kind="public-static-func">
+      <memberdef kind="function" id="class187__python__method__calls_1_1_greeter_1af19593ccedafa1364545f6891ea39e4c" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type/>
+        <definition>187_python_method_calls.Greeter.say</definition>
+        <argsstring>()</argsstring>
+        <name>say</name>
+        <qualifiedname>187_python_method_calls.Greeter.say</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="187_python_method_calls.py" line="10" column="1" bodyfile="187_python_method_calls.py" bodystart="10" bodyend="12"/>
+        <referencedby refid="namespace187__python__method__calls_1afa7b6c004c187a86ec53bca4cd9d5b67" compoundref="187__python__method__calls_8py" startline="18" endline="21">187_python_method_calls.call_static</referencedby>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="187_python_method_calls.py" line="8" column="1" bodyfile="187_python_method_calls.py" bodystart="8" bodyend="17"/>
+    <listofallmembers>
+      <member refid="class187__python__method__calls_1_1_greeter_1af19593ccedafa1364545f6891ea39e4c" prot="public" virt="non-virtual">
+        <scope>187_python_method_calls::Greeter</scope>
+        <name>say</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
