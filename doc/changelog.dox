@@ -1,5 +1,140 @@
 /** \page changelog Changelog
 \tableofcontents{html,latex}
+\section log_1_19 1.19 Series
+\subsection log_1_19_0 Release 1.19.0
+\htmlonly
+<b>(release date 28-12-2026)</b>
+</p>
+
+<h3>Features</h3>
+<ul>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/8682">#8682</a>, <a href="https://github.com/doxygen/doxygen/issues/9334">#9334</a> Added support for <code>\headerfile</code> with non-class entities and for specifying a different output name for a header file</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/11461">#11461</a> Added support for <code>STRIP_CODE_COMMENTS</code> in source browsing when using clang-assisted parsing</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12301">#12301</a> Added <code>PLANTUML_JAVA_PATH</code> and <code>PLANTUML_TOOL</code> configuration options to select the Java executable or run PlantUML directly without Java</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12319">#12319</a> Added support for <code>\ref</code>, <code>\link</code>, <code>\javalink</code>, and line breaks in HTML <code>&lt;caption&gt;</code> elements</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12338">#12338</a> Added support for documenting Python function arguments with defaults using trailing <code>#</code> and <code>##&lt;</code> comments</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12355">#12355</a> Added A3 as a paper size and made the <code>PAPER_TYPE</code> setting apply to RTF output</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12382">#12382</a> Added the <code>TAGLESS_NAMESTYLE</code> option to choose between <code>marker</code> and <code>flat</code> generated names for tag-less anonymous compounds; the default preserves the existing naming style</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12397">#12397</a>, <a href="https://github.com/doxygen/doxygen/pull/12414">#12414</a> Added support for C# generic type constraints in XML output and for C# type constraints, property accessors, and class specifiers in Perl module and SQLite3 output</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12423">#12423</a> Added support for regular-expression replacements in text copied by <code>\snippet{doc}</code> and <code>\include{doc}</code></li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12440">#12440</a> Allowed the file name and snippet block identifier for <code>\snippet</code> and <code>\include</code> to be specified on the following line</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12450">#12450</a> Added support for Java records, including nested records</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12455">#12455</a> Added optional integration with Compiler Explorer for <code>\snippet</code>, <code>\include</code>, <code>\code</code>, and <code>\example</code> commands, including the <code>COMPILER_EXPLORER</code> and <code>COMPILER_EXPLORER_PATH</code> options, links to run the code, and embedded views</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12497">#12497</a> Added support for filtering files without an extension using <code>FILTER_PATTERNS</code></li>
+</ul>
+
+<h3>Minor incompatibilities</h3>
+<ul>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12492">#12492</a> HTML anchor names for function-template overloads that differ only in their template parameters are now made unique; links to the previously colliding anchors may need to be updated</li>
+</ul>
+
+<h3>Bug fixes</h3>
+<h4>Issues</h4>
+<ul>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/4236">#4236</a> Fixed documentation of class and structure members in a block immediately preceding the class or structure</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/7902">#7902</a> Fixed handling of <code>using namespace</code> declarations</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/11684">#11684</a> Kept documentation for nested structures and unions close to the documentation of their parent</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12092">#12092</a> Fixed parsing of titles for custom navigation-bar tabs</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12293">#12293</a> Improved parsing of exported functions from C++ module interface files</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12309">#12309</a> C++11 extended friend declarations were incorrectly classified as variables</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12310">#12310</a> Empty explicit specializations reused member IDs from the primary template</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12366">#12366</a> Fixed ordered-list numbering being reset by images inside Markdown lists</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12377">#12377</a> Fixed clang-assisted source browsing for included headers and tag-file symbols</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12378">#12378</a> Corrected the representation of anonymous unions</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12381">#12381</a> Fixed ordered-list numbering being reset by code blocks inside Markdown lists</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12383">#12383</a> Fixed single backslashes in Markdown backtick spans</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12386">#12386</a> Improved diagnostics to identify the source file that triggered a clang-assisted parsing error</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12395">#12395</a> Corrected protection levels for anonymous items</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12422">#12422</a> Fixed preprocessing of complex macros</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12478">#12478</a> Prevented a class's own members from being shown as inherited members</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12486">#12486</a> Fixed broken links in generated HTML output</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12487">#12487</a> Fixed broken links in generated HTML output</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12489">#12489</a> Fixed page-outline entries for VHDL design units</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12493">#12493</a> Fixed odd wrapping of tables in generated output</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12514">#12514</a> Fixed missing XML self-type references for constructor parameters and return values</li>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12515">#12515</a> Fixed incorrect <code>kindref</code> for self-type references in constructors and assignment operators</li>
+</ul>
+<h4>Fixes with associated pull requests</h4>
+<ul>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12311">#12311</a> Restored valid C declarations in XML output for function pointers</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12323">#12323</a> Fixed parsing of Markdown <code>mailto:</code> links</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12327">#12327</a> Made <code>HIDE_SCOPE_NAMES</code> hide names in the Modules list and <code>\ref</code> link text</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12334">#12334</a> Prevented duplicate section labels for lists such as deprecated, todo, bug, and test</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12341">#12341</a> Fixed broken <code>@todo</code> styling in HTML output</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12343">#12343</a> Fixed Fortran <code>\verbatim</code> blocks retaining the <code>!&gt;</code> comment marker</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12347">#12347</a> Fixed <code>DOT_IMAGE_FORMAT=svg:cairo</code></li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12350">#12350</a> Fixed Markdown inline code adjacent to surrounding text</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12353">#12353</a> Fixed LaTeX section commands and labels for nested sections</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12357">#12357</a> Avoided an incomplete-scope warning for specializations of <code>std::hash</code></li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12359">#12359</a> Fixed documentation of variable template specializations</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12361">#12361</a> Resolved references to file-scope static variables only within their own file</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12364">#12364</a> Fixed LaTeX citations in section headings</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12365">#12365</a> Fixed missing local tables of contents in LaTeX and DocBook output</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12370">#12370</a> Fixed relative paths in <code>DOT_PATH</code></li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12371">#12371</a> Fixed reproducibility when using <code>RECURSIVE = YES</code> and <code>SHORT_NAMES = YES</code></li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12373">#12373</a> Made citation years consistent across output formats</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12376">#12376</a> Fixed HTML escaping in requirements tables</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12384">#12384</a> Fixed duplicate documentation of member function templates defined outside their namespace</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12391">#12391</a> Fixed copied documentation being lost after a <code>\dotfile</code>, <code>\mscfile</code>, or <code>\mermaidfile</code> command</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12393">#12393</a> Fixed deeply nested LaTeX headings</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12394">#12394</a> Fixed parameter documentation when header and source declarations use different parameter names</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12399">#12399</a> Fixed C# <code>protected internal</code> members being described as package members</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12401">#12401</a> Fixed member placement for types nested inside generic C# types</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12403">#12403</a> Added C# <code>init</code> accessors to XML output</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12405">#12405</a> Added the <code>ref</code> modifier of C# ref structs to XML output</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12408">#12408</a> Fixed parsing of C# tuple properties</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12412">#12412</a> Fixed multiline after-member comments whose lines start in different columns</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12413">#12413</a> Fixed client-side search initialization in generated documentation</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12418">#12418</a> Fixed lookup of namespace-scope function templates returning <code>constexpr decltype(...)</code></li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12419">#12419</a> Fixed <code>\copydoc</code>, <code>\copybrief</code>, and <code>\copydetails</code> for static functions</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12420">#12420</a> Prevented template specializations from inheriting members of the primary template</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12425">#12425</a> Fixed Markdown emphasis and strikethrough when preceded by <code>-</code>, <code>+</code>, or <code>=</code></li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12430">#12430</a> Fixed Markdown <code>mailto:</code> links when email obfuscation is enabled</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12431">#12431</a> Fixed lookup of functions in headers without a <code>\file</code> block for copied documentation</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12443">#12443</a> Fixed copying of binary Dia diagram files without corrupting their contents</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12448">#12448</a> Fixed duplicate brief descriptions on example pages</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12449">#12449</a> Resolved unqualified base-class names in a different namespace</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12456">#12456</a> Fixed the overview link in the HTML index</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12459">#12459</a> Fixed member references in classes named after their C++ module</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12466">#12466</a> Fixed documentation of nested structures in class templates and inheritance of virtual-function documentation through template classes</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12468">#12468</a> Fixed rendering of group-title markup in collaboration diagrams</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12469">#12469</a> Prevented duplicate listing of <code>\relatesalso</code> functions in namespaces</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12471">#12471</a> Added parsing support for C++20 conditional <code>explicit</code> specifiers</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12472">#12472</a> Fixed links to dependent types when <code>::</code> follows template arguments</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12473">#12473</a> Fixed links to subclass types in <code>std::variant</code> when names occur in multiple classes</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12483">#12483</a> Fixed HTML output for titles containing HTML tags</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12484">#12484</a> Preserved separate paragraphs in XML parameter and return descriptions across output formats</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12498">#12498</a> Fixed matching of Markdown emphasis markers in text containing asterisks</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12500">#12500</a> Fixed missing deprecation messages when the attribute contains adjacent string literals</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12501">#12501</a> Fixed duplicate nested content when exporting mixed-content XML with doxmlparser</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12503">#12503</a> Fixed rendering of multiline C++ comments with <code>MULTILINE_CPP_IS_BRIEF</code>, including indented enum comments</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12505">#12505</a> Fixed references at the end of comments being broken by generated deprecation text</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12509">#12509</a> Fixed an incorrect preprocessor warning for <code>extern "C"</code> between conditional directives</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12510">#12510</a> Fixed an erroneous recursive-class-relation warning when deriving from a template specialization</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12518">#12518</a> Fixed double backticks appearing in generated documentation and Doxyfiles</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12523">#12523</a> Corrected cross-chapter links in the Doxygen HTML documentation</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12524">#12524</a> Removed C/C++-style comments from Fortran preprocessor replacement text to avoid parsing warnings and errors</li>
+</ul>
+</ul>
+
+<h3>Improved user feedback and documentation</h3>
+<ul>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12303">#12303</a> Added translations and documentation for the new PlantUML configuration options</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12374">#12374</a>, PR <a href="https://github.com/doxygen/doxygen/pull/12485">#12485</a> Updated the German and Portuguese translators for version 1.19.0</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12480">#12480</a> Improved the warning for unexpected commands passed to <code>\addindex</code></li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12520">#12520</a> Clarified how asterisks are handled in C-style comment blocks</li>
+</ul>
+
+<h3>Development improvements</h3>
+<ul>
+<li>issue <a href="https://github.com/doxygen/doxygen/issues/12392">#12392</a> Release builds now respect <code>CMAKE_INTERPROCEDURAL_OPTIMIZATION</code> when controlling link-time optimization</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12451">#12451</a> Reject Flex versions 2.6.5 through 2.6.12, which generate scanners that do not compile correctly</li>
+<li>PR <a href="https://github.com/doxygen/doxygen/pull/12452">#12452</a> Use <code>std::filesystem</code> when available and usable, with <code>ghc::filesystem</code> as a fallback</li>
+</ul>
+
+<p>
+\endhtmlonly
+
 \section log_1_18 1.18 Series
 \subsection log_1_18_0 Release 1.18.0
 \htmlonly

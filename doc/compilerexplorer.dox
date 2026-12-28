@@ -64,7 +64,7 @@ COMPILER_EXPLORER = YES
 
 If you do not see the option, make sure the feature is compiled into the binary (see the `build_ce` option of CMake).
 
-\subsection simplehref Add a \a \\code block to execute on <em>Compiler Explorer</em>
+\subsection simplehref Add a <em>Compiler Explorer</em> link to a code block
 
 Now you are set up for the simplest way to show your code on <em>Compiler Explorer</em>:
 
