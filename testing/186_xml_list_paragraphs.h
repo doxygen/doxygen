@@ -24,12 +24,12 @@
 /// </summary>
 void paragraphs();
 
-/// <summary>
+/// <remarks>
 /// Lists without paragraphs:
 /// <list type="bullet">
 /// <item>Item 1</item>
 /// <item>Item 2</item>
 /// </list>
 /// Text after the list.
-/// </summary>
+/// </remarks>
 void plain();

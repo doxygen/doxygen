@@ -26,10 +26,10 @@ Text after the list.</para>
         <argsstring>()</argsstring>
         <name>plain</name>
         <briefdescription>
-          <para>Lists without paragraphs: <itemizedlist><listitem><para>Item 1 </para></listitem><listitem><para>Item 2 </para></listitem></itemizedlist>
-Text after the list. </para>
         </briefdescription>
         <detaileddescription>
+          <para>Lists without paragraphs: <itemizedlist><listitem><para>Item 1 </para></listitem><listitem><para>Item 2 </para></listitem></itemizedlist>
+Text after the list. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
