@@ -115,7 +115,6 @@
 <li>PR <a href="https://github.com/doxygen/doxygen/pull/12523">#12523</a> Corrected cross-chapter links in the Doxygen HTML documentation</li>
 <li>PR <a href="https://github.com/doxygen/doxygen/pull/12524">#12524</a> Removed C/C++-style comments from Fortran preprocessor replacement text to avoid parsing warnings and errors</li>
 </ul>
-</ul>
 
 <h3>Improved user feedback and documentation</h3>
 <ul>
