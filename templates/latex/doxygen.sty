@@ -63,6 +63,31 @@
 \cs_if_exist:NTF \gTblrLevelInt
   { \cs_new_eq:NN \g__doxy_tblr_level_int \gTblrLevelInt }
   { \cs_new_eq:NN \g__doxy_tblr_level_int \g_tblr_level_int }
+\cs_if_exist:NTF \__tblr_valign_get_hline_total:n
+  { \cs_new_eq:NN \__doxy_tblr_hline_total:n \__tblr_valign_get_hline_total:n }
+  {
+    \cs_new:Npn \__doxy_tblr_hline_total:n #1
+      { \__tblr_spec_item:ne { hline } { [#1] / @hline-height } }
+  }
+\cs_if_exist:NTF \__tblr_valign_get_row_total:n
+  { \cs_new_eq:NN \__doxy_tblr_row_total:n \__tblr_valign_get_row_total:n }
+  {
+    \cs_new:Npn \__doxy_tblr_row_total:n #1
+      {
+        \__tblr_data_item:nen { row } {#1} { abovesep }
+        + \__tblr_data_item:nen { row } {#1} { @row-height }
+        + \__tblr_data_item:nen { row } {#1} { belowsep }
+      }
+  }
+\cs_if_exist:NTF \tblr_set_hborder:nn
+  {
+    \cs_new_protected:Npn \__doxy_tblr_keep_rows_together:
+      { \tblr_set_hborder:nn { 2-Z } { pagebreak = no } }
+  }
+  {
+    \cs_new_protected:Npn \__doxy_tblr_keep_rows_together:
+      { \tblr_set_row:nnn { 2-Z } {} { break = -1 } }
+  }
 \NewDocumentCommand \doxycalculatetablewidth {}
   {
     \int_set:Nn \l__doxy_table_measure_level_int { \g__doxy_tblr_level_int + 1 }
@@ -96,8 +121,8 @@
               {
                 \dim_set:Nn \l__doxy_param_row_height_dim
                   {
-                    \__tblr_valign_get_hline_total:n { \int_use:N \l__doxy_param_row_int }
-                    + \__tblr_valign_get_row_total:n { \int_use:N \l__doxy_param_row_int }
+                    \__doxy_tblr_hline_total:n { \int_use:N \l__doxy_param_row_int }
+                    + \__doxy_tblr_row_total:n { \int_use:N \l__doxy_param_row_int }
                   }
                 \dim_compare:nNnTF { \l__doxy_param_row_height_dim } > { \textheight - \l__doxy_param_height_dim }
                   { \bool_set_false:N \l__doxy_param_fits_bool }
@@ -107,9 +132,9 @@
             \bool_if:NT \l__doxy_param_fits_bool
               {
                 \dim_compare:nNnF
-                  { \__tblr_valign_get_hline_total:n { \int_eval:n { \c@rowcount + 1 } } }
+                  { \__doxy_tblr_hline_total:n { \int_eval:n { \c@rowcount + 1 } } }
                   > { \textheight - \l__doxy_param_height_dim }
-                  { \tblr_set_hborder:nn { 2-Z } { pagebreak = no } }
+                  { \__doxy_tblr_keep_rows_together: }
               }
           }
         \__doxy_tblr_build_whole:
