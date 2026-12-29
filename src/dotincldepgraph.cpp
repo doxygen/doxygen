@@ -222,6 +222,17 @@ void DotInclDepGraph::writeXML(TextStream &t)
   }
 }
 
+void DotInclDepGraph::writeJsonML(TextStream &t)
+{
+  bool first=true;
+  for (const auto &[name,node] : m_usedNodes)
+  {
+    if (!first) t << ",";
+    node->writeJsonML(t,false);
+    first=false;
+  }
+}
+
 void DotInclDepGraph::writeDocbook(TextStream &t)
 {
   for (const auto &[name,node] : m_usedNodes)

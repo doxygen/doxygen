@@ -41,6 +41,7 @@ class DotInclDepGraph final : public DotGraph
     int numNodes() const;
     void writeXML(TextStream &t);
     void writeDocbook(TextStream &t);
+    void writeJsonML(TextStream &t);
 
   protected:
     DString getBaseName() const override;

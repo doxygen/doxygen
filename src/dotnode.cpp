@@ -768,6 +768,89 @@ void DotNode::writeXML(TextStream &t,bool isClassGraph) const
   t << "      </node>\n";
 }
 
+static DString jsonQuote(const DString &s)
+{
+  DString r="\"";
+  for (char c : s.str())
+  {
+    switch (c)
+    {
+      case '"':  r+="\\\""; break;
+      case '\\': r+="\\\\"; break;
+      case '\n': r+="\\n";  break;
+      case '\r': r+="\\r";  break;
+      case '\t': r+="\\t";  break;
+      default:
+        if (static_cast<unsigned char>(c)<0x20)
+        {
+          r+=DString().sprintf("\\u%04x",static_cast<unsigned char>(c));
+        }
+        else
+        {
+          r+=c;
+        }
+    }
+  }
+  r+="\"";
+  return r;
+}
+
+void DotNode::writeJsonML(TextStream &t,bool isClassGraph) const
+{
+  t << "[\"node\",{\"id\":\"" << m_number << "\"},[\"label\"," << jsonQuote(m_label) << "]";
+  if (!m_url.empty())
+  {
+    DString url(m_url);
+    size_t dollarPos = url.find('$');
+    if (dollarPos!=DString::npos)
+    {
+      t << ",[\"link\",{\"refid\":" << jsonQuote(url.mid(dollarPos+1));
+      if (dollarPos>0)
+      {
+        t << ",\"external\":" << jsonQuote(url.left(dollarPos));
+      }
+      t << "}]";
+    }
+  }
+  auto it = m_edgeInfo.begin();
+  for (const auto &childNode : m_children)
+  {
+    const EdgeInfo &edgeInfo = *it;
+    const char *rel = "include";
+    if (isClassGraph)
+    {
+      // same relation names as writeXML
+      switch(edgeInfo.color())
+      {
+      case EdgeInfo::Blue:    rel="public-inheritance"; break;
+      case EdgeInfo::Green:   rel="protected-inheritance"; break;
+      case EdgeInfo::Red:     rel="private-inheritance"; break;
+      case EdgeInfo::Purple:  rel="usage"; break;
+      case EdgeInfo::Orange:  rel="template-instance"; break;
+      case EdgeInfo::Orange2: rel="type-constraint"; break;
+      case EdgeInfo::Grey:    ASSERT(0); break;
+      }
+    }
+    t << ",[\"childnode\",{\"refid\":\"" << childNode->number() << "\",\"relation\":\"" << rel << "\"}";
+    if (!edgeInfo.label().empty())
+    {
+      // one edgelabel per label line
+      DString lab = edgeInfo.label();
+      size_t p=0;
+      size_t ni=0;
+      while ((ni=lab.find('\n',p))!=DString::npos)
+      {
+        t << ",[\"edgelabel\"," << jsonQuote(lab.mid(p,ni-p)) << "]";
+        p=ni+1;
+      }
+      t << ",[\"edgelabel\"," << jsonQuote(lab.right(lab.length()-p)) << "]";
+    }
+    t << "]";
+    ++it;
+  }
+  t << "]";
+}
+
 void DotNode::writeDocbook(TextStream &t,bool isClassGraph) const
 {
   t << "      <node id=\"" << m_number << "\">\n";

@@ -42,6 +42,7 @@ class DotClassGraph final : public DotGraph
 
     void writeXML(TextStream &t);
     void writeDocbook(TextStream &t);
+    void writeJsonML(TextStream &t);
     void writeDEF(TextStream &t);
 
   protected:
