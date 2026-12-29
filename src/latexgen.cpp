@@ -515,6 +515,7 @@ static void writeMakeBat()
   {
     term("Could not open file {} for writing\n",fileName);
   }
+  t << "@echo OFF\r\n";
   t << "pushd %~dp0\r\n";
   t << "if not %errorlevel% == 0 goto :end1\r\n";
   t << "\r\n";
