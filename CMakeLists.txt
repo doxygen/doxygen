@@ -314,6 +314,11 @@ include(cmake/CompilerWarnings.cmake)
 include(cmake/Coverage.cmake)
 include(cmake/WindowsEncoding.cmake)
 
+# build optimized code unless another build type is requested
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Type of build, e.g. Release or Debug" FORCE)
+endif()
+
 add_subdirectory(deps)
 add_subdirectory(libversion)
 add_subdirectory(libxml)
