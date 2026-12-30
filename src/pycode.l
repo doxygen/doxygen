@@ -1309,7 +1309,9 @@ static void generateClassOrGlobalLink(yyscan_t yyscanner,
     {
       DString scope = substitute(className.left(scopeEnd),".","::");
       DString locName = className.mid(scopeEnd+1);
-      ClassDef *mcd = getClass(scope);
+      // the class is typically written relative to the module it is used in or imported from
+      const ClassDef *mcd = yyextra->symbolResolver.resolveClass(yyextra->currentDefinition,scope,true);
+      if (mcd==nullptr) mcd = getClass(scope);
       DBG_CTX((stderr,"scope=%s locName=%s mcd=%p\n",qPrint(scope),qPrint(locName),mcd));
       if (mcd)
       {
