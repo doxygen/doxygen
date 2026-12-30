@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="bug" kind="page">
+    <compoundname>bug</compoundname>
+    <title>Bug List</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <variablelist>
+          <varlistentry>
+            <term>Member <ref refid="struct_s_1a62a28e658866031c2917af169f4226b5" kindref="member">S::b</ref>  </term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="bug_1_bug000001"/>bug item of b </para>
+          </listitem>
+        </variablelist>
+      </para>
+    </detaileddescription>
+    <location file="bug"/>
+  </compounddef>
+</doxygen>

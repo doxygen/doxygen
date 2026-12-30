@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="190__anonymous__compound__nested_8cpp" kind="file" language="C++">
+    <compoundname>190_anonymous_compound_nested.cpp</compoundname>
+    <innerclass refid="struct_s" prot="public">S</innerclass>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="190_anonymous_compound_nested.cpp"/>
+  </compounddef>
+</doxygen>

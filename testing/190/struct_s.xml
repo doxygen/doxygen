@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_s" kind="struct" language="C++" prot="public">
+    <compoundname>S</compoundname>
+    <innerclass refid="struct_s_1_1_0fstruct_0e_8____unnamed0_____8____unnamed0_____8s" prot="public">S::[struct].__unnamed0__.__unnamed0__.s</innerclass>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="struct_s_1a3f40549dba87eaf1d90015ef4f38b2e7" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int S::@063041060306322021046341375203177320305261216173::a</definition>
+        <argsstring/>
+        <name>a</name>
+        <qualifiedname>[union].__unnamed0__::a</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member a <xrefsect id="todo_1_todo000001"><xreftitle>Todo</xreftitle><xrefdescription><para>todo item of a </para></xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="190_anonymous_compound_nested.cpp" line="15" column="9"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1a62a28e658866031c2917af169f4226b5" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int S::@063041060306322021046341375203177320305261216173::@003332206125105274003001275357227376230075025134::b</definition>
+        <argsstring/>
+        <name>b</name>
+        <qualifiedname>[struct].__unnamed0__.__unnamed0__::b</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member b <xrefsect id="bug_1_bug000001"><xreftitle>Bug</xreftitle><xrefdescription><para>bug item of b </para></xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="190_anonymous_compound_nested.cpp" line="19" column="11"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1aeb190b737498ee526e7d55a215a0f7cd" prot="public" static="no" mutable="no">
+        <type>struct S::@063041060306322021046341375203177320305261216173::@003332206125105274003001275357227376230075025134::@221251356355053360142064072201247237267134356250</type>
+        <definition>struct S::@063041060306322021046341375203177320305261216173::@003332206125105274003001275357227376230075025134::@221251356355053360142064072201247237267134356250 S::@063041060306322021046341375203177320305261216173::@003332206125105274003001275357227376230075025134::s</definition>
+        <argsstring/>
+        <name>s</name>
+        <qualifiedname>[struct].__unnamed0__.__unnamed0__::s</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>documentation of the variable </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="190_anonymous_compound_nested.cpp" line="24" column="15"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1ace330797800d2458c10cf6c842f63ddb" prot="public" static="no" mutable="no">
+        <type>struct S::@063041060306322021046341375203177320305261216173::@003332206125105274003001275357227376230075025134</type>
+        <definition>struct S::@063041060306322021046341375203177320305261216173::@003332206125105274003001275357227376230075025134 S::@063041060306322021046341375203177320305261216173::@032044117145213013373013170117066276153141247341</definition>
+        <argsstring/>
+        <name>@032044117145213013373013170117066276153141247341</name>
+        <qualifiedname>[union].__unnamed0__::@032044117145213013373013170117066276153141247341</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>inner struct </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="190_anonymous_compound_nested.cpp" line="25" column="5"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1a115fed825c9f2173186f58aacb06f94b" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int S::@063041060306322021046341375203177320305261216173::X::x</definition>
+        <argsstring/>
+        <name>x</name>
+        <qualifiedname>[struct]X.__unnamed0__.__unnamed1__::x</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member x </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="190_anonymous_compound_nested.cpp" line="29" column="11"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1a6309b865c59c577fc916c6e6690c8c31" prot="public" static="no" mutable="no">
+        <type>struct S::@063041060306322021046341375203177320305261216173::X</type>
+        <definition>struct S::@063041060306322021046341375203177320305261216173::X S::@063041060306322021046341375203177320305261216173::@376057015043022276351155277275237370277347201272</definition>
+        <argsstring/>
+        <name>@376057015043022276351155277275237370277347201272</name>
+        <qualifiedname>[union].__unnamed0__::@376057015043022276351155277275237370277347201272</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>struct with a tag, but without a variable name </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="190_anonymous_compound_nested.cpp" line="30" column="5"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1a27934995e11facf498f1a5fd12f7b927" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int S::@063041060306322021046341375203177320305261216173::XY::y</definition>
+        <argsstring/>
+        <name>y</name>
+        <qualifiedname>[struct]XY.__unnamed0__.__unnamed2__::y</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member y </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="190_anonymous_compound_nested.cpp" line="33" column="11"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1a18ba56fd732ee3c17bfbda7e30c993f5" prot="public" static="no" mutable="no">
+        <type>union S::@063041060306322021046341375203177320305261216173</type>
+        <definition>union S::@063041060306322021046341375203177320305261216173 S::@174026042015050163345322377070157332013132044314</definition>
+        <argsstring/>
+        <name>@174026042015050163345322377070157332013132044314</name>
+        <qualifiedname>S::@174026042015050163345322377070157332013132044314</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>outer union </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="190_anonymous_compound_nested.cpp" line="35" column="3"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>a struct </para>
+    </detaileddescription>
+    <location file="190_anonymous_compound_nested.cpp" line="10" column="1" bodyfile="190_anonymous_compound_nested.cpp" bodystart="11" bodyend="36"/>
+    <listofallmembers>
+      <member refid="struct_s_1a3f40549dba87eaf1d90015ef4f38b2e7" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>a</name>
+      </member>
+      <member refid="struct_s_1a62a28e658866031c2917af169f4226b5" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>b</name>
+      </member>
+      <member refid="struct_s_1aeb190b737498ee526e7d55a215a0f7cd" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>s</name>
+      </member>
+      <member refid="struct_s_1a115fed825c9f2173186f58aacb06f94b" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>x</name>
+      </member>
+      <member refid="struct_s_1a27934995e11facf498f1a5fd12f7b927" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>y</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="todo" kind="page">
+    <compoundname>todo</compoundname>
+    <title>Todo List</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <variablelist>
+          <varlistentry>
+            <term>Member <ref refid="struct_s_1a3f40549dba87eaf1d90015ef4f38b2e7" kindref="member">S::a</ref>  </term>
+          </varlistentry>
+          <listitem>
+            <para><anchor id="todo_1_todo000001"/>todo item of a </para>
+          </listitem>
+        </variablelist>
+      </para>
+    </detaileddescription>
+    <location file="todo"/>
+  </compounddef>
+</doxygen>
