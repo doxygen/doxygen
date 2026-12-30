@@ -633,7 +633,7 @@ NUMBER {INTEGER_NUMBER}|{FLOAT_NUMBER}
 <CopyLine,LexCopyLine>"'"."'"           {
                                           outputArray(yyscanner,yytext,yyleng);
                                         }
-<CopyLine,LexCopyLine>[$]?@\"           {
+<CopyLine,LexCopyLine>("@"|"$@"|"@$")\" {
                                           if (getLanguageFromFileName(yyextra->fileName)!=SrcLangExt::CSharp) REJECT;
                                           outputArray(yyscanner,yytext,yyleng);
                                           BEGIN( CopyStringCs );

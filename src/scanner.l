@@ -63,6 +63,13 @@ typedef yyguts_t *yyscan_t;
 #define YY_NO_INPUT 1
 #define YY_NO_UNISTD_H 1
 
+// state of one C# interpolated string
+struct InterpString
+{
+  bool verbatim;     // true for $@"..." and @$"...", false for $"..."
+  int  bracketCount; // number of open brackets of any kind inside the current hole
+};
+
 struct scannerYY_state
 {
   OutlineParserInterface *thisParser;
@@ -86,7 +93,6 @@ struct scannerYY_state
   int              lastPreLineCtrlContext = 0;
   int              lastSkipVerbStringContext = 0;
   int              lastSkipInterpStringContext = 0;
-  int              lastSkipInterpVerbStringContext = 0;
   int              lastCommentInArgContext = 0;
   int              lastRawStringContext = 0;
   int              lastCSConstraint = 0;
@@ -101,7 +107,7 @@ struct scannerYY_state
   int              sharpCount   = 0 ;
   int              roundCount   = 0 ;
   int              curlyCount   = 0 ;
-  int              strCurlyCount = 0 ;
+  int              rawQuoteCount = 0 ;
   int              squareCount  = 0 ;
   int              padCount     = 0 ;
   std::shared_ptr<Entry> current;
@@ -175,7 +181,7 @@ struct scannerYY_state
   TextStream *pCopyRawGString = nullptr;
   TextStream *pSkipVerbString = nullptr;
   TextStream *pSkipInterpString = nullptr;
-  TextStream *pSkipInterpVerbString = nullptr;
+  std::vector<InterpString> interpStrings; // more than one element for strings nested in a hole
 
   bool             insideFormula = false;
   bool             insideTryBlock = false;
@@ -245,6 +251,8 @@ static bool startOfRequiresExpression(const DString &req);
 static void initParser(yyscan_t yyscanner);
 static void initEntry(yyscan_t yyscanner);
 static void lineCount(yyscan_t yyscanner);
+static void startInterpString(yyscan_t yyscanner,TextStream *output);
+static void endInterpHole(yyscan_t yyscanner);
 static void addType(yyscan_t yyscanner);
 static void setContext(yyscan_t yyscanner);
 static void prependScope(yyscan_t yyscanner);
@@ -283,7 +291,6 @@ B         [ \t]
 Bopt      {B}*
 NOTopt    (("!"{BNopt})|("not"{BN}+))?
 DIGIT     [0-9]
-HEXDIGIT  ({DIGIT}|[a-f]|[A-F])
 ID        [$a-z_A-Z\x80-\xFF][$a-z_A-Z0-9\x80-\xFF]*
 SCOPENAME "$"?(({ID}?{BN}*"::"{BN}*)*)(((~|!){BN}*)?{ID})
 TSCOPE    {ID}("<"[a-z_A-Z0-9 \t\*\&,:]*">")?
@@ -291,6 +298,7 @@ CSSCOPENAME (({ID}?{BN}*"."{BN}*)*)((~{BN}*)?{ID})
 PRE       [pP][rR][eE]
 CODE      [cC][oO][dD][eE]
 CHARLIT   (("'"\\x[0-9a-fA-F]{1,2}"'")|("'"\\[0-7]{1,3}"'")|("'"\\."'")|("'"[^'\\\n]{1,4}"'"))
+CSINTERP  ("$"|"$@"|"@$")\"
 PHPKW     ("require"|"require_once"|"include"|"include_once"|"echo")[^a-zA-Z0-9_;]
 PHPUSEKW  ("public"|"private"|"protected")
 IDLATTR   ("["[^\]]*"]"){BN}*
@@ -412,6 +420,10 @@ NONLopt [^\n]*
 %x      SkipVerbString
 %x      SkipInterpString
 %x      SkipInterpVerbString
+%x      SkipInterpHole
+%x      SkipInterpFormat
+%x      SkipInterpRawString
+%x      SkipInterpComment
 %x      ObjCMethod
 %x      ObjCReturnType
 %x      ObjCParams
@@ -3864,7 +3876,7 @@ NONLopt [^\n]*
                                            yyextra->pSkipVerbString=yyextra->pCopyRoundGString;
                                            BEGIN(SkipVerbString);
                                         }
-<GCopyRound>[^"'()\n\/,R]+              { // R because of raw string start
+<GCopyRound>[^"'()\n\/,R@$]+            { // R because of raw string start
                                           *yyextra->pCopyRoundGString << yytext;
                                         }
 <GCopyRound>{RAWBEGIN}                  {
@@ -4087,7 +4099,7 @@ NONLopt [^\n]*
                                             *yyextra->pCopyCurlyGString << yytext;
                                           }
                                         }
-<GCopyCurly>[^"'{}\/\n,]+               {
+<GCopyCurly>[^"'{}\/\n,@$]+             {
                                           *yyextra->pCopyCurlyGString << yytext;
                                         }
 <GCopyCurly>[,]+                        {
@@ -4604,62 +4616,125 @@ NONLopt [^\n]*
                                           yyextra->current->program << yytext ;
                                         }
   /* Interpolated string C# */
-<SkipCurly,ReadBody,ReadNSBody,ReadBodyIntf,ReadExpressionBody,FindMembers,FindMemberName>$\"   { if (!yyextra->insideCS) REJECT
-                                          yyextra->current->program << yytext ;
-                                          yyextra->pSkipInterpString = &yyextra->current->program;
-                                          yyextra->lastSkipInterpStringContext=YY_START;
-                                          yyextra->strCurlyCount = 0;
-                                          BEGIN( SkipInterpString );
+<SkipCurly,ReadBody,ReadNSBody,ReadBodyIntf,ReadExpressionBody,FindMembers,FindMemberName,CSAccessorDecl,SkipInits,SkipRound>{CSINTERP} {
+                                          if (!yyextra->insideCS) REJECT;
+                                          startInterpString(yyscanner,&yyextra->current->program);
                                         }
-<SkipInterpString>([^"\\{}\x000D\x000A\x0085\x2028\x2029]|"{{"|"}}"|"\\'"|"\\\""|"\\\\"|"\\0"|"\\a"|"\\b"|"\\f"|"\\n"|"\\r"|"\\t"|"\\v"|"\\x"{HEXDIGIT}{HEXDIGIT}?{HEXDIGIT}?{HEXDIGIT}?|"\\"[uU]{HEXDIGIT}{HEXDIGIT}{HEXDIGIT}{HEXDIGIT}{HEXDIGIT}{HEXDIGIT}{HEXDIGIT}{HEXDIGIT})* {
+<ReadInitializer,ReadInitializerPtr>{CSINTERP} {
+                                          if (!yyextra->insideCS) REJECT;
+                                          startInterpString(yyscanner,&yyextra->current->initializer);
+                                        }
+<GCopyRound>{CSINTERP}                  {
+                                          if (!yyextra->insideCS) REJECT;
+                                          startInterpString(yyscanner,yyextra->pCopyRoundGString);
+                                        }
+<GCopyCurly>{CSINTERP}                  {
+                                          if (!yyextra->insideCS) REJECT;
+                                          startInterpString(yyscanner,yyextra->pCopyCurlyGString);
+                                        }
+<SkipInterpString>([^"\\{}\n]|"{{"|"}}"|\\.)+ {
                                           *yyextra->pSkipInterpString << yytext;
                                         }
-<SkipInterpString>"{"                   {
-                                          *yyextra->pSkipInterpString << *yytext;
-                                          yyextra->strCurlyCount++;
+<SkipInterpVerbString>([^"{}\n]|"{{"|"}}"|"\"\"")+ {
+                                          *yyextra->pSkipInterpString << yytext;
                                         }
-<SkipInterpString>"}"                   {
+<SkipInterpString,SkipInterpVerbString>"{" {
                                           *yyextra->pSkipInterpString << *yytext;
-                                          yyextra->strCurlyCount--;
+                                          BEGIN( SkipInterpHole );
                                         }
-<SkipInterpString>\"                    {
+<SkipInterpString,SkipInterpVerbString>\" {
                                           *yyextra->pSkipInterpString << *yytext;
-                                          if (yyextra->strCurlyCount==0)
+                                          yyextra->interpStrings.pop_back();
+                                          if (yyextra->interpStrings.empty())
                                           {
                                             BEGIN( yyextra->lastSkipInterpStringContext );
                                           }
-                                        }
-<SkipInterpString>.                     {
-                                          *yyextra->pSkipInterpString << *yytext;
-                                        }
-  /* Verbatim Interpolated string C# */
-<SkipCurly,ReadBody,ReadNSBody,ReadBodyIntf,ReadExpressionBody,FindMembers,FindMemberName>$@\"   { if (!yyextra->insideCS) REJECT
-                                          yyextra->current->program << yytext ;
-                                          yyextra->pSkipInterpVerbString = &yyextra->current->program;
-                                          yyextra->lastSkipInterpVerbStringContext=YY_START;
-                                          yyextra->strCurlyCount = 0;
-                                          BEGIN( SkipInterpVerbString );
-                                        }
-<SkipInterpVerbString>([^\"{}]|"{{"|"}}"|"\"\"")* {
-                                          *yyextra->pSkipInterpVerbString << yytext;
-                                        }
-<SkipInterpVerbString>"{"               {
-                                          *yyextra->pSkipInterpVerbString << *yytext;
-                                          yyextra->strCurlyCount++;
-                                        }
-<SkipInterpVerbString>"}"               {
-                                          *yyextra->pSkipInterpVerbString << *yytext;
-                                          yyextra->strCurlyCount--;
-                                        }
-<SkipInterpVerbString>\"                {
-                                          *yyextra->pSkipInterpVerbString << *yytext;
-                                          if (yyextra->strCurlyCount==0)
+                                          else // end of a string that is nested in a hole
                                           {
-                                            BEGIN( yyextra->lastSkipInterpVerbStringContext );
+                                            BEGIN( SkipInterpHole );
                                           }
                                         }
-<SkipInterpVerbString>.                 {
-                                          *yyextra->pSkipInterpVerbString << *yytext;
+  /* Hole of an interpolated string, i.e. the code between { and } */
+<SkipInterpHole>{CSINTERP}              {
+                                          startInterpString(yyscanner,yyextra->pSkipInterpString);
+                                        }
+<SkipInterpHole>@\"                     {
+                                          *yyextra->pSkipInterpString << yytext;
+                                          yyextra->pSkipVerbString = yyextra->pSkipInterpString;
+                                          yyextra->lastSkipVerbStringContext = YY_START;
+                                          BEGIN( SkipVerbString );
+                                        }
+<SkipInterpHole>"$"*\"\"\"+             { // (interpolated) raw string
+                                          *yyextra->pSkipInterpString << yytext;
+                                          yyextra->rawQuoteCount = DString(yytext).contains('"');
+                                          BEGIN( SkipInterpRawString );
+                                        }
+<SkipInterpHole>(\"([^"\\\n]|\\.)*\")|("'"([^'\\\n]|\\.)*"'") {
+                                          *yyextra->pSkipInterpString << yytext;
+                                        }
+<SkipInterpHole>[({\[]                  {
+                                          *yyextra->pSkipInterpString << *yytext;
+                                          yyextra->interpStrings.back().bracketCount++;
+                                        }
+<SkipInterpHole>[)}\]]                  {
+                                          *yyextra->pSkipInterpString << *yytext;
+                                          if (yyextra->interpStrings.back().bracketCount>0)
+                                          {
+                                            yyextra->interpStrings.back().bracketCount--;
+                                          }
+                                          else if (*yytext=='}')
+                                          {
+                                            endInterpHole(yyscanner);
+                                          }
+                                        }
+<SkipInterpHole>":"                     {
+                                          *yyextra->pSkipInterpString << *yytext;
+                                          if (yyextra->interpStrings.back().bracketCount==0)
+                                          {
+                                            BEGIN( SkipInterpFormat );
+                                          }
+                                        }
+<SkipInterpHole>{CCS}                   {
+                                          *yyextra->pSkipInterpString << yytext;
+                                          BEGIN( SkipInterpComment );
+                                        }
+<SkipInterpHole>{CPPC}[^\n]*            {
+                                          *yyextra->pSkipInterpString << yytext;
+                                        }
+<SkipInterpHole>[^"'@$(){}\[\]:/\n]+    {
+                                          *yyextra->pSkipInterpString << yytext;
+                                        }
+  /* Format specifier, i.e. the text between : and } at the end of a hole */
+<SkipInterpFormat>[^}\n]+               {
+                                          *yyextra->pSkipInterpString << yytext;
+                                        }
+<SkipInterpFormat>"}"                   {
+                                          *yyextra->pSkipInterpString << *yytext;
+                                          endInterpHole(yyscanner);
+                                        }
+<SkipInterpRawString>[^"\n]+            {
+                                          *yyextra->pSkipInterpString << yytext;
+                                        }
+<SkipInterpRawString>\"+                {
+                                          *yyextra->pSkipInterpString << yytext;
+                                          if (static_cast<int>(yyleng)>=yyextra->rawQuoteCount)
+                                          {
+                                            BEGIN( SkipInterpHole );
+                                          }
+                                        }
+<SkipInterpComment>{CCE}|"*&zwj;/"      { // commentcnv.l writes the latter if there is a // in a nested string before the comment
+                                          *yyextra->pSkipInterpString << yytext;
+                                          BEGIN( SkipInterpHole );
+                                        }
+<SkipInterpComment>[^*\n]+              {
+                                          *yyextra->pSkipInterpString << yytext;
+                                        }
+<SkipInterpString,SkipInterpVerbString,SkipInterpHole,SkipInterpFormat,SkipInterpRawString,SkipInterpComment>\n {
+                                          lineCount(yyscanner);
+                                          *yyextra->pSkipInterpString << *yytext;
+                                        }
+<SkipInterpString,SkipInterpVerbString,SkipInterpHole,SkipInterpComment>. {
+                                          *yyextra->pSkipInterpString << *yytext;
                                         }
 <ReadBody,ReadNSBody,ReadBodyIntf>"\$"  { yyextra->current->program << yytext ; }
 <ReadBody,ReadNSBody,ReadBodyIntf>@\"   { yyextra->current->program << yytext ;
@@ -8162,6 +8237,7 @@ static void initParser(yyscan_t yyscanner)
   struct yyguts_t *yyg = (struct yyguts_t*)yyscanner;
   yyextra->outerScopeEntries.clear();
   yyextra->programStartColumns.clear();
+  yyextra->interpStrings.clear();
   yyextra->baseName.clear();
   yyextra->protection = Protection::Public;
   yyextra->baseProt = Protection::Public;
@@ -8255,6 +8331,40 @@ static void lineCount(yyscan_t yyscanner)
     }
   }
   //printf("lineCount()=%d\n",yyextra->column);
+}
+
+static void startInterpString(yyscan_t yyscanner,TextStream *output)
+{
+  struct yyguts_t *yyg = (struct yyguts_t*)yyscanner;
+  bool verbatim = yyleng==3; // $@" or @$"
+  if (yyextra->interpStrings.empty())
+  {
+    yyextra->pSkipInterpString = output;
+    yyextra->lastSkipInterpStringContext = YY_START;
+  }
+  yyextra->interpStrings.push_back({ verbatim, 0 });
+  *output << yytext;
+  if (verbatim)
+  {
+    BEGIN( SkipInterpVerbString );
+  }
+  else
+  {
+    BEGIN( SkipInterpString );
+  }
+}
+
+static void endInterpHole(yyscan_t yyscanner)
+{
+  struct yyguts_t *yyg = (struct yyguts_t*)yyscanner;
+  if (yyextra->interpStrings.back().verbatim)
+  {
+    BEGIN( SkipInterpVerbString );
+  }
+  else
+  {
+    BEGIN( SkipInterpString );
+  }
 }
 
 static inline size_t computeIndent(std::string_view s,size_t startIndent)
@@ -8789,6 +8899,7 @@ static void parseCompounds(yyscan_t yyscanner,const std::shared_ptr<Entry> &rt)
       yyextra->programStr = ce->program.str();
       yyextra->inputString = yyextra->programStr.data();
       yyextra->inputPosition = 0;
+      yyextra->interpStrings.clear(); // could be non-empty after an unterminated string
       if (ce->section.isEnum() || ce->spec.isEnum())
         BEGIN( FindFields ) ;
       else
@@ -8913,6 +9024,7 @@ static void parseConcepts(yyscan_t yyscanner,const std::shared_ptr<Entry> &rt)
       yyextra->programStr    = ce->initializer.str();
       yyextra->inputString   = yyextra->programStr.data();
       yyextra->inputPosition = 0;
+      yyextra->interpStrings.clear(); // could be non-empty after an unterminated string
       yyextra->current_root  = ce;
       yyextra->fileName      = ce->fileName;
       yyextra->yyLineNr      = ce->bodyLine;
