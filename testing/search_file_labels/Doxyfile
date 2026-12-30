@@ -1,0 +1,10 @@
+# The files a/same.h, b/same.h and, via the tag file, c/same.h have the same name.
+# OUTPUT_DIRECTORY is added by test_search_file_labels.py
+INPUT                  = a b
+TAGFILES               = external.tag=http://example.com
+ALLEXTERNALS           = YES
+SEARCHENGINE           = YES
+SERVER_BASED_SEARCH    = NO
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES
