@@ -21,11 +21,12 @@
 #include "fileinfo.h"
 #include "config.h"
 #include "util.h"
+#include "fswrapper.h"
+#include "message.h"
 
 #include <base64.h>
 #include <cctype>
 #include <cstdio>
-#include <filesystem>
 #include <json.hpp>
 #include <sstream>
 #include <string>
@@ -130,29 +131,35 @@ std::optional<json> readFile(const Entry &entry, const DString &clientStateTempl
 
 static json ClientStateTemplateFor(const DString &clientStateTemplateName, const DString &extension)
 {
-  namespace fs           = std::filesystem;
   StringVector inputDirs = Config_getList(COMPILER_EXPLORER_PATH);
   for (const auto &dir : inputDirs)
   {
     FileInfo fi(dir);
     auto     path = fi.absFilePath();
+    std::error_code ec;
     if (Config_getBool(RECURSIVE))
-      for (const auto &entry : fs::recursive_directory_iterator(path))
+    {
+      for (const auto &entry : fs::recursive_directory_iterator(path,ec))
       {
         if (auto found = readFile(entry, clientStateTemplateName))
         {
           return *found;
         }
       }
+    }
     else
     {
-      for (const auto &entry : fs::directory_iterator(path))
+      for (const auto &entry : fs::directory_iterator(path,ec))
       {
         if (auto found = readFile(entry, clientStateTemplateName))
         {
           return *found;
         }
       }
+    }
+    if (ec)
+    {
+      err("iterating directory '{}' specified in COMPILER_EXPLORER_PATH: {}\n",path,ec.message());
     }
   }
   auto clientStateTemplate                       = defaultClientStateTemplate;
