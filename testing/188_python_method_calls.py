@@ -1,6 +1,6 @@
 #// objective: test references to Python methods that are called via their class
-#// check: namespace187__python__method__calls.xml
-#// check: class187__python__method__calls_1_1_greeter.xml
+#// check: namespace188__python__method__calls.xml
+#// check: class188__python__method__calls_1_1_greeter.xml
 #// config: EXTRACT_ALL = YES
 #// config: REFERENCES_RELATION = YES
 #// config: REFERENCED_BY_RELATION = YES

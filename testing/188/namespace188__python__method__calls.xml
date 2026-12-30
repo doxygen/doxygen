@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="namespace188__python__method__calls" kind="namespace" language="Python">
+    <compoundname>188_python_method_calls</compoundname>
+    <innerclass refid="class188__python__method__calls_1_1_greeter" prot="public">188_python_method_calls::Greeter</innerclass>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="namespace188__python__method__calls_1afa7b6c004c187a86ec53bca4cd9d5b67" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type/>
+        <definition>call_static</definition>
+        <argsstring>()</argsstring>
+        <name>call_static</name>
+        <qualifiedname>188_python_method_calls.call_static</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="188_python_method_calls.py" line="18" column="1" bodyfile="188_python_method_calls.py" bodystart="18" bodyend="21"/>
+        <references refid="class188__python__method__calls_1_1_greeter_1a80e70e6703c95f5b374214e8a27c06e6" compoundref="188__python__method__calls_8py" startline="10" endline="12">188_python_method_calls.Greeter.say</references>
+      </memberdef>
+      <memberdef kind="function" id="namespace188__python__method__calls_1ae2f2e828c3ee2afb7850da6664241d53" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type/>
+        <definition>call_nested</definition>
+        <argsstring>()</argsstring>
+        <name>call_nested</name>
+        <qualifiedname>188_python_method_calls.call_nested</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="188_python_method_calls.py" line="22" column="1" bodyfile="188_python_method_calls.py" bodystart="22" bodyend="25"/>
+        <references refid="class188__python__method__calls_1_1_greeter_1_1_loud_1a7df8be10bac7f6326415488eebbfd875" compoundref="188__python__method__calls_8py" startline="15" endline="17">188_python_method_calls.Greeter.Loud.shout</references>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="188_python_method_calls.py" line="1" column="1"/>
+  </compounddef>
+</doxygen>
