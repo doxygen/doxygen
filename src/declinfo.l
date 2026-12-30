@@ -220,7 +220,13 @@ ID      ([$a-z_A-Z\x80-\xFF][$a-z_A-Z0-9\x80-\xFF]*)|(@[0-9]+)
                                   BEGIN(Template);
                                 }
 <Template>"<<"                  { yyextra->name+="<<"; }
-<Template>">>"                  { yyextra->name+=">>"; }
+<Template>">>"                  {
+                                  if (yyextra->roundCount==0) // closes two nested templates
+                                  {
+                                    REJECT;
+                                  }
+                                  yyextra->name+=">>";
+                                }
 <Template>"("                   { yyextra->name+="(";
                                   yyextra->roundCount++;
                                 }
