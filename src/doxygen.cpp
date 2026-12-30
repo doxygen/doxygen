@@ -10758,7 +10758,7 @@ static void computeVerifiedDotPath()
       }
       else if (dp.isRelative())
       {
-        dotPath = fi.dirPath() + "/" + dotPath;
+        dotPath = dp.absFilePath();
       }
     }
 #if defined(_WIN32) // convert slashes
