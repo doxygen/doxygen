@@ -5271,7 +5271,7 @@ bool CommentScanner::isCommand(const DString &cmdName)
 
 // Read adjacent ordinary string literals without consuming a following attribute.
 // Preserve backslashes because the message can contain Doxygen commands.
-static bool extractDeprecatedMessage(std::string_view attr,size_t pos,DString &message)
+static bool extractAttributeMessage(std::string_view attr,size_t pos,DString &message)
 {
   if (pos>=attr.size() || attr[pos]!='(') return false;
   ++pos;
@@ -5293,6 +5293,33 @@ static bool extractDeprecatedMessage(std::string_view attr,size_t pos,DString &m
   return pos<attr.size() && attr[pos]==')';
 }
 
+// Convert the message of an attribute, which may contain Markdown and Doxygen commands, to documentation.
+DString CommentScanner::parseAttributeMessage(const DString &rawDoc,const DString &fileName,int line,OutlineParserInterface *parser)
+{
+  Markdown markdown(fileName,line);
+  DString processedDoc = Config_getBool(MARKDOWN_SUPPORT) ? markdown.process(rawDoc,line) : rawDoc;
+  std::shared_ptr<Entry> docEntry = std::make_shared<Entry>();
+  GuardedSectionStack guards;
+  bool newEntryNeeded = false;
+  Protection prot = Protection::Public;
+  int position=0;
+  parseCommentBlock(parser,
+                    docEntry.get(),
+                    processedDoc,
+                    fileName,
+                    line,
+                    false, // isBrief
+                    false, // isAutoBriefOn
+                    false, // isInbody
+                    prot,
+                    position,
+                    newEntryNeeded,
+                    Config_getBool(MARKDOWN_SUPPORT), // markdownSupport
+                    &guards);
+  //printf("rawDoc='%s' processedDoc='%s' docs='%s'\n",qPrint(rawDoc),qPrint(processedDoc),qPrint(docEntry->doc));
+  return docEntry->doc;
+}
+
 void CommentScanner::addDeprecatedDocs(Entry *current,const DString &fileName,int line,OutlineParserInterface *parser)
 {
   static reg::Ex deprecated_re(R"(\<deprecated\>\s*)");
@@ -5302,30 +5329,9 @@ void CommentScanner::addDeprecatedDocs(Entry *current,const DString &fileName,in
   {
     DString docs;
     DString rawDoc;
-    if (extractDeprecatedMessage(attr,match[0].position()+match[0].length(),rawDoc))
+    if (extractAttributeMessage(attr,match[0].position()+match[0].length(),rawDoc))
     {
-      Markdown markdown(fileName,line);
-      DString processedDoc = Config_getBool(MARKDOWN_SUPPORT) ? markdown.process(rawDoc,line) : rawDoc;
-      std::shared_ptr<Entry> docEntry = std::make_shared<Entry>();
-      GuardedSectionStack guards;
-      bool newEntryNeeded = false;
-      Protection prot = Protection::Public;
-      int position=0;
-      parseCommentBlock(parser,
-                        docEntry.get(),
-                        processedDoc,
-                        fileName,
-                        line,
-                        false, // isBrief
-                        false, // isAutoBriefOn
-                        false, // isInbody
-                        prot,
-                        position,
-                        newEntryNeeded,
-                        Config_getBool(MARKDOWN_SUPPORT), // markdownSupport
-                        &guards);
-      docs = docEntry->doc;
-      //printf("rawDoc='%s' processedDoc='%s' docs='%s'\n",qPrint(rawDoc),qPrint(processedDoc),qPrint(docs));
+      docs = parseAttributeMessage(rawDoc,fileName,line,parser);
     }
     else // deprecated attribute without documentation
     {
@@ -5348,6 +5354,25 @@ void CommentScanner::addDeprecatedDocs(Entry *current,const DString &fileName,in
   else
   {
     //printf("no match in attributes='%s'\n",qPrint(attr));
+  }
+}
+
+void CommentScanner::addNodiscardDocs(Entry *current,size_t attrStart,const DString &fileName,int line,OutlineParserInterface *parser)
+{
+  static reg::Ex nodiscard_re(R"(\<nodiscard\>\s*)");
+  reg::Match match;
+  // only look at the attribute list that was just read, as an entry can have more than one
+  std::string attr = current->attributes.substr(attrStart).str();
+  DString rawDoc;
+  if (reg::search(attr,match,nodiscard_re) &&
+      extractAttributeMessage(attr,match[0].position()+match[0].length(),rawDoc))
+  {
+    DString docs = parseAttributeMessage(rawDoc,fileName,line,parser).stripWhiteSpace();
+    if (!docs.empty())
+    {
+      // use \ilinebr instead of newlines to keep the line numbers of the documentation correct
+      current->doc += "\\ilinebr\\ilinebr \\par nodiscard\\ilinebr " + docs + "\\ilinebr\\ilinebr ";
+    }
   }
 }
 

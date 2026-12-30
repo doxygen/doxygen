@@ -166,6 +166,7 @@ struct scannerYY_state
   DString *pCopySharpString = nullptr;
   DString *pCopyRawString = nullptr;
   DString *pCopyC11AttributeString = nullptr;
+  size_t   c11AttributeStart = 0;
   TextStream *pCopyCurlyGString = nullptr;
   TextStream *pCopyRoundGString = nullptr;
   TextStream *pCopySquareGString = nullptr;
@@ -3701,6 +3702,11 @@ NONLopt [^\n]*
                                                                                     yyextra->fileName,
                                                                                     yyextra->yyLineNr,
                                                                                     yyextra->thisParser);
+                                          yyextra->commentScanner.addNodiscardDocs(yyextra->current.get(),
+                                                                                   yyextra->c11AttributeStart,
+                                                                                   yyextra->fileName,
+                                                                                   yyextra->yyLineNr,
+                                                                                   yyextra->thisParser);
                                           BEGIN(yyextra->lastC11AttributeContext);
                                         }
 
@@ -8054,6 +8060,7 @@ NONLopt [^\n]*
                                           if (YY_START == CopyGString || YY_START == CopyGString) REJECT;
                                           yyextra->lastC11AttributeContext = YY_START;
                                           yyextra->pCopyC11AttributeString = &yyextra->current->attributes;
+                                          yyextra->c11AttributeStart = yyextra->current->attributes.length();
                                           BEGIN( CopyC11Attribute );
                                         }
 

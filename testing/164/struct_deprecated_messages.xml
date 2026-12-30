@@ -152,6 +152,12 @@
               </xrefdescription>
             </xrefsect>
           </para>
+          <para>
+            <simplesect kind="par">
+              <title>nodiscard</title>
+              <para>Other message </para>
+            </simplesect>
+          </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>

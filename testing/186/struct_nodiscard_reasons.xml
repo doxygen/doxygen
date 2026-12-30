@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_nodiscard_reasons" kind="struct" language="C++" prot="public">
+    <compoundname>NodiscardReasons</compoundname>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="struct_nodiscard_reasons_1a499a73b0d7a3f6d508f4646945eed639" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int NodiscardReasons::undocumented</definition>
+        <argsstring>()</argsstring>
+        <name>undocumented</name>
+        <qualifiedname>NodiscardReasons::undocumented</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <simplesect kind="par">
+              <title>nodiscard</title>
+              <para>Without a comment block. </para>
+            </simplesect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_nodiscard_reason.cpp" line="9" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_nodiscard_reasons_1a8fa3a13d6ba370808ea38ff2fcbba269" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int NodiscardReasons::after_comment</definition>
+        <argsstring>()</argsstring>
+        <name>after_comment</name>
+        <qualifiedname>NodiscardReasons::after_comment</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Attribute after the comment block. <simplesect kind="return"><para>the result</para></simplesect>
+<simplesect kind="par"><title>nodiscard</title><para>The result of <computeroutput><ref refid="struct_nodiscard_reasons_1a499a73b0d7a3f6d508f4646945eed639" kindref="member">undocumented()</ref></computeroutput> <emphasis>must</emphasis> be used. </para></simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_nodiscard_reason.cpp" line="14" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_nodiscard_reasons_1a026faa54273b2f68052beee02719a610" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int NodiscardReasons::before_comment</definition>
+        <argsstring>()</argsstring>
+        <name>before_comment</name>
+        <qualifiedname>NodiscardReasons::before_comment</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para><simplesect kind="par"><title>nodiscard</title><para>Attribute first.</para></simplesect>
+Attribute before the comment block.</para>
+          <para>More details. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_nodiscard_reason.cpp" line="20" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_nodiscard_reasons_1a954f631d3ea63812546f693c83e134b2" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int NodiscardReasons::after_list</definition>
+        <argsstring>()</argsstring>
+        <name>after_list</name>
+        <qualifiedname>NodiscardReasons::after_list</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Attribute after a list.<itemizedlist><listitem><para>one</para></listitem><listitem><para>two</para></listitem></itemizedlist>
+</para>
+          <para>
+            <simplesect kind="par">
+              <title>nodiscard</title>
+              <para>Not part of the list. </para>
+            </simplesect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_nodiscard_reason.cpp" line="26" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_nodiscard_reasons_1a40d7ddd4b1daf71397e84fae4d62bfbe" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int NodiscardReasons::adjacent</definition>
+        <argsstring>()</argsstring>
+        <name>adjacent</name>
+        <qualifiedname>NodiscardReasons::adjacent</qualifiedname>
+        <briefdescription>
+          <para>Adjacent string literals. </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <simplesect kind="par">
+              <title>nodiscard</title>
+              <para>Use the "result". </para>
+            </simplesect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_nodiscard_reason.cpp" line="31" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_nodiscard_reasons_1a251404880949de39ec5a50fe747f2df5" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int NodiscardReasons::one_list</definition>
+        <argsstring>()</argsstring>
+        <name>one_list</name>
+        <qualifiedname>NodiscardReasons::one_list</qualifiedname>
+        <briefdescription>
+          <para>Combined with deprecated in one attribute list. </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <xrefsect id="deprecated_1_deprecated000001">
+              <xreftitle>Deprecated</xreftitle>
+              <xrefdescription>
+                <para>Use <ref refid="struct_nodiscard_reasons_1a40d7ddd4b1daf71397e84fae4d62bfbe" kindref="member">adjacent()</ref> instead.</para>
+              </xrefdescription>
+            </xrefsect>
+          </para>
+          <para>
+            <simplesect kind="par">
+              <title>nodiscard</title>
+              <para>Check the result. </para>
+            </simplesect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_nodiscard_reason.cpp" line="35" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_nodiscard_reasons_1a036226bb5cfb13b19da54b5e3236ee1d" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int NodiscardReasons::two_lists</definition>
+        <argsstring>()</argsstring>
+        <name>two_lists</name>
+        <qualifiedname>NodiscardReasons::two_lists</qualifiedname>
+        <briefdescription>
+          <para>Combined with another attribute list. </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <simplesect kind="par">
+              <title>nodiscard</title>
+              <para>Only shown once. </para>
+            </simplesect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_nodiscard_reason.cpp" line="39" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_nodiscard_reasons_1ad981ee43725d8de516034808e0f8cd64" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int NodiscardReasons::after_name</definition>
+        <argsstring>()</argsstring>
+        <name>after_name</name>
+        <qualifiedname>NodiscardReasons::after_name</qualifiedname>
+        <briefdescription>
+          <para>Attribute after the name. </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>
+            <simplesect kind="par">
+              <title>nodiscard</title>
+              <para>After the name. </para>
+            </simplesect>
+          </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_nodiscard_reason.cpp" line="42" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_nodiscard_reasons_1aef4b4731743b9f3ba1ff3497edb48db2" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int NodiscardReasons::no_reason</definition>
+        <argsstring>()</argsstring>
+        <name>no_reason</name>
+        <qualifiedname>NodiscardReasons::no_reason</qualifiedname>
+        <briefdescription>
+          <para>No reason. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_nodiscard_reason.cpp" line="46" column="7"/>
+      </memberdef>
+      <memberdef kind="function" id="struct_nodiscard_reasons_1a133c3ece8774419425822f39284ba30d" prot="public" static="no" nodiscard="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int NodiscardReasons::empty_reason</definition>
+        <argsstring>()</argsstring>
+        <name>empty_reason</name>
+        <qualifiedname>NodiscardReasons::empty_reason</qualifiedname>
+        <briefdescription>
+          <para>Empty reason. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="186_nodiscard_reason.cpp" line="50" column="7"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>Nodiscard reason parsing. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="186_nodiscard_reason.cpp" line="6" column="1" bodyfile="186_nodiscard_reason.cpp" bodystart="7" bodyend="51"/>
+    <listofallmembers>
+      <member refid="struct_nodiscard_reasons_1a40d7ddd4b1daf71397e84fae4d62bfbe" prot="public" virt="non-virtual">
+        <scope>NodiscardReasons</scope>
+        <name>adjacent</name>
+      </member>
+      <member refid="struct_nodiscard_reasons_1a8fa3a13d6ba370808ea38ff2fcbba269" prot="public" virt="non-virtual">
+        <scope>NodiscardReasons</scope>
+        <name>after_comment</name>
+      </member>
+      <member refid="struct_nodiscard_reasons_1a954f631d3ea63812546f693c83e134b2" prot="public" virt="non-virtual">
+        <scope>NodiscardReasons</scope>
+        <name>after_list</name>
+      </member>
+      <member refid="struct_nodiscard_reasons_1ad981ee43725d8de516034808e0f8cd64" prot="public" virt="non-virtual">
+        <scope>NodiscardReasons</scope>
+        <name>after_name</name>
+      </member>
+      <member refid="struct_nodiscard_reasons_1a026faa54273b2f68052beee02719a610" prot="public" virt="non-virtual">
+        <scope>NodiscardReasons</scope>
+        <name>before_comment</name>
+      </member>
+      <member refid="struct_nodiscard_reasons_1a133c3ece8774419425822f39284ba30d" prot="public" virt="non-virtual">
+        <scope>NodiscardReasons</scope>
+        <name>empty_reason</name>
+      </member>
+      <member refid="struct_nodiscard_reasons_1aef4b4731743b9f3ba1ff3497edb48db2" prot="public" virt="non-virtual">
+        <scope>NodiscardReasons</scope>
+        <name>no_reason</name>
+      </member>
+      <member refid="struct_nodiscard_reasons_1a251404880949de39ec5a50fe747f2df5" prot="public" virt="non-virtual">
+        <scope>NodiscardReasons</scope>
+        <name>one_list</name>
+      </member>
+      <member refid="struct_nodiscard_reasons_1a036226bb5cfb13b19da54b5e3236ee1d" prot="public" virt="non-virtual">
+        <scope>NodiscardReasons</scope>
+        <name>two_lists</name>
+      </member>
+      <member refid="struct_nodiscard_reasons_1a499a73b0d7a3f6d508f4646945eed639" prot="public" virt="non-virtual">
+        <scope>NodiscardReasons</scope>
+        <name>undocumented</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
