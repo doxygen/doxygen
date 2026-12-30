@@ -31,6 +31,7 @@ static const std::string g_link            = "link";
 
 static bool setBridge(CompilerExplorer::Options &options, CompilerExplorer::Bridge bridge)
 {
+  if (!Config_getBool(COMPILER_EXPLORER)) return true; // valid option, but the feature is disabled
   if (!options) options = CompilerExplorer::Params{};
   options->bridge = bridge;
   return true;
@@ -38,6 +39,7 @@ static bool setBridge(CompilerExplorer::Options &options, CompilerExplorer::Brid
 
 static bool setClientState(CompilerExplorer::Options &options, std::string_view clientState)
 {
+  if (!Config_getBool(COMPILER_EXPLORER)) return true; // valid option, but the feature is disabled
   if (!options) options = CompilerExplorer::Params{};
   options->clientState = clientState;
   return true;
