@@ -2860,13 +2860,17 @@ Token DocHtmlListItem::parseXml()
 
   // parse one or more paragraphs
   bool isFirst=true;
-  DocPara *par=nullptr;
   do
   {
     children().append<DocPara>(parser(),thisVariant());
-    par = children().get_last<DocPara>();
+    DocPara *par = children().get_last<DocPara>();
+    bool wasFirst = isFirst;
     if (isFirst) { par->markFirst(); isFirst=false; }
     retval=par->parse();
+    if (!wasFirst && par->empty()) // avoid adding an empty paragraph for the whitespace after </para>
+    {
+      children().pop_back();
+    }
     if (retval.is_any_of(TokenRetval::TK_NONE,TokenRetval::TK_EOF)) break;
 
     //printf("new item: retval=%x parser()->context.token->name=%s parser()->context.token->endTag=%d\n",
@@ -2876,9 +2880,10 @@ Token DocHtmlListItem::parseXml()
       break;
     }
   }
-  while (!retval.is(TokenRetval::RetVal_CloseXml));
+  while (!retval.is(TokenRetval::RetVal_CloseXml) ||
+         Mappers::htmlTagMapper->map(parser()->context.token->name)==HtmlTagType::XML_PARA); // </para> does not end the item
 
-  if (par) par->markLast();
+  children().get_last<DocPara>()->markLast();
 
   AUTO_TRACE_EXIT("retval={}",retval.to_string());
   return retval;
