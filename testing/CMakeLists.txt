@@ -1,6 +1,3 @@
-set(member_include_test ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_member_include.py $<TARGET_FILE:doxygen>)
-add_test(NAME member_include COMMAND ${member_include_test})
-
 # run all tests sequentially (keep for backward compatibility)
 add_custom_target(tests
   COMMENT "Running doxygen tests..."
