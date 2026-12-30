@@ -1,0 +1,18 @@
+// objective: test that the language of a code block is kept when its name contains "ce"
+// check: indexpage.xml
+
+/** \mainpage
+ *  \code{ice}
+ *  // comment in Slice
+ *  sequence<int> Numbers;
+ *  \endcode
+ *
+ *  \code{ceylon}
+ *  // a language that Doxygen does not support is shown as is
+ *  \endcode
+ *
+ *  ```.ice
+ *  // comment in Slice
+ *  sequence<int> Numbers;
+ *  ```
+ */
