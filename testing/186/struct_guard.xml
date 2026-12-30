@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_guard" kind="struct" language="C++" prot="public">
+    <compoundname>Guard</compoundname>
+    <briefdescription>
+      <para>Nodiscard on a type. </para>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <simplesect kind="par">
+          <title>nodiscard</title>
+          <para>Keep the guard alive. </para>
+        </simplesect>
+      </para>
+    </detaileddescription>
+    <location file="186_nodiscard_reason.cpp" line="54" column="1" bodyfile="186_nodiscard_reason.cpp" bodystart="55" bodyend="56"/>
+    <listofallmembers>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
