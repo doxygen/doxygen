@@ -1,5 +1,5 @@
 // objective: preserve paragraphs in the items of XML lists
-// check: 186__xml__list__paragraphs_8h.xml
+// check: 187__xml__list__paragraphs_8h.xml
 
 /// \file
 
