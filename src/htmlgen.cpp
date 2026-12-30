@@ -69,9 +69,11 @@ static const SelectionMarkerInfo htmlMarkerInfo = { '<', "<!--BEGIN ",10,"<!--EN
 // part will be rendered inside menu.js
 static inline bool useDynamicSections()
 {
-  return Config_getBool(HTML_DYNAMIC_SECTIONS) ||
-         (Config_getBool(OBFUSCATE_EMAILS) && !Config_getBool(GENERATE_HTMLHELP)) ||
-         (Config_getBool(SOURCE_BROWSER) && Config_getBool(SOURCE_TOOLTIPS));
+  return !Config_getBool(GENERATE_HTMLHELP) &&
+           (Config_getBool(HTML_DYNAMIC_SECTIONS) ||
+            Config_getBool(OBFUSCATE_EMAILS) ||
+            (Config_getBool(SOURCE_BROWSER) && Config_getBool(SOURCE_TOOLTIPS))
+           );
 }
 
 static void writeClientSearchBox(TextStream &t,const DString &relPath)
