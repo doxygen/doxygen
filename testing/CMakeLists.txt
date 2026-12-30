@@ -2,6 +2,7 @@
 add_custom_target(tests
   COMMENT "Running doxygen tests..."
   COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/runtests.py --doxygen ${PROJECT_BINARY_DIR}/bin/doxygen --inputdir ${PROJECT_SOURCE_DIR}/testing --outputdir ${PROJECT_BINARY_DIR}/testing
+  COMMAND ${member_include_test}
   DEPENDS doxygen ${update_doxmlparser_dependency}
 )
 
