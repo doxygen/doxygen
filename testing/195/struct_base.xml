@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_base" kind="struct" language="C++" prot="public">
+    <compoundname>Base</compoundname>
+    <templateparamlist>
+      <param>
+        <type>class T</type>
+      </param>
+    </templateparamlist>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="struct_base_1affbb47dd8256240e8a98182229221316" prot="public" static="no" mutable="no">
+        <type>T</type>
+        <definition>T Base&lt; T &gt;::@374031250025015277171055373131160223150224030267::a</definition>
+        <argsstring/>
+        <name>a</name>
+        <qualifiedname>[union].__unnamed0__::a</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member a </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="195_anonymous_compound_template.cpp" line="13" column="7"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_base_1ac03ef99a4f8815b9fb85dcdec24b185f" prot="public" static="no" mutable="no">
+        <type>union Base::@374031250025015277171055373131160223150224030267</type>
+        <definition>union Base::@374031250025015277171055373131160223150224030267 Base&lt; T &gt;::@141101212255110145177332351132142123050101123251</definition>
+        <argsstring/>
+        <name>@141101212255110145177332351132142123050101123251</name>
+        <qualifiedname>Base::@141101212255110145177332351132142123050101123251</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>a union </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="195_anonymous_compound_template.cpp" line="14" column="3"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>a template </para>
+    </detaileddescription>
+    <location file="195_anonymous_compound_template.cpp" line="8" column="1" bodyfile="195_anonymous_compound_template.cpp" bodystart="9" bodyend="15"/>
+    <listofallmembers>
+      <member refid="struct_base_1affbb47dd8256240e8a98182229221316" prot="public" virt="non-virtual">
+        <scope>Base</scope>
+        <name>a</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

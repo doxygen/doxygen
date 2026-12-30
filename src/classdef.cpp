@@ -1259,7 +1259,8 @@ void ClassDefImpl::internalInsertMember(MemberDef *md,
       m_isSimple = false;
     }
     //printf("adding %s simple=%d total_simple=%d\n",qPrint(md->qualifiedName()),isSimple,m_isSimple);
-    if ((!md->isEnumerate() && md->isAnonymous()) || // non-enum anonymous member (e.g. nameless member associated with anonymous struct/union)
+    if ((!md->isEnumerate() && md->isAnonymous() && // non-enum anonymous member (e.g. nameless member associated with anonymous struct/union)
+         !md->hasUserDocumentation()) ||            // without documentation of its own
         md->anonymousMemberForDetails()!=nullptr)
     {
       return; // The member is split in two, one for the declaration and one for the details.
@@ -4511,6 +4512,7 @@ void ClassDefImpl::addMemberToTemplateInstance(const MemberDef *md,
                                                const DString &templSpec)
 {
   AUTO_TRACE("this={} md={}",name(),md->name());
+  if (md->isVariable() && md->isAnonymous()) return; // dummy variable, the compound it represents is not instantiated
   auto actualArguments_p = stringToArgumentList(getLanguage(),templSpec);
   auto imd = md->createTemplateInstanceMember(templateArguments,actualArguments_p);
   auto mmd = toMemberDefMutable(imd.get());

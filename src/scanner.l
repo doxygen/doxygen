@@ -251,6 +251,7 @@ static void prependScope(yyscan_t yyscanner);
 static void startCommentBlock(yyscan_t yyscanner,bool);
 static void startLineCommentBlock(yyscan_t yyscanner,bool);
 static void handleCommentBlock(yyscan_t yyscanner,const DString &doc,bool brief);
+static void prependDocumentation(Entry *entry,const Entry *other);
 static void handleParametersCommentBlocks(yyscan_t yyscanner,ArgumentList &al);
 static bool checkForKnRstyleC(yyscan_t yyscanner);
 static void splitKnRArg(yyscan_t yyscanner,DString &oldStyleArgPtr,DString &oldStyleArgName);
@@ -3148,14 +3149,18 @@ NONLopt [^\n]*
                                             yyextra->docBlockInBody    = false;
                                             yyextra->docBlockAutoBrief = ( yytext[yyleng-2]=='*' && Config_getBool(JAVADOC_AUTOBRIEF) ) ||
                                                                          ( yytext[yyleng-2]=='!' && Config_getBool(QT_AUTOBRIEF) );
-                                            if (YY_START==MemberSpec && yyextra->memspecEntry && yyextra->memspecEntry->briefFile.empty()) // see issue #10900
+                                            if (YY_START==MemberSpec && yyextra->memspecEntry) // see issue #10900
                                             {
+                                              // don't overwrite the location of a comment in front of the compound
                                               if (yytext[yyleng-3]=='/')
                                               {
-                                                yyextra->memspecEntry->briefFile = yyextra->fileName;
-                                                yyextra->memspecEntry->briefLine = yyextra->yyLineNr;
+                                                if (yyextra->memspecEntry->brief.empty())
+                                                {
+                                                  yyextra->memspecEntry->briefFile = yyextra->fileName;
+                                                  yyextra->memspecEntry->briefLine = yyextra->yyLineNr;
+                                                }
                                               }
-                                              else
+                                              else if (yyextra->memspecEntry->doc.empty())
                                               {
                                                 yyextra->memspecEntry->docFile = yyextra->fileName;
                                                 yyextra->memspecEntry->docLine = yyextra->yyLineNr;
@@ -4995,6 +5000,12 @@ NONLopt [^\n]*
                                                   // anonymous compound yyextra->inside -> insert dummy variable name
                                                   //printf("Adding anonymous variable for scope %s\n",qPrint(p->name));
                                                   yyextra->msName = generateAnonymousAnchor(yyextra->fileName,yyextra->anonCount++);
+                                                  if (yyextra->current->section.isCompound() && yyextra->memspecEntry)
+                                                  {
+                                                    // there is no separate documentation for a compound without a
+                                                    // variable, so show its documentation at the dummy variable instead.
+                                                    prependDocumentation(yyextra->current.get(),yyextra->memspecEntry.get());
+                                                  }
                                                   break;
                                                 }
                                               }
@@ -5050,7 +5061,11 @@ NONLopt [^\n]*
                                               varEntry->startLine = yyextra->yyLineNr;
                                               varEntry->startColumn = yyextra->yyColNr;
                                               varEntry->doc = yyextra->current->doc;
+                                              varEntry->docLine = yyextra->current->docLine;
+                                              varEntry->docFile = yyextra->current->docFile;
                                               varEntry->brief = yyextra->current->brief;
+                                              varEntry->briefLine = yyextra->current->briefLine;
+                                              varEntry->briefFile = yyextra->current->briefFile;
                                               varEntry->mGrpId = yyextra->current->mGrpId;
                                               varEntry->initializer.str(yyextra->current->initializer.str());
                                               varEntry->groups = yyextra->current->groups;
@@ -8646,6 +8661,36 @@ static void startLineCommentBlock(yyscan_t yyscanner,bool brief)
   // This also keeps tabs after the marker independent of source alignment.
   yyextra->docBlock.str("   ");
   startCommentBlock(yyscanner,brief);
+}
+
+/** Returns \a doc followed by \a otherDoc, which starts at line \a otherLine of the same file. */
+static DString joinDocumentation(const DString &doc,const DString &otherDoc,int otherLine)
+{
+  if (otherDoc.empty()) return doc;
+  return doc+fmt::format("\n\n\\iline {} \\ilinebr ",otherLine)+otherDoc;
+}
+
+/** Puts the documentation of \a other in front of the documentation of \a entry. */
+static void prependDocumentation(Entry *entry,const Entry *other)
+{
+  if (!other->brief.empty())
+  {
+    if (!entry->brief.empty()) // there can be only one brief description, so continue with the other one as details
+    {
+      entry->doc     = joinDocumentation(entry->brief,entry->doc,entry->docLine);
+      entry->docLine = entry->briefLine;
+      entry->docFile = entry->briefFile;
+    }
+    entry->brief     = other->brief;
+    entry->briefLine = other->briefLine;
+    entry->briefFile = other->briefFile;
+  }
+  if (!other->doc.empty())
+  {
+    entry->doc     = joinDocumentation(other->doc,entry->doc,entry->docLine);
+    entry->docLine = other->docLine;
+    entry->docFile = other->docFile;
+  }
 }
 
 static void handleCommentBlock(yyscan_t yyscanner,const DString &doc,bool brief)
