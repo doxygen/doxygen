@@ -117,7 +117,7 @@ bool CompilerExplorer::scanOption(Options &options, std::string_view input)
 {
   return {};
 }
-Options CompilerExplorer::scanOptions(const StringVector &input)
+CompilerExplorer::Options CompilerExplorer::scanOptions(const StringVector &input)
 {
   return {};
 }
