@@ -1668,6 +1668,8 @@ static ClassDefMutable *createTagLessInstance(const Definition *root,const Class
       imd->setMemberSpecifiers(md->getMemberSpecifiers());
       imd->setId(md->id());
       imd->addQualifiers(md->getQualifiers());
+      imd->setRefItems(md->xrefListItems());
+      imd->setRequirementReferences(md->requirementReferences());
       imd->setVhdlSpecifiers(md->getVhdlSpecifiers());
       imd->setMemberGroupId(md->getMemberGroupId());
       imd->setInitializer(md->initializer());
@@ -1735,6 +1737,11 @@ static ClassDefMutable *createTagLessInstance(const Definition *root,const Class
                 dimd->setOuterScope(ndm);
                 dimd->setNamespace(ndm);
                 ndm->insertMember(dimd);
+                if (FileDef *fd = templ->getFileDef()) // shows the members of an undocumented namespace
+                {
+                  dimd->setFileDef(fd);
+                  fd->insertMember(dimd);
+                }
                 associateVariableWithAnonymousEnumType(md,ndm,dimd,attribs);
               }
             }
@@ -1777,6 +1784,17 @@ static ClassDefMutable *createTagLessInstance(const Definition *root,const Class
   return cd;
 }
 
+/** Returns true iff \a type refers to the tag less class \a cd. */
+static bool typeRefersToClass(const DString &type,const ClassDef *cd)
+{
+  // the local name of an anonymous class is unique and, unlike the full name, the same for an alias in another scope
+  const DString &name = cd->localName().startsWith("@") ? cd->localName() : cd->name();
+  size_t i = type.find(name);
+  if (i==DString::npos) return false;
+  size_t end = i+name.length();
+  return end==type.length() || (!isId(type.at(end)) && type.at(end)!=':'); // e.g. S::@1::X should not match S::@1::XY
+}
+
 template<typename Container, typename TagContainer>
 static void processTagLessClasses(const Definition *root,
                                   const Container *def,
@@ -1808,6 +1826,8 @@ static void processTagLessClassesForList(const Definition *root,
       }
       for (const auto &md : members)
       {
+        if (md->isAlias()) continue; // the original member is processed as part of its own scope
+
         MemberDefMutable *pmdm = nullptr;
         if (tagParent!=def)
         {
@@ -1844,7 +1864,7 @@ static void processTagLessClassesForList(const Definition *root,
           for (const auto &icd : candidates)
           {
             //printf("  comparing '%s'<->'%s'\n",qPrint(type),qPrint(icd->name()));
-            if (type.find(icd->name())!=DString::npos) // matching tag less struct/union
+            if (typeRefersToClass(type,icd)) // matching tag less struct/union
             {
               DString name = md->name();
               if (md->isAnonymous()) name = "__unnamed" + DString().setNum(pos++)+"__"; // TODO: remove dead code
@@ -1853,12 +1873,19 @@ static void processTagLessClassesForList(const Definition *root,
               ClassDefMutable *ncd = createTagLessInstance(root,icd,name,hasNamedVariable);
               if (ncd)
               {
-                processTagLessClasses(ncd,icd,ncd,MemberListType::PubAttribs(),MemberListType::PubTypes(),name,count+1);
+                // without a variable name ncd is not shown itself, so its members should be added to the scope that is
+                const Definition *scope = hasNamedVariable ? ncd : root;
+                processTagLessClasses(scope,icd,ncd,MemberListType::PubAttribs(),MemberListType::PubTypes(),name,count+1);
                 //printf("      addTagged %s to %s\n",qPrint(ncd->name()),qPrint(tagParent->name()));
                 ncd->setTaglessParent(icd);
                 if (pmdm)
                 {
                   pmdm->setClassDefOfAnonymousType(ncd);
+                  MemberDefMutable *dmdm = toMemberDefMutable(const_cast<MemberDef*>(pmdm->anonymousMemberForDetails()));
+                  if (dmdm && !hasNamedVariable)
+                  {
+                    dmdm->setClassDefOfAnonymousType(ncd);
+                  }
                 }
               }
             }
@@ -1950,6 +1977,12 @@ static void findTagLessClasses()
       else if (nd) // class in a namespace
       {
         findTagLessClasses(candidates,nd);
+        // the members of an undocumented inline namespace are part of the parent, see NamespaceDef::insertMember()
+        while (nd && nd!=Doxygen::globalScope && nd->isInline() && !nd->hasDocumentation())
+        {
+          nd = toNamespaceDef(nd->getOuterScope());
+          if (nd && nd!=Doxygen::globalScope) candidates.insert(nd);
+        }
       }
     }
   }

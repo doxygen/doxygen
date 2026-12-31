@@ -730,7 +730,7 @@ static void generateXMLForMember(const MemberDef *md,TextStream &ti,TextStream &
   // - call graph
 
   // in case the member is an placeholder for an anonymous type without name (i.e. the union in struct S { union { int x; }; };), then
-  // we need to generate the members (e.g. x) of that type instead of the placeholder member.
+  // we need to generate the members (e.g. x) of that type. The placeholder member itself is only needed for its documentation.
   const ClassDef *annoClassDef=md->getClassDefOfAnonymousType();
   if (annoClassDef && md->isAnonymous() && !md->isEnumerate())
   {
@@ -749,7 +749,7 @@ static void generateXMLForMember(const MemberDef *md,TextStream &ti,TextStream &
         }
       }
     }
-    return;
+    if (!md->hasUserDocumentation()) return;
   }
 
   // enum values are written as part of the enum

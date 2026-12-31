@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="namespacens" kind="namespace" language="C++">
+    <compoundname>ns</compoundname>
+    <innernamespace refid="namespacens_1_1v1" inline="yes">ns::v1</innernamespace>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="namespacens_1ab988b460fcbf023edf8aedf081d436f1" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int ns::v1::@351011201245250034360106164056177141176122256057::a</definition>
+        <argsstring/>
+        <name>a</name>
+        <qualifiedname>[union].__unnamed0__::a</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member a </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="196_anonymous_compound_namespace.cpp" line="15" column="11"/>
+      </memberdef>
+      <memberdef kind="variable" id="namespacens_1a247e82571ce34ccbcf3874c866153343" prot="public" static="no" mutable="no">
+        <type>union ns::v1::@351011201245250034360106164056177141176122256057</type>
+        <definition>union ns::v1::@351011201245250034360106164056177141176122256057 ns::v1::@155013032324023133254356140172156377130237247255</definition>
+        <argsstring/>
+        <name>@155013032324023133254356140172156377130237247255</name>
+        <qualifiedname>ns::v1::@155013032324023133254356140172156377130237247255</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>a union in an inline namespace </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="196_anonymous_compound_namespace.cpp" line="16" column="5"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>a namespace </para>
+    </detaileddescription>
+    <location file="196_anonymous_compound_namespace.cpp" line="8" column="1"/>
+  </compounddef>
+</doxygen>

@@ -2645,6 +2645,9 @@ static std::mutex g_hasDetailedDescriptionMutex;
 
 bool MemberDefImpl::hasDetailedDescription() const
 {
+  // a dummy variable is only shown if it represents an anonymous compound, not for e.g. an enum inside of one
+  if (isVariable() && isAnonymous() && getClassDefOfAnonymousType()==nullptr) return false;
+
   std::lock_guard<std::mutex> lock(g_hasDetailedDescriptionMutex);
   //printf(">hasDetailedDescription(cached=%d)\n",m_hasDetailedDescriptionCached);
   if (!m_hasDetailedDescriptionCached)
@@ -3659,6 +3662,7 @@ void MemberDefImpl::writeDocumentation(const MemberList *ml,
       const ClassDef *annoClassDef=getClassDefOfAnonymousType();
       DString typeName;
       if (annoClassDef) typeName=annoClassDef->compoundTypeString();
+      if (annoClassDef && isAnonymous()) title="["+typeName+"]"; // anonymous type without a variable name
       ol.startDoxyAnchor(cfname, cname, memAnchor, doxyName, doxyArgs);
       ol.startMemberDoc(ciname,name(),memAnchor,title,memCount,memTotal,showInline);
       ol.addLabel(cfname, memAnchor);
@@ -3676,7 +3680,11 @@ void MemberDefImpl::writeDocumentation(const MemberList *ml,
         //printf("writeDocumentation(): anonymous compound in definition: sdef='%s' prefix='%s' suffix='%s' annoClassDef=%p\n",
         //    qPrint(sdef), qPrint(prefix),qPrint(suffix),(void*)annoClassDef);
         const MemberDef *amd = getAnonymousEnumType();
-        if (annoClassDef && amd==nullptr)
+        if (annoClassDef && isAnonymous()) // anonymous type without a variable name
+        {
+          ol.docify(typeName+" { ... }");
+        }
+        else if (annoClassDef && amd==nullptr)
         {
           ol.docify(prefix);
           DString annTypeName = annoClassDef->displayName(true);

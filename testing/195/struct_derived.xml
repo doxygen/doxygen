@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_derived" kind="struct" language="C++" prot="public">
+    <compoundname>Derived</compoundname>
+    <basecompoundref refid="struct_base" prot="public" virt="non-virtual">Base&lt; int &gt;</basecompoundref>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="struct_derived_1a4564f865e91969b6b6227ef0a2a53ee4" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int Derived::b</definition>
+        <argsstring/>
+        <name>b</name>
+        <qualifiedname>Derived::b</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member b </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="195_anonymous_compound_template.cpp" line="20" column="7" bodyfile="195_anonymous_compound_template.cpp" bodystart="20" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_base_1affbb47dd8256240e8a98182229221316" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int Base&lt; int &gt;::@374031250025015277171055373131160223150224030267::a</definition>
+        <argsstring/>
+        <name>a</name>
+        <qualifiedname>Base&lt; int &gt;::a</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member a </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="195_anonymous_compound_template.cpp" line="13" column="7"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>a struct </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="2">
+        <label>Base&lt; int &gt;</label>
+        <link refid="struct_base"/>
+      </node>
+      <node id="1">
+        <label>Derived</label>
+        <link refid="struct_derived"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="2">
+        <label>Base&lt; int &gt;</label>
+        <link refid="struct_base"/>
+      </node>
+      <node id="1">
+        <label>Derived</label>
+        <link refid="struct_derived"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="195_anonymous_compound_template.cpp" line="18" column="1" bodyfile="195_anonymous_compound_template.cpp" bodystart="19" bodyend="21"/>
+    <listofallmembers>
+      <member refid="struct_base_1affbb47dd8256240e8a98182229221316" prot="public" virt="non-virtual">
+        <scope>Derived</scope>
+        <name>a</name>
+      </member>
+      <member refid="struct_derived_1a4564f865e91969b6b6227ef0a2a53ee4" prot="public" virt="non-virtual">
+        <scope>Derived</scope>
+        <name>b</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

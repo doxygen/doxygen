@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="struct_s" kind="struct" language="C++" prot="public">
+    <compoundname>S</compoundname>
+    <innerclass refid="union_s_1_1_0funion_0e_8u" prot="public">S::[union].u</innerclass>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="struct_s_1adcada4b422931c727bc92dd75b15f45f" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int S::@341230153351335025233156002304115062121273230334::a</definition>
+        <argsstring/>
+        <name>a</name>
+        <qualifiedname>[union].__unnamed0__::a</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member a </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="18" column="9"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1adc4b746e6a58b27f1c8f1a529a291de3" prot="public" static="no" mutable="no">
+        <type>union S::@341230153351335025233156002304115062121273230334</type>
+        <definition>union S::@341230153351335025233156002304115062121273230334 S::@306222047372051366043322223215322377024220335037</definition>
+        <argsstring/>
+        <name>@306222047372051366043322223215322377024220335037</name>
+        <qualifiedname>S::@306222047372051366043322223215322377024220335037</qualifiedname>
+        <briefdescription>
+          <para>leading brief </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>leading details </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="19" column="3"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1a488b1b2018d994ac471c634eda29d3ac" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int S::@073230354056012221027051076027133001062243216210::b</definition>
+        <argsstring/>
+        <name>b</name>
+        <qualifiedname>[union].__unnamed1__::b</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member b </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="22" column="9"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1a31f6ddd4933d584f0107c535863c70b2" prot="public" static="no" mutable="no">
+        <type>union S::@073230354056012221027051076027133001062243216210</type>
+        <definition>union S::@073230354056012221027051076027133001062243216210 S::@172304205134126245254367137353374261040175236164</definition>
+        <argsstring/>
+        <name>@172304205134126245254367137353374261040175236164</name>
+        <qualifiedname>S::@172304205134126245254367137353374261040175236164</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>trailing details </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="23" column="9"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1ac54a606e53f21420c79e6c6a438b176b" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int S::@303075212206071020127315237243356354265332111057::c</definition>
+        <argsstring/>
+        <name>c</name>
+        <qualifiedname>[struct].__unnamed2__::c</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member c </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="28" column="9"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1ac636d4eb7b0de7948320d62ea7fcd945" prot="public" static="no" mutable="no">
+        <type>struct S::@303075212206071020127315237243356354265332111057</type>
+        <definition>struct S::@303075212206071020127315237243356354265332111057 S::@164171150146040230231365372364006141217226263134</definition>
+        <argsstring/>
+        <name>@164171150146040230231365372364006141217226263134</name>
+        <qualifiedname>S::@164171150146040230231365372364006141217226263134</qualifiedname>
+        <briefdescription>
+          <para>leading brief before a trailing comment </para>
+        </briefdescription>
+        <detaileddescription>
+          <para>trailing brief </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="29" column="9"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1a1c17c87ee81abf48986c43cc9c2ae54b" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int S::@046223243105173141244272152153114242050154143210::h</definition>
+        <argsstring/>
+        <name>h</name>
+        <qualifiedname>[union].__unnamed3__::h</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member h </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="34" column="9"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1a68e9f6747423114b718010412da7b65c" prot="public" static="no" mutable="no">
+        <type>union S::@046223243105173141244272152153114242050154143210</type>
+        <definition>union S::@046223243105173141244272152153114242050154143210 S::@146050171307002153046374263117200171237156034112</definition>
+        <argsstring/>
+        <name>@146050171307002153046374263117200171237156034112</name>
+        <qualifiedname>S::@146050171307002153046374263117200171237156034112</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>leading details before a trailing comment</para>
+          <para>more details </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="35" column="9"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1aacf5bc1f203b4d2f081d3ebbcc15c276" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int S::@267140113207076105257374076235335107037146023364::d</definition>
+        <argsstring/>
+        <name>d</name>
+        <qualifiedname>[union].__unnamed4__::d</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member d of an undocumented union </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="39" column="9"/>
+      </memberdef>
+      <memberdef kind="variable" id="struct_s_1adb451ed8f1fdbd69a29497fa54b859fc" prot="public" static="no" mutable="no">
+        <type>union S::@250154002135321346064153115365011344117300101046</type>
+        <definition>union S::@250154002135321346064153115365011344117300101046 S::u</definition>
+        <argsstring/>
+        <name>u</name>
+        <qualifiedname>S::u</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>documentation of the variable </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="46" column="11"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>a struct </para>
+    </detaileddescription>
+    <location file="189_anonymous_compound_docs.cpp" line="10" column="1" bodyfile="189_anonymous_compound_docs.cpp" bodystart="11" bodyend="47"/>
+    <listofallmembers>
+      <member refid="struct_s_1adcada4b422931c727bc92dd75b15f45f" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>a</name>
+      </member>
+      <member refid="struct_s_1a488b1b2018d994ac471c634eda29d3ac" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>b</name>
+      </member>
+      <member refid="struct_s_1ac54a606e53f21420c79e6c6a438b176b" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>c</name>
+      </member>
+      <member refid="struct_s_1aacf5bc1f203b4d2f081d3ebbcc15c276" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>d</name>
+      </member>
+      <member refid="struct_s_1a1c17c87ee81abf48986c43cc9c2ae54b" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>h</name>
+      </member>
+      <member refid="struct_s_1adb451ed8f1fdbd69a29497fa54b859fc" prot="public" virt="non-virtual">
+        <scope>S</scope>
+        <name>u</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

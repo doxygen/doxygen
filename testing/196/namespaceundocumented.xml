@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="namespaceundocumented" kind="namespace" language="C++">
+    <compoundname>undocumented</compoundname>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="196__anonymous__compound__namespace_8cpp_1a96ff5a4400233d520ffce4f869a2f68d" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int undocumented::@057232063023276034274040304127036211165147224306::b</definition>
+        <argsstring/>
+        <name>b</name>
+        <qualifiedname>[union].__unnamed0__::b</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member b </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="196_anonymous_compound_namespace.cpp" line="25" column="9"/>
+      </memberdef>
+      <memberdef kind="variable" id="196__anonymous__compound__namespace_8cpp_1acf265ebab64ceec8befb7a7056e0c608" prot="public" static="no" mutable="no">
+        <type>union undocumented::@057232063023276034274040304127036211165147224306</type>
+        <definition>union undocumented::@057232063023276034274040304127036211165147224306 undocumented::@066102213125032204252245253000306306070267042136</definition>
+        <argsstring/>
+        <name>@066102213125032204252245253000306306070267042136</name>
+        <qualifiedname>undocumented::@066102213125032204252245253000306306070267042136</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>a union in an undocumented namespace </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="196_anonymous_compound_namespace.cpp" line="26" column="3"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="196_anonymous_compound_namespace.cpp" line="20" column="1"/>
+  </compounddef>
+</doxygen>

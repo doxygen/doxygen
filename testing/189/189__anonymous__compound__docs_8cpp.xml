@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="189__anonymous__compound__docs_8cpp" kind="file" language="C++">
+    <compoundname>189_anonymous_compound_docs.cpp</compoundname>
+    <innerclass refid="struct_s" prot="public">S</innerclass>
+    <innernamespace refid="namespacens">ns</innernamespace>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="189__anonymous__compound__docs_8cpp_1a27f687d86e093d319ef8e7a961b9d8fb" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int @041021217043023127221350261211052062255322215271::f</definition>
+        <argsstring/>
+        <name>f</name>
+        <qualifiedname>[union].__unnamed0__::f</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>member f </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="52" column="7"/>
+      </memberdef>
+      <memberdef kind="variable" id="189__anonymous__compound__docs_8cpp_1a3bd9c622e9354ada0f3bbe84e99a1d19" prot="public" static="yes" mutable="no">
+        <type>union @041021217043023127221350261211052062255322215271</type>
+        <definition>union @041021217043023127221350261211052062255322215271</definition>
+        <argsstring/>
+        <name>@300032154207200242272365360166212152266056210272</name>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>a union at file scope </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_anonymous_compound_docs.cpp" line="53" column="1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="189_anonymous_compound_docs.cpp"/>
+  </compounddef>
+</doxygen>
