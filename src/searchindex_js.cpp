@@ -159,66 +159,11 @@ static void splitSearchTokens(DString &title,SizeVector &indices)
 
 //-------------------------------------------------------------------------------------------
 
-// Note: Order is of importance and should match g_searchIndexInfo (issue 12552)
-enum SearchIndices
-{
-  SEARCH_INDEX_ALL          = 0,
-  SEARCH_INDEX_CLASSES,
-  SEARCH_INDEX_INTERFACES,
-  SEARCH_INDEX_STRUCTS,
-  SEARCH_INDEX_RECORDS,
-  SEARCH_INDEX_EXCEPTIONS,
-  SEARCH_INDEX_NAMESPACES,
-  SEARCH_INDEX_FILES,
-  SEARCH_INDEX_FUNCTIONS,
-  SEARCH_INDEX_VARIABLES,
-  SEARCH_INDEX_TYPEDEFS,
-  SEARCH_INDEX_SEQUENCES,
-  SEARCH_INDEX_DICTIONARIES,
-  SEARCH_INDEX_ENUMS,
-  SEARCH_INDEX_ENUMVALUES,
-  SEARCH_INDEX_PROPERTIES,
-  SEARCH_INDEX_EVENTS,
-  SEARCH_INDEX_RELATED,
-  SEARCH_INDEX_DEFINES,
-  SEARCH_INDEX_GROUPS,
-  SEARCH_INDEX_PAGES,
-  SEARCH_INDEX_CONCEPTS,
-  SEARCH_INDEX_MODULES
-};
-
 static std::array<SearchIndexInfo,NUM_SEARCH_INDICES> g_searchIndexInfo =
 { {
-  //  index                         name            getText                                                  symbolList
-  { /* SEARCH_INDEX_ALL */          "all"         , []() { return theTranslator->trAll();                 }, {} },
-  { /* SEARCH_INDEX_CLASSES */      "classes"     , []() { return theTranslator->trClasses();             }, {} },
-  { /* SEARCH_INDEX_INTERFACES */   "interfaces"  , []() { return theTranslator->trSliceInterfaces();     }, {} },
-  { /* SEARCH_INDEX_STRUCTS */      "structs"     , []() { return theTranslator->trStructs();             }, {} },
-  { /* SEARCH_INDEX_RECORDS */      "records"     , []() { return theTranslator->trRecords();             }, {} },
-  { /* SEARCH_INDEX_EXCEPTIONS */   "exceptions"  , []() { return theTranslator->trExceptions();          }, {} },
-  { /* SEARCH_INDEX_NAMESPACES */   "namespaces"  , []() { return Config_getBool(OPTIMIZE_OUTPUT_SLICE) ?
-                                                                  theTranslator->trModules() :
-                                                                  theTranslator->trNamespace(true,false); }, {} },
-  { /* SEARCH_INDEX_FILES */        "files"       , []() { return theTranslator->trFile(true,false);      }, {} },
-  { /* SEARCH_INDEX_FUNCTIONS */    "functions"   , []() { return Config_getBool(OPTIMIZE_OUTPUT_SLICE) ?
-                                                                  theTranslator->trOperations() :
-                                                                  theTranslator->trFunctions();           }, {} },
-  { /* SEARCH_INDEX_VARIABLES */    "variables"   , []() { return Config_getBool(OPTIMIZE_OUTPUT_SLICE) ?
-                                                                  theTranslator->trConstants() :
-                                                                  theTranslator->trVariables();           }, {} },
-  { /* SEARCH_INDEX_TYPEDEFS */     "typedefs"    , []() { return theTranslator->trTypedefs();            }, {} },
-  { /* SEARCH_INDEX_SEQUENCES */    "sequences"   , []() { return theTranslator->trSequences();           }, {} },
-  { /* SEARCH_INDEX_DICTIONARIES */ "dictionaries", []() { return theTranslator->trDictionaries();        }, {} },
-  { /* SEARCH_INDEX_ENUMS */        "enums"       , []() { return theTranslator->trEnumerations();        }, {} },
-  { /* SEARCH_INDEX_ENUMVALUES */   "enumvalues"  , []() { return theTranslator->trEnumerationValues();   }, {} },
-  { /* SEARCH_INDEX_PROPERTIES */   "properties"  , []() { return theTranslator->trProperties();          }, {} },
-  { /* SEARCH_INDEX_EVENTS */       "events"      , []() { return theTranslator->trEvents();              }, {} },
-  { /* SEARCH_INDEX_RELATED */      "related"     , []() { return theTranslator->trFriends();             }, {} },
-  { /* SEARCH_INDEX_DEFINES */      "defines"     , []() { return theTranslator->trDefines();             }, {} },
-  { /* SEARCH_INDEX_GROUPS */       "groups"      , []() { return theTranslator->trGroup(true,false);     }, {} },
-  { /* SEARCH_INDEX_PAGES */        "pages"       , []() { return theTranslator->trPage(true,false);      }, {} },
-  { /* SEARCH_INDEX_CONCEPTS */     "concepts"    , []() { return theTranslator->trConcept(true,false);   }, {} },
-  { /* SEARCH_INDEX_MODULES */      "modules"     , []() { return theTranslator->trModule(true,false);    }, {} }
+#define SEARCH_INDEX_ENTRY(name, str, func) { #name, []() { return func; }, {} },
+  SEARCH_INDEX_ENTRIES
+#undef SEARCH_INDEX_ENTRY
 } };
 
 static void addMemberToSearchIndex(const MemberDef *md)
