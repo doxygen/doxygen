@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="md_markdown__subpages_2nested_2parent" kind="page">
+    <compoundname>md_markdown__subpages_2nested_2parent</compoundname>
+    <title>Nested parent</title>
+    <innerpage refid="md_markdown__subpages_2nested__child">Nested child</innerpage>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <anchor id="md_markdown__subpages_2nested_2parent_1autotoc_md6"/>
+      </para>
+      <para>
+        <ref refid="md_markdown__subpages_2nested__child" kindref="compound">Nested child</ref>
+      </para>
+      <para>
+        <ref refid="md_markdown__subpages_2plain" kindref="compound">Plain link</ref>
+      </para>
+      <para>
+        <ref refid="md_markdown__subpages_2plain" kindref="compound">Plain link</ref>
+      </para>
+    </detaileddescription>
+    <location file="markdown_subpages/nested/parent.md"/>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="md_165__markdown__subpage" kind="page">
+    <compoundname>md_165__markdown__subpage</compoundname>
+    <title>Parent page</title>
+    <innerpage refid="md_markdown__subpages_2auto">Automatic child</innerpage>
+    <innerpage refid="md_markdown__subpages_2custom">Custom child</innerpage>
+    <innerpage refid="md_markdown__subpages_2backslash">Backslash child</innerpage>
+    <innerpage refid="md_markdown__subpages_2reference">Reference child</innerpage>
+    <innerpage refid="named_child">Named child</innerpage>
+    <innerpage refid="md_markdown__subpages_2space_01name">Spaced child</innerpage>
+    <innerpage refid="md_markdown__subpages_2command">Command child</innerpage>
+    <innerpage refid="md_markdown__subpages_2collapsed">Collapsed child</innerpage>
+    <innerpage refid="md_markdown__subpages_2shortcut">Shortcut child</innerpage>
+    <innerpage refid="md_markdown__subpages_2nested_2parent">Nested parent</innerpage>
+    <innerpage refid="explicit_child">Explicit page</innerpage>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <anchor id="md_165__markdown__subpage_1autotoc_md0"/>
+      </para>
+      <para>
+        <itemizedlist>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2auto" kindref="compound">Automatic child</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2custom" kindref="compound">Custom <bold>link</bold> text</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2backslash" kindref="compound">Backslash link</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2reference" kindref="compound">Reference link</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="named_child" kindref="compound">Named child</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2space_01name" kindref="compound">Spaced child</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2command" kindref="compound">Command child</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2plain" kindref="compound">Ordinary link</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2plain" kindref="compound">Ordinary link</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2plain" kindref="compound">Backslash reference</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2plain" kindref="compound">Reference definition</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2collapsed" kindref="compound">collapsed</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2shortcut" kindref="compound">shortcut</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2auto" kindref="compound">Repeated child</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="named_child" kindref="compound">Named reference</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="named_child" kindref="compound">Named reference</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2nested_2parent" kindref="compound">Nested parent</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="explicit_child" kindref="compound">Explicit page</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="md_markdown__subpages_2space_01name" kindref="compound">Spaced reference</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ulink url="https://example.com/">@subpageExtra</ulink>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <computeroutput>[Literal](@subpage ./markdown_subpages/prefix.md)</computeroutput>
+            </para>
+          </listitem>
+        </itemizedlist>
+      </para>
+    </detaileddescription>
+    <location file="165_markdown_subpage.md"/>
+  </compounddef>
+</doxygen>

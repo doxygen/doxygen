@@ -1,0 +1,3 @@
+# Ordinary child
+
+Child body.
