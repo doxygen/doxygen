@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="indexpage" kind="page">
+    <compoundname>index</compoundname>
+    <title>My Project</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <programlisting filename=".py">
+          <codeline>
+            <highlight class="comment">#<sp/>comment<sp/>in<sp/>Python</highlight>
+            <highlight class="normal"/>
+          </codeline>
+          <codeline>
+            <highlight class="normal"/>
+            <highlight class="keyword">class<sp/></highlight>
+            <highlight class="normal">Python:</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal">
+              <sp/>
+              <sp/>
+            </highlight>
+            <highlight class="keywordflow">pass</highlight>
+          </codeline>
+        </programlisting>
+      </para>
+      <para>
+        <programlisting filename=".cpp">
+          <codeline>
+            <highlight class="comment">//<sp/>comment<sp/>in<sp/>a<sp/>code<sp/>block</highlight>
+            <highlight class="normal"/>
+          </codeline>
+          <codeline>
+            <highlight class="normal"/>
+            <highlight class="keywordtype">int</highlight>
+            <highlight class="normal"><sp/>main()<sp/>{}</highlight>
+          </codeline>
+        </programlisting>
+      </para>
+      <para>
+        <programlisting filename="example_test.cpp">
+          <codeline>
+            <highlight class="normal"/>
+          </codeline>
+          <codeline>
+            <highlight class="normal"/>
+            <highlight class="keywordtype">void</highlight>
+            <highlight class="normal"><sp/>main()</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal">{</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal">
+              <sp/>
+              <sp/>
+            </highlight>
+            <highlight class="keyword">const</highlight>
+            <highlight class="normal">
+              <sp/>
+            </highlight>
+            <highlight class="keywordtype">char</highlight>
+            <highlight class="normal">*<sp/>a<sp/>=<sp/></highlight>
+            <highlight class="stringliteral">"Some<sp/>special<sp/>character<sp/>here:<sp/><sp value="7"/><sp/>"</highlight>
+            <highlight class="normal">;</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal"/>
+          </codeline>
+          <codeline>
+            <highlight class="normal"><sp/><sp/><ref refid="class_test" kindref="compound">Test</ref><sp/>t;</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal"><sp/><sp/>t.<ref refid="class_test_1a47b775f65718978f1ffcd96376f8ecfa" kindref="member">example</ref>();</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal">}</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal"/>
+          </codeline>
+        </programlisting>
+      </para>
+      <para>
+        <programlisting filename="example_test.cpp">
+          <codeline lineno="1">
+            <highlight class="normal"/>
+          </codeline>
+          <codeline lineno="2">
+            <highlight class="normal"/>
+            <highlight class="keywordtype">void</highlight>
+            <highlight class="normal"><sp/>main()</highlight>
+          </codeline>
+          <codeline lineno="3">
+            <highlight class="normal">{</highlight>
+          </codeline>
+          <codeline lineno="4">
+            <highlight class="normal">
+              <sp/>
+              <sp/>
+            </highlight>
+            <highlight class="keyword">const</highlight>
+            <highlight class="normal">
+              <sp/>
+            </highlight>
+            <highlight class="keywordtype">char</highlight>
+            <highlight class="normal">*<sp/>a<sp/>=<sp/></highlight>
+            <highlight class="stringliteral">"Some<sp/>special<sp/>character<sp/>here:<sp/><sp value="7"/><sp/>"</highlight>
+            <highlight class="normal">;</highlight>
+          </codeline>
+          <codeline lineno="5">
+            <highlight class="normal"/>
+          </codeline>
+          <codeline lineno="6">
+            <highlight class="normal"><sp/><sp/><ref refid="class_test" kindref="compound">Test</ref><sp/>t;</highlight>
+          </codeline>
+          <codeline lineno="7">
+            <highlight class="normal"><sp/><sp/>t.<ref refid="class_test_1a47b775f65718978f1ffcd96376f8ecfa" kindref="member">example</ref>();</highlight>
+          </codeline>
+          <codeline lineno="8">
+            <highlight class="normal">}</highlight>
+          </codeline>
+          <codeline lineno="9">
+            <highlight class="normal"/>
+          </codeline>
+        </programlisting>
+      </para>
+      <para>
+        <programlisting filename="snippet_test.cpp">
+          <codeline>
+            <highlight class="normal">
+              <sp/>
+              <sp/>
+            </highlight>
+            <highlight class="keywordflow">for</highlight>
+            <highlight class="normal">(i=0<sp/>;<sp/>i&lt;n<sp/>;<sp/>i++)</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal"><sp/><sp/>{</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal"><sp/><sp/><sp/><sp/>printf(</highlight>
+            <highlight class="stringliteral">"<sp/>Array[%d]<sp/>=<sp/>"</highlight>
+            <highlight class="normal">,i);</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal"><sp/><sp/><sp/><sp/>scanf(</highlight>
+            <highlight class="stringliteral">"%d"</highlight>
+            <highlight class="normal">,&amp;arr[i]);</highlight>
+          </codeline>
+          <codeline>
+            <highlight class="normal"><sp/><sp/>}</highlight>
+          </codeline>
+        </programlisting>
+      </para>
+      <para>
+        <programlisting filename="snippet_test.cpp">
+          <codeline lineno="12">
+            <highlight class="normal">
+              <sp/>
+              <sp/>
+            </highlight>
+            <highlight class="keywordflow">for</highlight>
+            <highlight class="normal">(i=0<sp/>;<sp/>i&lt;n<sp/>;<sp/>i++)</highlight>
+          </codeline>
+          <codeline lineno="13">
+            <highlight class="normal"><sp/><sp/>{</highlight>
+          </codeline>
+          <codeline lineno="14">
+            <highlight class="normal"><sp/><sp/><sp/><sp/>printf(</highlight>
+            <highlight class="stringliteral">"<sp/>Array[%d]<sp/>=<sp/>"</highlight>
+            <highlight class="normal">,i);</highlight>
+          </codeline>
+          <codeline lineno="15">
+            <highlight class="normal"><sp/><sp/><sp/><sp/>scanf(</highlight>
+            <highlight class="stringliteral">"%d"</highlight>
+            <highlight class="normal">,&amp;arr[i]);</highlight>
+          </codeline>
+          <codeline lineno="16">
+            <highlight class="normal"><sp/><sp/>}</highlight>
+          </codeline>
+        </programlisting>
+      </para>
+    </detaileddescription>
+    <location file="191_compiler_explorer_disabled.cpp"/>
+  </compounddef>
+</doxygen>
