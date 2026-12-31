@@ -29,7 +29,44 @@
 
 #include "dstring.h"
 
-#define NUM_SEARCH_INDICES 23
+#define SEARCH_INDEX_ENTRIES \
+  SEARCH_INDEX_ENTRY(ALL,         all,         theTranslator->trAll()) \
+  SEARCH_INDEX_ENTRY(CLASSES,     classes,     theTranslator->trClasses()) \
+  SEARCH_INDEX_ENTRY(INTERFACES,  interfaces,  theTranslator->trSliceInterfaces()) \
+  SEARCH_INDEX_ENTRY(STRUCTS,     structs,     theTranslator->trStructs()) \
+  SEARCH_INDEX_ENTRY(RECORDS,     records,     theTranslator->trRecords()) \
+  SEARCH_INDEX_ENTRY(EXCEPTIONS,  exceptions,  theTranslator->trExceptions()) \
+  SEARCH_INDEX_ENTRY(NAMESPACES,  namespaces,  Config_getBool(OPTIMIZE_OUTPUT_SLICE) ? \
+                                               theTranslator->trModules() : \
+                                               theTranslator->trNamespace(true,false)) \
+  SEARCH_INDEX_ENTRY(FILES,       files,       theTranslator->trFile(true,false)) \
+  SEARCH_INDEX_ENTRY(FUNCTIONS,   functions,   Config_getBool(OPTIMIZE_OUTPUT_SLICE) ? \
+                                               theTranslator->trOperations() : \
+                                               theTranslator->trFunctions()) \
+  SEARCH_INDEX_ENTRY(VARIABLES,   variables,   Config_getBool(OPTIMIZE_OUTPUT_SLICE) ? \
+                                               theTranslator->trConstants() : \
+                                               theTranslator->trVariables()) \
+  SEARCH_INDEX_ENTRY(TYPEDEFS,    typedefs,    theTranslator->trTypedefs()) \
+  SEARCH_INDEX_ENTRY(SEQUENCES,   sequences,   theTranslator->trSequences()) \
+  SEARCH_INDEX_ENTRY(DICTIONARIES,dictionaries,theTranslator->trDictionaries()) \
+  SEARCH_INDEX_ENTRY(ENUMS,       enums,       theTranslator->trEnumerations()) \
+  SEARCH_INDEX_ENTRY(ENUMVALUES,  enumvalues,  theTranslator->trEnumerationValues()) \
+  SEARCH_INDEX_ENTRY(PROPERTIES,  properties,  theTranslator->trProperties()) \
+  SEARCH_INDEX_ENTRY(EVENTS,      events,      theTranslator->trEvents()) \
+  SEARCH_INDEX_ENTRY(RELATED,     related,     theTranslator->trFriends()) \
+  SEARCH_INDEX_ENTRY(DEFINES,     defines,     theTranslator->trDefines()) \
+  SEARCH_INDEX_ENTRY(GROUPS,      groups,      theTranslator->trGroup(true,false)) \
+  SEARCH_INDEX_ENTRY(PAGES,       pages,       theTranslator->trPage(true,false)) \
+  SEARCH_INDEX_ENTRY(CONCEPTS,    concepts,    theTranslator->trConcept(true,false)) \
+  SEARCH_INDEX_ENTRY(MODULES,     modules,     theTranslator->trModule(true,false))
+
+enum SearchIndices
+{
+#define SEARCH_INDEX_ENTRY(index, name, func) SEARCH_INDEX_##index,
+  SEARCH_INDEX_ENTRIES
+#undef SEARCH_INDEX_ENTRY
+  NUM_SEARCH_INDICES
+};
 
 class SectionInfo;
 class Definition;
