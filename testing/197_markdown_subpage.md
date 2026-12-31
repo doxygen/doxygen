@@ -3,7 +3,7 @@
 <!--
 // objective: test explicit Markdown reference and subpage destinations
 // config: WARN_AS_ERROR = YES
-// check: md_165__markdown__subpage.xml
+// check: md_197__markdown__subpage.xml
 // check: md_markdown__subpages_2nested_2parent.xml
 // input: markdown_subpages
 // config: RECURSIVE = YES

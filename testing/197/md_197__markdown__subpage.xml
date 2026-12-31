@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
-  <compounddef id="md_165__markdown__subpage" kind="page">
-    <compoundname>md_165__markdown__subpage</compoundname>
+  <compounddef id="md_197__markdown__subpage" kind="page">
+    <compoundname>md_197__markdown__subpage</compoundname>
     <title>Parent page</title>
     <innerpage refid="md_markdown__subpages_2auto">Automatic child</innerpage>
     <innerpage refid="md_markdown__subpages_2custom">Custom child</innerpage>
@@ -18,7 +18,7 @@
     </briefdescription>
     <detaileddescription>
       <para>
-        <anchor id="md_165__markdown__subpage_1autotoc_md0"/>
+        <anchor id="md_197__markdown__subpage_1autotoc_md0"/>
       </para>
       <para>
         <itemizedlist>
@@ -130,6 +130,6 @@
         </itemizedlist>
       </para>
     </detaileddescription>
-    <location file="165_markdown_subpage.md"/>
+    <location file="197_markdown_subpage.md"/>
   </compounddef>
 </doxygen>
