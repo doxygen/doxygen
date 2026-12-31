@@ -743,9 +743,12 @@ LANGUAGE_BIND_SPEC BIND{BS}"("{BS}C{BS}(,{BS}NAME{BS}"="{BS}"\""(.*)"\""{BS})?")
                                           yyextra->code->codify(yytext);
                                         }
 <Start>{ID}                             {
-                                            yyextra->insideBody=true;
-                                            generateLink(yyscanner,*yyextra->code, yytext);
-                                            yyextra->insideBody=false;
+                                          // A bare function name can denote its result variable.
+                                          // Calls with parentheses and CALL statements match the rules above.
+                                          const MemberDef *md = yyextra->currentMemberDef;
+                                          yyextra->insideBody = !(md && md->isFunction() && dstricmp(md->name(),yytext)==0);
+                                          generateLink(yyscanner,*yyextra->code,yytext);
+                                          yyextra->insideBody=false;
                                         }
  /*------ strings --------------------------------------------------*/
 <String>\n                              { // string with \n inside
