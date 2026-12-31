@@ -161,7 +161,7 @@ static void splitSearchTokens(DString &title,SizeVector &indices)
 
 static std::array<SearchIndexInfo,NUM_SEARCH_INDICES> g_searchIndexInfo =
 { {
-#define SEARCH_INDEX_ENTRY(name, str, func) { #name, []() { return func; }, {} },
+#define SEARCH_INDEX_ENTRY(name, str, func) { #str, []() { return func; }, {} },
   SEARCH_INDEX_ENTRIES
 #undef SEARCH_INDEX_ENTRY
 } };
