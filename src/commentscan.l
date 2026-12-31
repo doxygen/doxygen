@@ -3321,7 +3321,7 @@ static bool handleExample(yyscan_t yyscanner,const DString &cmd, const StringVec
     {
       sectionMaker=EntryType::makeExampleLineno;
     }
-    if (!CompilerExplorer::scanOption(compilerExplorer, opt))
+    else if (!CompilerExplorer::scanOption(compilerExplorer, opt))
     {
       warn(yyextra->fileName,yyextra->lineNr,
           "unsupported option '{}' for command '\\{}'",opt,cmd);

@@ -36,6 +36,8 @@ struct Params
 };
 
 using Options = std::optional<Params>;
+/** Returns true if \a input is a Compiler Explorer option, even if Doxygen is built without support for it. */
+bool    isOption(std::string_view input);
 bool    scanOption(Options &options, std::string_view input);
 Options scanOptions(const StringVector &input);
 DString asDoxygenOptionPure(const Options &options);

@@ -15,10 +15,6 @@
 
 // own header
 #include "ceoptions.h"
-#ifdef BUILD_COMPILER_EXPLORER_BRIDGE
-
-#include "config.h"
-#include <sstream>
 #include "stringutil.h"
 
 #include <string>
@@ -26,6 +22,18 @@
 static const std::string g_ce_pure         = "ce";
 static const std::string g_ce              = "ce:";
 static const std::string g_ce_client_state = "ce_client_state:";
+
+bool CompilerExplorer::isOption(std::string_view input)
+{
+  auto stripped = stripWhiteSpace(input);
+  return stripped == g_ce_pure || startsWith(stripped, g_ce) || startsWith(stripped, g_ce_client_state);
+}
+
+#ifdef BUILD_COMPILER_EXPLORER_BRIDGE
+
+#include "config.h"
+#include <sstream>
+
 static const std::string g_iframe          = "iframe";
 static const std::string g_link            = "link";
 
