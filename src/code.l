@@ -1253,6 +1253,13 @@ ENDQopt ("const"|"volatile"|"sealed"|"override")({BN}+("const"|"volatile"|"seale
                                           yyextra->delimiter = extractBeginRawStringDelimiter(yytext);
                                           BEGIN( RawString );
                                         }
+<FuncCall,Body,MemberCall,MemberCall2,SkipInits,InlineInit,ClassVar,OldStyleArgs>"@$"\"   { // C# interpolated verbatim string
+                                          if (yyextra->lang!=SrcLangExt::CSharp) REJECT;
+                                          startFontClass(yyscanner,"stringliteral");
+                                          yyextra->code->codify(yytext);
+                                          yyextra->lastVerbStringContext=YY_START;
+                                          BEGIN( SkipVerbString );
+                                        }
 <FuncCall,Body,MemberCall,MemberCall2,SkipInits,InlineInit,ClassVar,OldStyleArgs>\"   {
                                           startFontClass(yyscanner,"stringliteral");
                                           yyextra->code->codify(yytext);

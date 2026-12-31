@@ -396,7 +396,7 @@ SLASHopt [/]*
                                        }
                                      }
                                    }
-<Scan>[$]?"@\""                    { /* start of an interpolated verbatim C# string */
+<Scan>("@"|"$@"|"@$")"\""          { /* start of an interpolated verbatim C# string */
                                      if (yyextra->lang!=SrcLangExt::CSharp) REJECT
                                      copyToOutput(yyscanner,yytext,yyleng);
                                      yyextra->stringContext = YY_START;

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="class_other" kind="class" language="C#" prot="public">
+    <compoundname>Other</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="class_other_1a02200c5db47febeb21be7e12ade2f846" prot="public" static="no" mutable="no">
+        <type>string</type>
+        <definition>string Other.Text</definition>
+        <argsstring/>
+        <name>Text</name>
+        <qualifiedname>Other.Text</qualifiedname>
+        <initializer>= $"{1}"</initializer>
+        <briefdescription>
+          <para>Member of the other class. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="189_cs_interpolated_string.cs" line="43" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="43" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+      <para>A second class. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="189_cs_interpolated_string.cs" line="40" column="7" bodyfile="189_cs_interpolated_string.cs" bodystart="41" bodyend="44"/>
+    <listofallmembers>
+      <member refid="class_other_1a02200c5db47febeb21be7e12ade2f846" prot="public" virt="non-virtual">
+        <scope>Other</scope>
+        <name>Text</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
