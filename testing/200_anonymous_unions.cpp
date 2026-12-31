@@ -1,8 +1,8 @@
 // objective: keep the members of anonymous unions in different access sections and files separate
-// input: more_194_anonymous_unions.cpp
+// input: more_200_anonymous_unions.cpp
 // check: class_c.xml
-// check: 194__anonymous__unions_8cpp.xml
-// check: more__194__anonymous__unions_8cpp.xml
+// check: 200__anonymous__unions_8cpp.xml
+// check: more__200__anonymous__unions_8cpp.xml
 // config: EXTRACT_PRIVATE = YES
 // config: EXTRACT_STATIC = YES
 

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
-  <compounddef id="194__anonymous__unions_8cpp" kind="file" language="C++">
-    <compoundname>194_anonymous_unions.cpp</compoundname>
+  <compounddef id="200__anonymous__unions_8cpp" kind="file" language="C++">
+    <compoundname>200_anonymous_unions.cpp</compoundname>
     <innerclass refid="class_c" prot="public">C</innerclass>
     <sectiondef kind="var">
-      <memberdef kind="variable" id="194__anonymous__unions_8cpp_1a2b714e5282b91da75aa13dbff876ca05" prot="public" static="no" mutable="no">
+      <memberdef kind="variable" id="200__anonymous__unions_8cpp_1ab245fa20fd21734c62eee75852d10a4f" prot="public" static="no" mutable="no">
         <type>int</type>
-        <definition>int @174341124142116211063247235162350006202230062170::x</definition>
+        <definition>int @273301150144327223071346347270370142222231224120::x</definition>
         <argsstring/>
         <name>x</name>
         <qualifiedname>[union].__unnamed0__::x</qualifiedname>
@@ -17,13 +17,13 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="194_anonymous_unions.cpp" line="29" column="7"/>
+        <location file="200_anonymous_unions.cpp" line="29" column="7"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
     </briefdescription>
     <detaileddescription>
     </detaileddescription>
-    <location file="194_anonymous_unions.cpp"/>
+    <location file="200_anonymous_unions.cpp"/>
   </compounddef>
 </doxygen>
