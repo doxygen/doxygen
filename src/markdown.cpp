@@ -1621,16 +1621,55 @@ int Markdown::Private::processLink(const std::string_view data,size_t offset)
   }
   else
   {
+    auto resolveRelativePath = [&](const DString &target)
+    {
+      FileInfo source(fileName.str());
+      return DString(FileInfo(source.dirPath()+"/"+target.str()).absFilePath());
+    };
+    DString commandTarget;
+    bool isSubpage = false;
+    bool isRelativeRef = false;
+    for (const char *command : { "@ref", "\\ref", "@subpage", "\\subpage" })
+    {
+      size_t length = dstrlen(command);
+      if (link.startsWith(command) && link.length()>length && disspace(link.at(length)))
+      {
+        commandTarget = link.mid(length).stripWhiteSpace();
+        isSubpage = command[1]=='s';
+        DString fileTarget = commandTarget;
+        if (fileTarget.startsWith("<") && fileTarget.endsWith(">"))
+        {
+          fileTarget = fileTarget.mid(1,fileTarget.length()-2);
+        }
+        if (fileTarget.startsWith("./") || fileTarget.startsWith("../"))
+        {
+          commandTarget = resolveRelativePath(fileTarget);
+          isRelativeRef = true;
+        }
+        break;
+      }
+    }
     SrcLangExt lang = getLanguageFromFileName(link);
     size_t lp=DString::npos;
-    if ((lp = link.find("@ref "))!=DString::npos ||
+    if (isSubpage || isRelativeRef ||
+        (lp = link.find("@ref "))!=DString::npos ||
         (lp = link.find("\\ref "))!=DString::npos ||
         (lang==SrcLangExt::Markdown && !isURL(link)))
         // assume doxygen symbol link
     {
-      if (lp==DString::npos) // link to markdown page
+      if (isSubpage || isRelativeRef)
+      {
+        out+=isSubpage ? "@subpage \"" : "@ref \"";
+        out+=commandTarget;
+        out+="\"";
+      }
+      else if (lp==DString::npos) // link to markdown page
       {
         out+="@ref \"";
+        if (link.startsWith("./") || link.startsWith("../"))
+        {
+          link = resolveRelativePath(link);
+        }
         if (!(Portable::isAbsolutePath(link) || isURL(link)))
         {
           FileInfo forg(link.str());
@@ -2064,7 +2103,7 @@ static size_t isLinkRef(std::string_view data, DString &refid, DString &link, DS
   if (linkStart==linkEnd) { return 0; } // empty link
   link = data.substr(linkStart,linkEnd-linkStart);
   AUTO_TRACE_ADD("link found {}",Trace::trunc(link));
-  if (link=="@ref" || link=="\\ref")
+  if (link=="@ref" || link=="\\ref" || link=="@subpage" || link=="\\subpage")
   {
     size_t argStart=i;
     while (i<size && data[i]!='\n' && data[i]!='"') i++;
