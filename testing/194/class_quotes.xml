@@ -17,7 +17,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="26" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="26" bodyend="26"/>
+        <location file="194_cs_interpolated_string.cs" line="26" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="26" bodyend="26"/>
       </memberdef>
       <memberdef kind="property" id="class_quotes_1aa585e179c46dbdeac68adf46e8a10fcd" prot="public" static="no" readable="no" writable="no" gettable="yes" privategettable="no" protectedgettable="no" settable="yes" privatesettable="no" protectedsettable="no">
         <type>string</type>
@@ -33,7 +33,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="28" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="28" bodyend="28"/>
+        <location file="194_cs_interpolated_string.cs" line="28" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="28" bodyend="28"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-attrib">
@@ -51,7 +51,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="30" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="30" bodyend="-1"/>
+        <location file="194_cs_interpolated_string.cs" line="30" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="30" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_quotes_1afb00040fe5fa14727cd240e6fa298bb8" prot="public" static="no" mutable="no">
         <type>string</type>
@@ -68,7 +68,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="32" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="32" bodyend="-1"/>
+        <location file="194_cs_interpolated_string.cs" line="32" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="32" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_quotes_1ae635206e1aa02579a33de32bf3a57979" prot="public" static="no" mutable="no">
         <type>int</type>
@@ -83,7 +83,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="37" column="16" bodyfile="189_cs_interpolated_string.cs" bodystart="37" bodyend="-1"/>
+        <location file="194_cs_interpolated_string.cs" line="37" column="16" bodyfile="194_cs_interpolated_string.cs" bodystart="37" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -104,7 +104,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="8" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="8" bodyend="8"/>
+        <location file="194_cs_interpolated_string.cs" line="8" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="8" bodyend="8"/>
       </memberdef>
       <memberdef kind="function" id="class_quotes_1a51f961fa97494364b42378dbf6699b0b" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
         <type>string</type>
@@ -123,7 +123,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="10" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="10" bodyend="10"/>
+        <location file="194_cs_interpolated_string.cs" line="10" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="10" bodyend="10"/>
       </memberdef>
       <memberdef kind="function" id="class_quotes_1a95a310080440b07c699069e2683c3f92" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
         <type>string</type>
@@ -142,7 +142,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="12" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="12" bodyend="12"/>
+        <location file="194_cs_interpolated_string.cs" line="12" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="12" bodyend="12"/>
       </memberdef>
       <memberdef kind="function" id="class_quotes_1a44f02ad222a44e8558e0d96957d5582f" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
         <type>string</type>
@@ -161,7 +161,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="14" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="14" bodyend="18"/>
+        <location file="194_cs_interpolated_string.cs" line="14" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="14" bodyend="18"/>
       </memberdef>
       <memberdef kind="function" id="class_quotes_1a257801ae1cb1094c3260c41eed45473a" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
         <type>string</type>
@@ -180,7 +180,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="20" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="20" bodyend="20"/>
+        <location file="194_cs_interpolated_string.cs" line="20" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="20" bodyend="20"/>
       </memberdef>
       <memberdef kind="function" id="class_quotes_1aad61bc648684c99a697207bb3b372385" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
         <type>string</type>
@@ -199,7 +199,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="22" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="22" bodyend="22"/>
+        <location file="194_cs_interpolated_string.cs" line="22" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="22" bodyend="22"/>
       </memberdef>
       <memberdef kind="function" id="class_quotes_1ac147c729af67d368d743e30133bbedd0" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
         <type>string</type>
@@ -218,7 +218,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="24" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="24" bodyend="24"/>
+        <location file="194_cs_interpolated_string.cs" line="24" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="24" bodyend="24"/>
       </memberdef>
       <memberdef kind="function" id="class_quotes_1ae99ed4908a85419ba65b52bf7a6be88d" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
         <type/>
@@ -237,7 +237,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="35" column="12" bodyfile="189_cs_interpolated_string.cs" bodystart="35" bodyend="35"/>
+        <location file="194_cs_interpolated_string.cs" line="35" column="12" bodyfile="194_cs_interpolated_string.cs" bodystart="35" bodyend="35"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -267,7 +267,7 @@
         <label>System::Exception</label>
       </node>
     </collaborationgraph>
-    <location file="189_cs_interpolated_string.cs" line="5" column="7" bodyfile="189_cs_interpolated_string.cs" bodystart="6" bodyend="38"/>
+    <location file="194_cs_interpolated_string.cs" line="5" column="7" bodyfile="194_cs_interpolated_string.cs" bodystart="6" bodyend="38"/>
     <listofallmembers>
       <member refid="class_quotes_1afb00040fe5fa14727cd240e6fa298bb8" prot="public" virt="non-virtual">
         <scope>Quotes</scope>

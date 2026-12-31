@@ -17,7 +17,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_cs_interpolated_string.cs" line="43" column="19" bodyfile="189_cs_interpolated_string.cs" bodystart="43" bodyend="-1"/>
+        <location file="194_cs_interpolated_string.cs" line="43" column="19" bodyfile="194_cs_interpolated_string.cs" bodystart="43" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -25,7 +25,7 @@
     </briefdescription>
     <detaileddescription>
     </detaileddescription>
-    <location file="189_cs_interpolated_string.cs" line="40" column="7" bodyfile="189_cs_interpolated_string.cs" bodystart="41" bodyend="44"/>
+    <location file="194_cs_interpolated_string.cs" line="40" column="7" bodyfile="194_cs_interpolated_string.cs" bodystart="41" bodyend="44"/>
     <listofallmembers>
       <member refid="class_other_1a02200c5db47febeb21be7e12ade2f846" prot="public" virt="non-virtual">
         <scope>Other</scope>
