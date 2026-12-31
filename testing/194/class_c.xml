@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="class_c" kind="class" language="C++" prot="public">
+    <compoundname>C</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="class_c_1aec105b7b19e1054252ffc4f2e7fd93d2" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int C::@177376061105153023263035054302155360332303146217::a</definition>
+        <argsstring/>
+        <name>a</name>
+        <qualifiedname>[union].__unnamed0__::a</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Public member. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="194_anonymous_unions.cpp" line="17" column="11"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="class_c_1a1f005549c9ee4c299f7a577e95364e2e" prot="private" static="no" mutable="no">
+        <type>int</type>
+        <definition>int C::@344040222255230357170036353273104020121067013127::b</definition>
+        <argsstring/>
+        <name>b</name>
+        <qualifiedname>[union].__unnamed0__::b</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Private member. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="194_anonymous_unions.cpp" line="23" column="11"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>A class with two anonymous unions. </para>
+    </detaileddescription>
+    <location file="194_anonymous_unions.cpp" line="12" column="1" bodyfile="194_anonymous_unions.cpp" bodystart="13" bodyend="25"/>
+    <listofallmembers>
+      <member refid="class_c_1aec105b7b19e1054252ffc4f2e7fd93d2" prot="public" virt="non-virtual">
+        <scope>C</scope>
+        <name>a</name>
+      </member>
+      <member refid="class_c_1a1f005549c9ee4c299f7a577e95364e2e" prot="private" virt="non-virtual">
+        <scope>C</scope>
+        <name>b</name>
+      </member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

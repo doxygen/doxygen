@@ -1605,9 +1605,13 @@ static ClassDefMutable *createTagLessInstance(const Definition *root,const Class
     fullName = n+"."+fieldName;
   }
 
+  // The synthetic field names of anonymous compounds start at __unnamed0__
+  // in each member list. Keep the original anonymous scope in the map key
+  // so different files or access sections can use the same display name.
+  const DString key = hasNamedVariable ? fullName : templ->name()+"."+fieldName;
   //printf("** adding class %s based on %s in %s\n",qPrint(fullName),qPrint(templ->name()),qPrint(root->name()));
   ClassDefMutable *cd = toClassDefMutable(
-      Doxygen::classLinkedMap->add(fullName,
+      Doxygen::classLinkedMap->add(key,
          createClassDef(templ->getDefFileName(),
                         templ->getDefLine(),
                         templ->getDefColumn(),
