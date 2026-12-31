@@ -1,5 +1,5 @@
 !// objective: distinguish a Fortran function result from a recursive call
-!// check: 197__fortran__function__result_8f90.xml
+!// check: 199__fortran__function__result_8f90.xml
 !// config: OPTIMIZE_FOR_FORTRAN = YES
 !// config: EXTRACT_ALL = YES
 !// config: REFERENCES_RELATION = YES
