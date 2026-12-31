@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="more__200__anonymous__unions_8cpp" kind="file" language="C++">
+    <compoundname>more_200_anonymous_unions.cpp</compoundname>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="more__200__anonymous__unions_8cpp_1a611adcabd169a598386956bf2caf2c25" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int @375007101163313321301125231335304025217246103113::y</definition>
+        <argsstring/>
+        <name>y</name>
+        <qualifiedname>[union].__unnamed0__::y</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Member in the second file. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="more_200_anonymous_unions.cpp" line="5" column="7"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="more_200_anonymous_unions.cpp"/>
+  </compounddef>
+</doxygen>
