@@ -265,7 +265,7 @@ jobs:
       if: matrix.config.os == 'windows-2022'
 
     - name: Setup VS Environment (Windows)
-      uses: step-security/gha-setup-vsdevenv@v6
+      uses: step-security/gha-setup-vsdevenv@v7
       if: matrix.config.os == 'windows-2022'
 
     #- name: Setup VS Environment (Windows)
