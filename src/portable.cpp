@@ -670,6 +670,15 @@ DString Portable::removeLongPathMarker(const DString &path)
   return result;
 }
 
+DString Portable::quoteFileNameForShell(const DString &fileName)
+{
+#if defined(_WIN32) && !defined(__CYGWIN__)
+ return "\""+fileName+"\"";
+#else // use single quotes to prevent shell from interpreting special characters in the file name
+ return "'"+substitute(fileName,"'","'\\''")+"'";
+#endif
+}
+
 
 //----------------------------------------------------------------------------------------
 // We need to do this part last as including fswrapper.h (filesystem.hpp) earlier

@@ -592,7 +592,7 @@ class FilterCache
       {
         //printf("getFileContents(%s): cache miss\n",qPrint(fileName));
         // filter file
-        DString cmd=filter+" \""+fileName+"\"";
+        DString cmd=filter+" "+Portable::quoteFileNameForShell(fileName);
         Debug::print(Debug::ExtCmd,0,"Executing popen(`{}`)\n",cmd);
         FILE *f = Portable::popen(cmd,"r");
         if (f==nullptr)

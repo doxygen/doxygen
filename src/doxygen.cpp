@@ -10746,7 +10746,7 @@ static void runQHelpGenerator()
       {
         // dump the output of qhelpgenerator -c file.qhp
         // Qt<6 or Qt>=6.2.5 or higher, see https://bugreports.qt.io/browse/QTBUG-101070
-        cmd=qhgLocation+ " -c " + Qhp::qhpFileName + " 2>&1";
+        cmd=qhgLocation+ " -c " + Portable::quoteFileNameForShell(Qhp::qhpFileName) + " 2>&1";
         Debug::print(Debug::ExtCmd,0,"Executing popen(`{}`)\n",cmd);
         f=Portable::popen(cmd,"r");
         if (!f)

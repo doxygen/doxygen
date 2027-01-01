@@ -1783,7 +1783,7 @@ void FileDefImpl::acquireFileVersion()
       m_filePath!="generated" && m_filePath!="graph_legend.dox")
   {
     msg("Version of {} : ",m_filePath);
-    DString cmd = vercmd+" \""+m_filePath+"\"";
+    DString cmd = vercmd+" "+Portable::quoteFileNameForShell(m_filePath);
     Debug::print(Debug::ExtCmd,0,"Executing popen(`{}`)\n",cmd);
     FILE *f=Portable::popen(cmd,"r");
     if (!f)

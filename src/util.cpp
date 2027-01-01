@@ -4524,7 +4524,7 @@ bool readInputFile(const DString &fileName,std::string &contents,const ReadInput
   }
   else
   {
-    DString cmd=filterName+" \""+fileName+"\"";
+    DString cmd=filterName+" "+Portable::quoteFileNameForShell(fileName);
     Debug::print(Debug::ExtCmd,0,"Executing popen(`{}`)\n",cmd);
     FILE *f=Portable::popen(cmd,"r");
     if (!f)
