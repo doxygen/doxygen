@@ -250,7 +250,7 @@ add_custom_target(run_doxygen
 
 set(MANUAL_FILE doxygen_manual)
 set(ENV{MANUAL_FILE} "${MANUAL_FILE}")
-if(CMAKE_GENERATOR MATCHES "NMake Makefiles")
+if(WIN32 AND NOT CYGWIN AND NOT MINGW)
   set(CMD (set MANUAL_FILE=${MANUAL_FILE}&& make))
 else()
   set(CMD export MANUAL_FILE=${MANUAL_FILE}&& make)
