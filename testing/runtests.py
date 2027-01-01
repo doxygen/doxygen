@@ -197,6 +197,11 @@ class Tester:
                 print('XML_OUTPUT=%s/out' % self.test_out, file=f)
             else:
                 print('GENERATE_XML=NO', file=f)
+            if (self.args.sqlite3):
+                print('GENERATE_SQLITE3=YES', file=f)
+                print('SQLITE3_OUTPUT=%s/out' % self.test_out , file=f)
+            else:
+                print('GENERATE_SQLITE3=NO', file=f)
             if (self.args.rtf):
                 print('GENERATE_RTF=YES', file=f)
                 print('RTF_HYPERLINKS=YES', file=f)
@@ -332,6 +337,7 @@ class Tester:
         failed_xmlxsd=False
         failed_man=False
         failed_preprocessor=False
+        failed_sqlite3=False
         msg = ()
         # look for files to check against the reference
         if self.args.xml or self.args.xmlxsd:
@@ -382,11 +388,11 @@ class Tester:
                 index_xml = []
                 index_xml.append(glob.glob('%s/index.xml' % (xmlxsd_output)))
                 index_xml.append(glob.glob('%s/*/*/index.xml' % (xmlxsd_output)))
-                index_xml = ' '.join(list(itertools.chain.from_iterable(index_xml))).replace(self.args.outputdir +'/','').replace('\\','/')
+                index_xml = ' '.join(list(itertools.chain.from_iterable(index_xml))).replace('\\','/')
                 index_xsd = []
                 index_xsd.append(glob.glob('%s/index.xsd' % (xmlxsd_output)))
                 index_xsd.append(glob.glob('%s/*/*/index.xsd' % (xmlxsd_output)))
-                index_xsd = ' '.join(list(itertools.chain.from_iterable(index_xsd))).replace(self.args.outputdir +'/','').replace('\\','/')
+                index_xsd = ' '.join(list(itertools.chain.from_iterable(index_xsd))).replace('\\','/')
                 exe_string = '%s --noout --schema %s %s' % (self.args.xmllint,index_xsd,index_xml)
                 exe_string1 = exe_string
                 exe_string += ' %s' % (redirx)
@@ -407,11 +413,11 @@ class Tester:
                 doxyfile_xml = []
                 doxyfile_xml.append(glob.glob('%s/Doxyfile.xml' % (xmlxsd_output)))
                 doxyfile_xml.append(glob.glob('%s/*/*/Doxyfile.xml' % (xmlxsd_output)))
-                doxyfile_xml = ' '.join(list(itertools.chain.from_iterable(doxyfile_xml))).replace(self.args.outputdir +'/','').replace('\\','/')
+                doxyfile_xml = ' '.join(list(itertools.chain.from_iterable(doxyfile_xml))).replace('\\','/')
                 doxyfile_xsd = []
                 doxyfile_xsd.append(glob.glob('%s/doxyfile.xsd' % (xmlxsd_output)))
                 doxyfile_xsd.append(glob.glob('%s/*/*/doxyfile.xsd' % (xmlxsd_output)))
-                doxyfile_xsd = ' '.join(list(itertools.chain.from_iterable(doxyfile_xsd))).replace(self.args.outputdir +'/','').replace('\\','/')
+                doxyfile_xsd = ' '.join(list(itertools.chain.from_iterable(doxyfile_xsd))).replace('\\','/')
                 exe_string = '%s --noout --schema %s %s' % (self.args.xmllint,doxyfile_xsd,doxyfile_xml)
                 exe_string1 = exe_string
                 exe_string += ' %s' % (redirx)
@@ -432,7 +438,7 @@ class Tester:
                 compound_xml = []
                 compound_xml.append(glob.glob('%s/*.xml' % (xmlxsd_output)))
                 compound_xml.append(glob.glob('%s/*/*/*.xml' % (xmlxsd_output)))
-                compound_xml = ' '.join(list(itertools.chain.from_iterable(compound_xml))).replace(self.args.outputdir +'/','').replace('\\','/')
+                compound_xml = ' '.join(list(itertools.chain.from_iterable(compound_xml))).replace('\\','/')
                 compound_xml = re.sub(r' [^ ]*/index.xml','',compound_xml)
                 compound_xml = re.sub(r'[^ ]*/index.xml ','',compound_xml)
                 compound_xml = re.sub(r' [^ ]*/Doxyfile.xml','',compound_xml)
@@ -441,7 +447,7 @@ class Tester:
                 compound_xsd = []
                 compound_xsd.append(glob.glob('%s/compound.xsd' % (xmlxsd_output)))
                 compound_xsd.append(glob.glob('%s/*/*/compound.xsd' % (xmlxsd_output)))
-                compound_xsd = ' '.join(list(itertools.chain.from_iterable(compound_xsd))).replace(self.args.outputdir +'/','').replace('\\','/')
+                compound_xsd = ' '.join(list(itertools.chain.from_iterable(compound_xsd))).replace('\\','/')
                 exe_string = '%s --noout --schema %s %s' % (self.args.xmllint,compound_xsd,compound_xml)
                 exe_string1 = exe_string
                 exe_string += ' %s' % (redirx)
@@ -574,6 +580,19 @@ class Tester:
                 failed_latex=True
             elif not self.args.keep:
                 shutil.rmtree(latex_output,ignore_errors=True)
+        if (self.args.sqlite3):
+            from sqlite2jsonml import Sqlite2Jsonml
+            failed_sqlite3=False
+            s2j = Sqlite2Jsonml(self.args.inputdir, self.test_out)
+            sql_jsonml = s2j.sql2jsonml()
+            if not sql_jsonml:
+                failed_sqlite3=True
+            ref_jsonml = s2j.xml2jsonml()
+            if not ref_jsonml:
+                failed_sqlite3=True
+            (failed_sqlite3,sqlite3_msg) = self.compare_ok(sql_jsonml,ref_jsonml)
+            if failed_sqlite3:
+                msg+= (sqlite3_msg,)
 
         if self.config.get('check-preprocessor'):
             proc = subprocess.run([self.args.doxygen, '-d', 'preprocessor', self.test_out + '/Doxyfile'],
@@ -592,7 +611,7 @@ class Tester:
         if failed_warn:
             msg += (warnings,)
 
-        if failed_warn or failed_xml or failed_html or failed_qhp or failed_latex or failed_docbook or failed_rtf or failed_xmlxsd or failed_preprocessor:
+        if failed_warn or failed_xml or failed_html or failed_qhp or failed_latex or failed_docbook or failed_rtf or failed_xmlxsd or failed_preprocessor or failed_sqlite3:
             testmgr.ok(False,self.test_name,msg)
             return False
 
@@ -726,6 +745,8 @@ def main():
         action="store_true")
     parser.add_argument('--clang',help='use CLANG_ASSISTED_PARSING, works only when '
                 'doxygen has been compiled with "use_libclang"',
+        action="store_true")
+    parser.add_argument('--sqlite3',help='create sqlite3 output and check',
         action="store_true")
     parser.add_argument('--keep',help='keep result directories',
         action="store_true")

@@ -476,6 +476,17 @@ void DotClassGraph::writeXML(TextStream &t)
   }
 }
 
+void DotClassGraph::writeJsonML(TextStream &t)
+{
+  bool first=true;
+  for (const auto &[name,node] : m_usedNodes)
+  {
+    if (!first) t << ",";
+    node->writeJsonML(t,true);
+    first=false;
+  }
+}
+
 void DotClassGraph::writeDocbook(TextStream &t)
 {
   for (const auto &[name,node] : m_usedNodes)

@@ -13,39 +13,66 @@
  *
  */
 
-// own header
+#include <stdlib.h>
+#include <stdio.h>
+#include "settings.h"
+#include "message.h"
+
+
 #include "sqlite3gen.h"
+#include "doxygen.h"
+#include "xmlgen.h"
+#include "config.h"
+#include "util.h"
+#include "outputlist.h"
+#include "docparser.h"
+#include "language.h"
 
-// standard includes
-#include <sys/stat.h>
-#include <string.h>
-#include <sqlite3.h>
-
-// other includes
+#include "version.h"
+#include "dot.h"
 #include "arguments.h"
 #include "classlist.h"
-#include "conceptdef.h"
-#include "config.h"
-#include "datetime.h"
-#include "dir.h"
-#include "docnode.h"
-#include "docparser.h"
-#include "doxygen.h"
 #include "filedef.h"
-#include "fileinfo.h"
+#include "namespacedef.h"
 #include "filename.h"
 #include "groupdef.h"
-#include "memberdef.h"
 #include "membername.h"
-#include "message.h"
-#include "moduledef.h"
-#include "namespacedef.h"
-#include "outputlist.h"
+#include "memberdef.h"
 #include "pagedef.h"
-#include "util.h"
-#include "version.h"
-#include "xmldocvisitor.h"
+#include "requirement.h"
+#include "dirdef.h"
+#include "section.h"
+#include "moduledef.h"
+#include "jsonmldocvisitor.h"
+#include "dotclassgraph.h"
+#include "dotincldepgraph.h"
+#include "textstream.h"
+#include "htmlentity.h"
+#include "conceptdef.h"
+#include "fileinfo.h"
 
+#include <string.h>
+#include <map>
+#include <sqlite3.h>
+
+#define SQLITE3_SCHEMA_VERSION "0.2.0"
+
+enum PATH_TYPE {
+  PATH_TYPE_FILE=1,
+  PATH_TYPE_DIR=2
+};
+
+struct Refid {
+  int rowid;
+  DString refid;
+  bool isNew;
+};
+
+struct SqlStmt {
+  const char   *query = nullptr;
+  sqlite3_stmt *stmt = nullptr;
+  sqlite3 *db = nullptr;
+};
 
 // enable to show general debug messages
 // #define SQLITE3_DEBUG
@@ -67,6 +94,137 @@ static void sqlLog(void *dbName, const char *sql){
 }
 # endif
 
+
+// convert the documentation string into an abstract syntax tree
+static DString getJsonDoc( const Definition *def,
+    const DString &in_text,
+    const DString &fileName,
+    int lineNr)
+{
+  DString stext = in_text.stripWhiteSpace();
+  if (stext.empty()) return nullptr;
+  DString out_text;
+  auto parser { createDocParser() };
+  const MemberDef *asMd = toMemberDef(def);
+  Definition *scope = asMd ? const_cast<Definition*>(def->getOuterScope())
+                            : const_cast<Definition*>(def);
+  auto ast    { validatingParseDoc( *parser.get(),
+      fileName,
+      lineNr,
+      scope,
+      asMd,
+      stext,
+      DocOptions().setMarkdownSupport(Config_getBool(MARKDOWN_SUPPORT))
+      )};
+  auto astImpl = dynamic_cast<const DocNodeAST*>(ast.get());
+  if (astImpl)
+  {
+    JsonMLDocVisitor visitor(out_text, scope ? scope->getDefFileExtension() : DString(""));
+    std::visit(visitor,astImpl->root);
+  }
+  return out_text;
+}
+
+
+
+// convert a title string to a JsonML child list
+static DString getJsonTitle(const Definition *scope,const DString &text,
+                            const DString &fileName,int lineNr)
+{
+  if (text.empty()) return DString();
+  auto parser { createDocParser() };
+  auto ast { validatingParseTitle(*parser,fileName,lineNr,text) };
+  auto astImpl = dynamic_cast<const DocNodeAST*>(ast.get());
+  const DocTitle *title = astImpl ? std::get_if<DocTitle>(&astImpl->root) : nullptr;
+  if (!title) return DString();
+  DString out;
+  JsonMLDocVisitor visitor(out, scope ? scope->getDefFileExtension() : DString(""));
+  std::visit(visitor,astImpl->root); // closing ["title",...] also flushes trailing text
+  // keep only the children: strip the ["title", ... ] wrapper
+  const DString prefix = "[\"title\",";
+  if (out.startsWith(prefix) && out.endsWith("]")) return out.mid(prefix.length(),out.length()-prefix.length()-1);
+  return DString(); // ["title"] without children
+}
+
+static bool isFunction(const MemberDef *md)
+{
+  switch (md->memberType())
+  {
+    case MemberType::Function: // fall through
+    case MemberType::Signal:   // fall through
+    case MemberType::Friend:   // fall through
+    case MemberType::DCOP:     // fall through
+    case MemberType::Slot:
+      return true;
+      break;
+    default:
+      break;
+  }
+  return false;
+}
+
+
+static void stripQualifiers(DString &typeStr)
+{
+  bool done=false;
+  typeStr.stripPrefix("friend ");
+  while (!done)
+  {
+    if      (typeStr.stripPrefix("static "));
+    else if (typeStr.stripPrefix("constexpr "));
+    else if (typeStr.stripPrefix("consteval "));
+    else if (typeStr.stripPrefix("constinit "));
+    else if (typeStr.stripPrefix("virtual "));
+    else if (typeStr.stripPrefix("volatile "));
+    else if (typeStr=="virtual") typeStr="";
+    else done=true;
+  }
+}
+
+static DString extractNoExcept(DString &argsStr)
+{
+  DString expr;
+  size_t i = argsStr.find("noexcept(");
+  if (i!=DString::npos)
+  {
+    int  bracketCount = 1;
+    size_t p = i+9;
+    bool found = false;
+    bool insideString = false;
+    bool insideChar = false;
+    char pc = 0;
+    while (!found && p<argsStr.length())
+    {
+      char c = argsStr[p++];
+      if (insideString)
+      {
+        if (c=='"' && pc!='\\') insideString=false;
+      }
+      else if (insideChar)
+      {
+        if (c=='\'' && pc!='\\') insideChar=false;
+      }
+      else
+      {
+        switch (c)
+        {
+          case '(':  bracketCount++;      break;
+          case ')':  bracketCount--;      found = bracketCount==0; break;
+          case '"':  insideString = true; break;
+          case '\'': insideChar   = true; break;
+        }
+      }
+      pc = c;
+    }
+    expr = argsStr.mid(i+9,p-i-10);
+    argsStr = (argsStr.left(i) + argsStr.mid(p)).stripWhiteSpace();
+  }
+  return expr;
+}
+
+static int insertPath(DString name, bool local=true, bool found=true, int type=PATH_TYPE_FILE);
+
+
 const char * table_schema[][2] = {
   /* TABLES */
   { "meta",
@@ -85,10 +243,15 @@ const char * table_schema[][2] = {
       "\t-- run info\n"
       "\tgenerated_at       TEXT NOT NULL,\n"
       "\tgenerated_on       TEXT NOT NULL,\n"
+      "\tdoxygen_lang       TEXT -- ISO language code of the selected OUTPUT_LANGUAGE translator\n"
+      ");"
+  },
+  { "project",
+    "CREATE TABLE IF NOT EXISTS project (\n"
       "\t-- project info\n"
-      "\tproject_name       TEXT NOT NULL,\n"
-      "\tproject_number     TEXT,\n"
-      "\tproject_brief      TEXT\n"
+      "\tname       TEXT NOT NULL,\n"
+      "\tnumber     TEXT,\n"
+      "\tbrief      TEXT\n"
     ");"
   },
   { "includes",
@@ -110,7 +273,10 @@ const char * table_schema[][2] = {
       "\t-- inner/outer relations (file, namespace, dir, class, group, page)\n"
       "\trowid        INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n"
       "\tinner_rowid  INTEGER NOT NULL REFERENCES compounddef,\n"
-      "\touter_rowid  INTEGER NOT NULL REFERENCES compounddef\n"
+      "\touter_rowid  INTEGER NOT NULL REFERENCES compounddef,\n"
+      "\tinner_name   TEXT, -- inner* text as seen from the outer scope (alias aware)\n"
+      "\tinner_markup JSON, -- JsonML of inner_name when it has markup (innerpage title)\n"
+      "\tinline       INTEGER -- 1: inline namespace (innernamespace inline attribute)\n"
     ");"
   },
   /* TODO: Path can also share rowids with refid/compounddef/def. (It could
@@ -150,9 +316,9 @@ const char * table_schema[][2] = {
       "\trowid        INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n"
       "\tsrc_rowid    INTEGER NOT NULL REFERENCES refid, -- referrer id.\n"
       "\tdst_rowid    INTEGER NOT NULL REFERENCES refid, -- referee id.\n"
-      "\tcontext      TEXT NOT NULL, -- inline, argument, initializer\n"
+      "\tkind      TEXT NOT NULL, -- inline, argument, initializer\n"
       "\t-- Just need to know they link; ignore duplicates.\n"
-      "\tUNIQUE(src_rowid, dst_rowid, context) ON CONFLICT IGNORE\n"
+      "\tUNIQUE(src_rowid, dst_rowid, kind) ON CONFLICT IGNORE\n"
     ");\n"
   },
   { "memberdef",
@@ -160,6 +326,7 @@ const char * table_schema[][2] = {
       "\t-- All processed identifiers.\n"
       "\trowid                INTEGER PRIMARY KEY NOT NULL,\n"
       "\tname                 TEXT NOT NULL,\n"
+      "\tqualifiedname        TEXT NOT NULL,\n"
       "\tdefinition           TEXT,\n"
       "\ttype                 TEXT,\n"
       "\targsstring           TEXT,\n"
@@ -180,9 +347,10 @@ const char * table_schema[][2] = {
       "\toptional             INTEGER DEFAULT 0, -- 0:no 1:yes\n"
       "\trequired             INTEGER DEFAULT 0, -- 0:no 1:yes\n"
       "\tvolatile             INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\trefqual              TEXT,              -- lvalue/rvalue, NULL: none\n"
       "\tvirt                 INTEGER DEFAULT 0, -- 0:no 1:virtual 2:pure-virtual\n"
+      "\tstrong               INTEGER DEFAULT 0, -- 0:no 1:yes (scoped enum class)\n"
       "\tmutable              INTEGER DEFAULT 0, -- 0:no 1:yes\n"
-      "\tthread_local         INTEGER DEFAULT 0, -- 0:no 1:yes\n"
       "\tinitonly             INTEGER DEFAULT 0, -- 0:no 1:yes\n"
       "\tattribute            INTEGER DEFAULT 0, -- 0:no 1:yes\n"
       "\tproperty             INTEGER DEFAULT 0, -- 0:no 1:yes\n"
@@ -193,6 +361,14 @@ const char * table_schema[][2] = {
       "\tmaybevoid            INTEGER DEFAULT 0, -- 0:no 1:yes\n"
       "\tmaybedefault         INTEGER DEFAULT 0, -- 0:no 1:yes\n"
       "\tmaybeambiguous       INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tnodiscard            INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tconstexpr            INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tconsteval            INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tconstinit            INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tthread_local         INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tnoexcept             INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tnoexceptexpression   TEXT,\n"
+      "\texceptions           TEXT, -- linkified JsonML exception specification\n"
       "\treadable             INTEGER DEFAULT 0, -- 0:no 1:yes\n"
       "\twritable             INTEGER DEFAULT 0, -- 0:no 1:yes\n"
       "\tgettable             INTEGER DEFAULT 0, -- 0:no 1:yes\n"
@@ -209,25 +385,16 @@ const char * table_schema[][2] = {
       "\tbodystart            INTEGER DEFAULT 0, -- starting line of definition\n"
       "\tbodyend              INTEGER DEFAULT 0, -- ending line of definition\n"
       "\tbodyfile_id          INTEGER REFERENCES path, -- file of definition\n"
-      "\tfile_id              INTEGER NOT NULL REFERENCES path,  -- file where this identifier is located\n"
-      "\tline                 INTEGER NOT NULL,  -- line where this identifier is located\n"
-      "\tcolumn               INTEGER NOT NULL,  -- column where this identifier is located\n"
-      "\tdetaileddescription  TEXT,\n"
-      "\tbriefdescription     TEXT,\n"
-      "\tinbodydescription    TEXT,\n"
+      "\tdeffile_id           INTEGER REFERENCES path,  -- file where this identifier is defined\n"
+      "\tdefline              INTEGER ,  -- line where this identifier is defined\n"
+      "\tdefcolumn            INTEGER ,  -- column where this identifier is defined\n"
+      "\tdeclfile_id          INTEGER REFERENCES path,  -- file where this identifier is declared\n"
+      "\tdeclline             INTEGER ,  -- line where this identifier is declared\n"
+      "\tdeclcolumn           INTEGER ,  -- column where this identifier is declared\n"
+      "\tdetaileddescription  JSON,\n"
+      "\tbriefdescription     JSON,\n"
+      "\tinbodydescription    JSON,\n"
       "\tFOREIGN KEY (rowid) REFERENCES refid (rowid)\n"
-    ");"
-  },
-  { "member",
-    "CREATE TABLE IF NOT EXISTS member (\n"
-      "\t-- Memberdef <-> containing compound relation.\n"
-      "\t-- Similar to XML listofallmembers.\n"
-      "\trowid            INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n"
-      "\tscope_rowid      INTEGER NOT NULL REFERENCES compounddef,\n"
-      "\tmemberdef_rowid  INTEGER NOT NULL REFERENCES memberdef,\n"
-      "\tprot             INTEGER NOT NULL,\n"
-      "\tvirt             INTEGER NOT NULL,\n"
-      "\tUNIQUE(scope_rowid, memberdef_rowid)\n"
     ");"
   },
   { "reimplements",
@@ -239,26 +406,75 @@ const char * table_schema[][2] = {
       "\tUNIQUE(memberdef_rowid, reimplemented_rowid) ON CONFLICT IGNORE\n"
     ");\n"
   },
+  { "sectiondef",
+    "CREATE TABLE IF NOT EXISTS sectiondef (\n"
+      "\t-- Section definitions.\n"
+      "\trowid          INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n"
+      "\tkind           TEXT NOT NULL, -- 'public-func' ''\n"
+      "\theader         JSON, -- ??? ''\n"
+      "\tdescription    JSON  -- ??? ''\n"
+      ");"
+  },
+  { "compoundmembers",
+    "CREATE TABLE IF NOT EXISTS compoundmembers (\n"
+      "\t-- Aggregates all members of a compound.\n"
+      "\t-- Similar to XML listofallmembers.\n"
+      "\trowid            INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n"
+      "\tcompounddef_rowid      INTEGER NOT NULL REFERENCES compounddef,\n"
+      "\tmemberdef_rowid  INTEGER NOT NULL REFERENCES memberdef,\n"
+      "\tprot             INTEGER NOT NULL,\n"
+      "\tvirt             INTEGER NOT NULL,\n"
+      "\tlomorder         INTEGER, -- position in XML listofallmembers (memberNameInfoLinkedMap order)\n"
+      "\tambiguityscope   TEXT,    -- scope that resolves an ambiguous inherited member\n"
+      "\tsectiondef_rowid INTEGER REFERENCES sectiondef, -- section of this compound listing the member (NULL: listofallmembers only)\n"
+      "\tUNIQUE(compounddef_rowid, memberdef_rowid)\n"
+      ");"
+  },
   { "compounddef",
     "CREATE TABLE IF NOT EXISTS compounddef (\n"
       "\t-- Class/struct definitions.\n"
       "\trowid                INTEGER PRIMARY KEY NOT NULL,\n"
       "\tname                 TEXT NOT NULL,\n"
+      "\tseq                  INTEGER, -- generation order (rowid follows refid creation order)\n"
       "\ttitle                TEXT,\n"
+      "\ttitlemarkup          JSON, -- JsonML child list of the title\n"
       // probably won't be empty '' or unknown, but the source *could* return them...
       "\tkind                 TEXT NOT NULL, -- 'category' 'class' 'constants' 'dir' 'enum' 'example' 'exception' 'file' 'group' 'interface' 'library' 'module' 'namespace' 'package' 'page' 'protocol' 'record' 'service' 'singleton' 'struct' 'type' 'union' 'unknown' ''\n"
-      "\tprot                 INTEGER,\n"
-      "\tfile_id              INTEGER NOT NULL REFERENCES path,\n"
-      "\tline                 INTEGER NOT NULL,\n"
-      "\tcolumn               INTEGER NOT NULL,\n"
-      "\theader_id            INTEGER REFERENCES path,\n"
-      "\tfinal                INTEGER, -- 0:no 1:yes\n"
-      "\tsealed               INTEGER, -- 0:no 1:yes\n"
-      "\tabstract             INTEGER, -- 0:no 1:yes\n"
-      "\tref                  INTEGER, -- 0:no 1:yes\n"
-      "\tdetaileddescription  TEXT,\n"
-      "\tbriefdescription     TEXT,\n"
+      "\tlanguage             TEXT,\n"
+      "\tprot                 INTEGER DEFAULT 0, -- 0:public 1:protected 2:private 3:package\n"
+      "\tfinal                INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tsealed               INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tabstract             INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tref                  INTEGER DEFAULT 0, -- 0:no 1:yes\n"
+      "\tinline               INTEGER DEFAULT 0, -- 1: inline namespace\n"
+      "\tdeffile_id           INTEGER NOT NULL REFERENCES path,\n"
+      "\tdefline              INTEGER NOT NULL,\n"
+      "\tdefcolumn            INTEGER NOT NULL,\n"
+      "\theaderfile_id        INTEGER REFERENCES path,\n"
+      "\tinclude_name         TEXT, -- class include name)\n"
+      "\tinclude_local        INTEGER, -- 0:<> 1:\"\" for include_name\n"
+      "\tbodystart            INTEGER,\n"
+      "\tbodyend              INTEGER,\n"
+      "\tbodyfile_id          INTEGER REFERENCES path,\n"
+      "\tdetaileddescription  JSON,\n"
+      "\tbriefdescription     JSON,\n"
+      "\ttableofcontents      JSON, -- JsonML <tableofcontents> of a page\n"
+      "\tinitializer          JSON, -- concept definition, linkified JsonML child list\n"
+      "\tconceptparts         JSON, -- JsonML <conceptparts> of a concept\n"
+      "\trequirementslist     JSON, -- JsonML <requirementslist> of the requirements page\n"
+      "\tinheritancegraph     JSON, -- JsonML generated by DotClassGraph::writeJsonML\n"
+      "\tcollaborationgraph   JSON, -- JsonML node list\n"
+      "\tincdepgraph          JSON, -- JsonML generated by DotInclDepGraph::writeJsonML\n"
+      "\tinvincdepgraph       JSON, -- JsonML node list\n"
       "\tFOREIGN KEY (rowid) REFERENCES refid (rowid)\n"
+    ");"
+  },
+  { "compoundindex",
+    "CREATE TABLE IF NOT EXISTS compoundindex (\n"
+      "\t-- One row per compound written to index.xml\n"
+      "\t-- inline namespaces repeat a compound\n"
+      "\trowid              INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n"
+      "\tcompounddef_rowid  INTEGER NOT NULL REFERENCES compounddef\n"
     ");"
   },
   { "compoundref",
@@ -269,7 +485,13 @@ const char * table_schema[][2] = {
       "\tderived_rowid  INTEGER NOT NULL REFERENCES compounddef,\n"
       "\tprot           INTEGER NOT NULL,\n"
       "\tvirt           INTEGER NOT NULL,\n"
-      "\tUNIQUE(base_rowid, derived_rowid)\n"
+      "\tbase_name      TEXT, -- base text as written in basecompoundref, with template args\n"
+      "\tbase_linkable  INTEGER, -- 1: basecompoundref carries a refid\n"
+      "\tbase_order     INTEGER, -- position in the derived class base list\n"
+      "\tderived_name   TEXT, -- derived display name (derivedcompoundref text)\n"
+      "\tderived_order  INTEGER, -- position in the base class sub-class list\n"
+      "\tderived_dup    INTEGER NOT NULL DEFAULT 0, -- repeat count of the same refid in the sub-class list\n"
+      "\tUNIQUE(base_rowid, derived_rowid, derived_dup)\n"
     ");"
   },
   { "param",
@@ -296,8 +518,28 @@ const char * table_schema[][2] = {
       "\tparam_id     INTEGER NOT NULL REFERENCES param\n"
     ");"
   },
+  { "templateparam",
+    "CREATE TABLE IF NOT EXISTS templateparam (\n"
+      "\t-- Template parameter lists ordered by rowid.\n"
+      "\trowid        INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n"
+      "\towner_rowid  INTEGER NOT NULL REFERENCES refid, -- compounddef or memberdef\n"
+      "\tparam_id     INTEGER REFERENCES param -- NULL: empty template<> list\n"
+    ");"
+  },
+  { "requirementref",
+    "CREATE TABLE IF NOT EXISTS requirementref (\n"
+      "\t-- Requirement references of a compound or member\n"
+      "\trowid              INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n"
+      "\towner_rowid        INTEGER NOT NULL REFERENCES refid, -- compounddef or memberdef\n"
+      "\ttype               TEXT NOT NULL, -- 'satisfies', 'verifies'\n"
+      "\trequirement_refid  TEXT NOT NULL, -- id of the requirement compound\n"
+      "\ttitle              TEXT\n"
+    ");"
+  },
 };
-  const char * view_schema[][2] = {
+
+
+const char * view_schema[][2] = {
   /* VIEWS *
   We'll set these up AFTER we build the database, so that they can be indexed,
   but so we don't have to pay a performance penalty for inserts as we build.
@@ -319,8 +561,8 @@ const char * table_schema[][2] = {
       distance-driven lookup/search, but I'm avoiding these for now as it
       takes some effort to enable them.
     */
-    "def",
-    "CREATE VIEW IF NOT EXISTS def (\n"
+    "def_view",
+    "CREATE VIEW IF NOT EXISTS def_view (\n"
       "\t-- Combined summary of all -def types for easier joins.\n"
       "\trowid,\n"
       "\trefid,\n"
@@ -351,8 +593,23 @@ const char * table_schema[][2] = {
     "JOIN compounddef ON refid.rowid=compounddef.rowid;"
   },
   {
-    "local_file",
-    "CREATE VIEW IF NOT EXISTS local_file (\n"
+    "memberdef_param_view",
+    "CREATE VIEW IF NOT EXISTS memberdef_param_view (\n"
+      "\t-- Crossrefs from member params.\n"
+      "\trowid,\n"
+      "\ttype,\n"
+      "\tdeclname\n"
+      ")\n"
+      "as SELECT \n"
+      "\tmemberdef_param.memberdef_id,\n"
+      "\tparam.type,\n"
+      "\tparam.declname\n"
+      "FROM memberdef_param\n"
+      "JOIN param ON param.rowid=memberdef_param.param_id;\n"
+  },
+  {
+    "local_file_view",
+    "CREATE VIEW IF NOT EXISTS local_file_view (\n"
       "\t-- File paths found within the project.\n"
       "\trowid,\n"
       "\tfound,\n"
@@ -365,8 +622,8 @@ const char * table_schema[][2] = {
     "FROM path WHERE path.type=1 AND path.local=1 AND path.found=1;\n"
   },
   {
-    "external_file",
-    "CREATE VIEW IF NOT EXISTS external_file (\n"
+    "external_file_view",
+    "CREATE VIEW IF NOT EXISTS external_file_view (\n"
       "\t-- File paths outside the project (found or not).\n"
       "\trowid,\n"
       "\tfound,\n"
@@ -379,8 +636,8 @@ const char * table_schema[][2] = {
     "FROM path WHERE path.type=1 AND path.local=0;\n"
   },
   {
-    "inline_xrefs",
-    "CREATE VIEW IF NOT EXISTS inline_xrefs (\n"
+    "inline_xrefs_view",
+    "CREATE VIEW IF NOT EXISTS inline_xrefs_view (\n"
       "\t-- Crossrefs from inline member source.\n"
       "\trowid,\n"
       "\tsrc_rowid,\n"
@@ -390,11 +647,11 @@ const char * table_schema[][2] = {
       "\txrefs.rowid,\n"
       "\txrefs.src_rowid,\n"
       "\txrefs.dst_rowid\n"
-    "FROM xrefs WHERE xrefs.context='inline';\n"
+    "FROM xrefs WHERE xrefs.kind='inline';\n"
   },
   {
-    "argument_xrefs",
-    "CREATE VIEW IF NOT EXISTS argument_xrefs (\n"
+    "argument_xrefs_view",
+    "CREATE VIEW IF NOT EXISTS argument_xrefs_view (\n"
       "\t-- Crossrefs from member def/decl arguments\n"
       "\trowid,\n"
       "\tsrc_rowid,\n"
@@ -404,11 +661,11 @@ const char * table_schema[][2] = {
       "\txrefs.rowid,\n"
       "\txrefs.src_rowid,\n"
       "\txrefs.dst_rowid\n"
-    "FROM xrefs WHERE xrefs.context='argument';\n"
+    "FROM xrefs WHERE xrefs.kind='argument';\n"
   },
   {
-    "initializer_xrefs",
-    "CREATE VIEW IF NOT EXISTS initializer_xrefs (\n"
+    "initializer_xrefs_view",
+    "CREATE VIEW IF NOT EXISTS initializer_xrefs_view (\n"
       "\t-- Crossrefs from member initializers\n"
       "\trowid,\n"
       "\tsrc_rowid,\n"
@@ -418,22 +675,22 @@ const char * table_schema[][2] = {
       "\txrefs.rowid,\n"
       "\txrefs.src_rowid,\n"
       "\txrefs.dst_rowid\n"
-    "FROM xrefs WHERE xrefs.context='initializer';\n"
+    "FROM xrefs WHERE xrefs.kind='initializer';\n"
   },
   {
-    "inner_outer",
-    "CREATE VIEW IF NOT EXISTS inner_outer\n"
+    "inner_outer_view",
+    "CREATE VIEW IF NOT EXISTS inner_outer_view\n"
     "\t-- Joins 'contains' relations to simplify inner/outer 'rel' queries.\n"
     "as SELECT \n"
       "\tinner.*,\n"
       "\touter.*\n"
-    "FROM def as inner\n"
+    "FROM def_view as inner\n"
       "\tJOIN contains ON inner.rowid=contains.inner_rowid\n"
-      "\tJOIN def AS outer ON outer.rowid=contains.outer_rowid;\n"
+      "\tJOIN def_view AS outer ON outer.rowid=contains.outer_rowid;\n"
   },
   {
-    "rel",
-    "CREATE VIEW IF NOT EXISTS rel (\n"
+    "rel_view",
+    "CREATE VIEW IF NOT EXISTS rel_view (\n"
       "\t-- Boolean indicator of relations available for a given entity.\n"
       "\t-- Join to (compound-|member-)def to find fetch-worthy relations.\n"
       "\trowid,\n"
@@ -465,61 +722,60 @@ const char * table_schema[][2] = {
       "\tinitializer_links_out\n"
     ")\n"
     "as SELECT \n"
-      "\tdef.rowid,\n"
-      "\tEXISTS (SELECT rowid FROM reimplements WHERE reimplemented_rowid=def.rowid),\n"
-      "\tEXISTS (SELECT rowid FROM reimplements WHERE memberdef_rowid=def.rowid),\n"
+      "\tdef_view.rowid,\n"
+      "\tEXISTS (SELECT rowid FROM reimplements WHERE reimplemented_rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT rowid FROM reimplements WHERE memberdef_rowid=def_view.rowid),\n"
       "\t-- rowid/kind for inner, [rowid:1/kind:1] for outer\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE [rowid:1]=def.rowid),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE rowid=def.rowid),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE [rowid:1]=def.rowid AND kind='page'),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE rowid=def.rowid AND [kind:1]='page'),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE [rowid:1]=def.rowid AND kind='dir'),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE rowid=def.rowid AND [kind:1]='dir'),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE [rowid:1]=def.rowid AND kind='file'),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE rowid=def.rowid AND [kind:1]='file'),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE [rowid:1]=def.rowid AND kind in (\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE [rowid:1]=def_view.rowid),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE [rowid:1]=def_view.rowid AND kind='page'),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE rowid=def_view.rowid AND [kind:1]='page'),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE [rowid:1]=def_view.rowid AND kind='dir'),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE rowid=def_view.rowid AND [kind:1]='dir'),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE [rowid:1]=def_view.rowid AND kind='file'),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE rowid=def_view.rowid AND [kind:1]='file'),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE [rowid:1]=def_view.rowid AND kind in (\n"
         "'category','class','enum','exception','interface','module','protocol',\n"
         "'record','service','singleton','struct','type','union'\n"
       ")),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE rowid=def.rowid AND [kind:1] in (\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE rowid=def_view.rowid AND [kind:1] in (\n"
         "'category','class','enum','exception','interface','module','protocol',\n"
         "'record','service','singleton','struct','type','union'\n"
       ")),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE [rowid:1]=def.rowid AND kind='namespace'),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE rowid=def.rowid AND [kind:1]='namespace'),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE [rowid:1]=def.rowid AND kind='group'),\n"
-      "\tEXISTS (SELECT * FROM inner_outer WHERE rowid=def.rowid AND [kind:1]='group'),\n"
-      "\tEXISTS (SELECT rowid FROM member WHERE scope_rowid=def.rowid),\n"
-      "\tEXISTS (SELECT rowid FROM member WHERE memberdef_rowid=def.rowid),\n"
-      "\tEXISTS (SELECT rowid FROM compoundref WHERE base_rowid=def.rowid),\n"
-      "\tEXISTS (SELECT rowid FROM compoundref WHERE derived_rowid=def.rowid),\n"
-      "\tEXISTS (SELECT rowid FROM inline_xrefs WHERE dst_rowid=def.rowid),\n"
-      "\tEXISTS (SELECT rowid FROM inline_xrefs WHERE src_rowid=def.rowid),\n"
-      "\tEXISTS (SELECT rowid FROM argument_xrefs WHERE dst_rowid=def.rowid),\n"
-      "\tEXISTS (SELECT rowid FROM argument_xrefs WHERE src_rowid=def.rowid),\n"
-      "\tEXISTS (SELECT rowid FROM initializer_xrefs WHERE dst_rowid=def.rowid),\n"
-      "\tEXISTS (SELECT rowid FROM initializer_xrefs WHERE src_rowid=def.rowid)\n"
-    "FROM def ORDER BY def.rowid;"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE [rowid:1]=def_view.rowid AND kind='namespace'),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE rowid=def_view.rowid AND [kind:1]='namespace'),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE [rowid:1]=def_view.rowid AND kind='group'),\n"
+      "\tEXISTS (SELECT * FROM inner_outer_view WHERE rowid=def_view.rowid AND [kind:1]='group'),\n"
+      "\tEXISTS (SELECT rowid FROM compoundmembers WHERE compounddef_rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT rowid FROM compoundmembers WHERE memberdef_rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT rowid FROM compoundref WHERE base_rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT rowid FROM compoundref WHERE derived_rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT rowid FROM inline_xrefs_view WHERE dst_rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT rowid FROM inline_xrefs_view WHERE src_rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT rowid FROM argument_xrefs_view WHERE dst_rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT rowid FROM argument_xrefs_view WHERE src_rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT rowid FROM initializer_xrefs_view WHERE dst_rowid=def_view.rowid),\n"
+      "\tEXISTS (SELECT rowid FROM initializer_xrefs_view WHERE src_rowid=def_view.rowid)\n"
+    "FROM def_view ORDER BY def_view.rowid;"
   }
 };
 
-//////////////////////////////////////////////////////
-struct SqlStmt {
-  const char   *query = nullptr;
-  sqlite3_stmt *stmt = nullptr;
-  sqlite3 *db = nullptr;
-};
-//////////////////////////////////////////////////////
-/* If you add a new statement below, make sure to add it to
-   prepareStatements(). If sqlite3 is segfaulting (especially in
-   sqlite3_clear_bindings()), using an un-prepared statement may
-   be the cause. */
+
+/// If you add a new statement below, make sure to add it to prepareStatements
 SqlStmt meta_insert = {
   "INSERT INTO meta "
-    "( doxygen_version, schema_version, generated_at, generated_on, project_name, project_number, project_brief )"
+    "( doxygen_version, schema_version, generated_at, generated_on, doxygen_lang )"
   "VALUES "
-    "(:doxygen_version,:schema_version,:generated_at,:generated_on,:project_name,:project_number,:project_brief )"
+    "(:doxygen_version,:schema_version,:generated_at,:generated_on,:doxygen_lang )"
   ,nullptr
+};
+//////////////////////////////////////////////////////
+SqlStmt project_insert = {
+  "INSERT INTO project "
+    "( name, number, brief )"
+    "VALUES "
+    "(:name,:number,:brief )"
+    ,nullptr
 };
 //////////////////////////////////////////////////////
 SqlStmt incl_insert = {
@@ -537,9 +793,9 @@ SqlStmt incl_select = {
 //////////////////////////////////////////////////////
 SqlStmt contains_insert={
   "INSERT INTO contains "
-    "( inner_rowid, outer_rowid )"
+    "( inner_rowid, outer_rowid, inner_name, inner_markup, inline )"
   "VALUES "
-    "(:inner_rowid,:outer_rowid )"
+    "(:inner_rowid,:outer_rowid,:inner_name,:inner_markup,:inline )"
   ,nullptr
 };
 //////////////////////////////////////////////////////
@@ -567,13 +823,21 @@ SqlStmt refid_insert = {
   ,nullptr
 };
 //////////////////////////////////////////////////////
+SqlStmt xrefs_select= {
+  "SELECT rowid FROM xrefs WHERE "
+    "( src_rowid=:src_rowid) AND "
+    "( dst_rowid=:dst_rowid) AND "
+    "( kind=:kind)"
+    ,nullptr
+};
 SqlStmt xrefs_insert= {
   "INSERT INTO xrefs "
-    "( src_rowid, dst_rowid, context )"
+    "( src_rowid, dst_rowid, kind )"
   "VALUES "
-    "(:src_rowid,:dst_rowid,:context )"
+    "(:src_rowid,:dst_rowid,:kind )"
   ,nullptr
-};//////////////////////////////////////////////////////
+};
+//////////////////////////////////////////////////////
 SqlStmt reimplements_insert= {
   "INSERT INTO reimplements "
     "( memberdef_rowid, reimplemented_rowid )"
@@ -582,16 +846,8 @@ SqlStmt reimplements_insert= {
   ,nullptr
 };
 //////////////////////////////////////////////////////
-SqlStmt memberdef_exists={
+SqlStmt memberdef_select={
   "SELECT EXISTS (SELECT * FROM memberdef WHERE rowid = :rowid)"
-  ,nullptr
-};
-
-SqlStmt memberdef_incomplete={
-  "SELECT EXISTS ("
-    "SELECT * FROM memberdef WHERE "
-    "rowid = :rowid AND inline != 2 AND inline != :new_inline"
-  ")"
   ,nullptr
 };
 
@@ -600,6 +856,7 @@ SqlStmt memberdef_insert={
   "("
     "rowid,"
     "name,"
+    "qualifiedname,"
     "definition,"
     "type,"
     "argsstring,"
@@ -620,9 +877,10 @@ SqlStmt memberdef_insert={
     "optional,"
     "required,"
     "volatile,"
+    "refqual,"
     "virt,"
+    "strong,"
     "mutable,"
-    "thread_local,"
     "initonly,"
     "attribute,"
     "property,"
@@ -633,6 +891,14 @@ SqlStmt memberdef_insert={
     "maybevoid,"
     "maybedefault,"
     "maybeambiguous,"
+    "nodiscard,"
+    "constexpr,"
+    "consteval,"
+    "constinit,"
+    "thread_local,"
+    "noexcept,"
+    "noexceptexpression,"
+    "exceptions,"
     "readable,"
     "writable,"
     "gettable,"
@@ -649,9 +915,12 @@ SqlStmt memberdef_insert={
     "bodystart,"
     "bodyend,"
     "bodyfile_id,"
-    "file_id,"
-    "line,"
-    "column,"
+    "deffile_id,"
+    "defline,"
+    "defcolumn,"
+    "declfile_id,"
+    "declline,"
+    "declcolumn,"
     "detaileddescription,"
     "briefdescription,"
     "inbodydescription"
@@ -660,6 +929,7 @@ SqlStmt memberdef_insert={
   "("
     ":rowid,"
     ":name,"
+    ":qualifiedname,"
     ":definition,"
     ":type,"
     ":argsstring,"
@@ -680,9 +950,10 @@ SqlStmt memberdef_insert={
     ":optional,"
     ":required,"
     ":volatile,"
+    ":refqual,"
     ":virt,"
+    ":strong,"
     ":mutable,"
-    ":thread_local,"
     ":initonly,"
     ":attribute,"
     ":property,"
@@ -693,6 +964,14 @@ SqlStmt memberdef_insert={
     ":maybevoid,"
     ":maybedefault,"
     ":maybeambiguous,"
+    ":nodiscard,"
+    ":constexpr,"
+    ":consteval,"
+    ":constinit,"
+    ":thread_local,"
+    ":noexcept,"
+    ":noexceptexpression,"
+    ":exceptions,"
     ":readable,"
     ":writable,"
     ":gettable,"
@@ -709,53 +988,63 @@ SqlStmt memberdef_insert={
     ":bodystart,"
     ":bodyend,"
     ":bodyfile_id,"
-    ":file_id,"
-    ":line,"
-    ":column,"
+    ":deffile_id,"
+    ":defline,"
+    ":defcolumn,"
+    ":declfile_id,"
+    ":declline,"
+    ":declcolumn,"
     ":detaileddescription,"
     ":briefdescription,"
     ":inbodydescription"
   ")"
   ,nullptr
 };
-/*
-We have a slightly different need than the XML here. The XML can have two
-memberdef nodes with the same refid to document the declaration and the
-definition. This doesn't play very nice with a referential model. It isn't a
-big issue if only one is documented, but in case both are, we'll fall back on
-this kludge to combine them in a single row...
-*/
-SqlStmt memberdef_update_decl={
+SqlStmt memberdef_update={
   "UPDATE memberdef SET "
     "inline = :inline,"
-    "file_id = :file_id,"
-    "line = :line,"
-    "column = :column,"
-    "detaileddescription = 'Declaration: ' || :detaileddescription || 'Definition: ' || detaileddescription,"
-    "briefdescription = 'Declaration: ' || :briefdescription || 'Definition: ' || briefdescription,"
-    "inbodydescription = 'Declaration: ' || :inbodydescription || 'Definition: ' || inbodydescription "
-  "WHERE rowid = :rowid"
-  ,nullptr
-};
-SqlStmt memberdef_update_def={
-  "UPDATE memberdef SET "
-    "inline = :inline,"
+    "deffile_id = :deffile_id,"
+    "defline = :defline,"
+    "defcolumn = :defcolumn,"
+    "declfile_id = :declfile_id,"
+    "declline = :declline,"
+    "declcolumn = :declcolumn,"
     "bodystart = :bodystart,"
     "bodyend = :bodyend,"
     "bodyfile_id = :bodyfile_id,"
-    "detaileddescription = 'Declaration: ' || detaileddescription || 'Definition: ' || :detaileddescription,"
-    "briefdescription = 'Declaration: ' || briefdescription || 'Definition: ' || :briefdescription,"
-    "inbodydescription = 'Declaration: ' || inbodydescription || 'Definition: ' || :inbodydescription "
+    "detaileddescription = :detaileddescription,"
+    "briefdescription = :briefdescription,"
+    "inbodydescription = :inbodydescription"
   "WHERE rowid = :rowid"
   ,nullptr
 };
 //////////////////////////////////////////////////////
-SqlStmt member_insert={
-  "INSERT INTO member "
-    "( scope_rowid, memberdef_rowid, prot, virt ) "
-  "VALUES "
-    "(:scope_rowid,:memberdef_rowid,:prot,:virt )"
-  ,nullptr
+SqlStmt compoundmembers_select={
+  "SELECT rowid FROM compoundmembers WHERE "
+    "( compounddef_rowid=:compounddef_rowid ) AND "
+  "( memberdef_rowid=:memberdef_rowid )"
+    ,nullptr
+};
+SqlStmt compoundmembers_insert={
+  "INSERT INTO compoundmembers "
+    "( compounddef_rowid, memberdef_rowid, prot, virt, sectiondef_rowid ) "
+    "VALUES "
+    "(:compounddef_rowid,:memberdef_rowid,:prot,:virt,:sectiondef_rowid )"
+    ,nullptr
+};
+// attach an existing member row to a section of the compound
+SqlStmt compoundmembers_section={
+  "UPDATE compoundmembers SET sectiondef_rowid=:sectiondef_rowid "
+  "WHERE compounddef_rowid=:compounddef_rowid AND memberdef_rowid=:memberdef_rowid AND sectiondef_rowid IS NULL"
+    ,nullptr
+};
+// assign the next listofallmembers position within the compound
+SqlStmt compoundmembers_order={
+  "UPDATE compoundmembers SET lomorder="
+    "(SELECT COALESCE(MAX(lomorder),0)+1 FROM compoundmembers WHERE compounddef_rowid=:compounddef_rowid), "
+    "ambiguityscope=:ambiguityscope "
+  "WHERE compounddef_rowid=:compounddef_rowid AND memberdef_rowid=:memberdef_rowid AND lomorder IS NULL"
+    ,nullptr
 };
 //////////////////////////////////////////////////////
 SqlStmt compounddef_insert={
@@ -763,52 +1052,125 @@ SqlStmt compounddef_insert={
   "("
     "rowid,"
     "name,"
+    "seq,"
     "title,"
+    "titlemarkup,"
     "kind,"
+    "language,"
     "prot,"
-    "file_id,"
-    "line,"
-    "column,"
-    "header_id,"
     "final,"
     "sealed,"
     "abstract,"
     "ref,"
+    "inline,"
+    "deffile_id,"
+    "defline,"
+    "defcolumn,"
+    "headerfile_id,"
+    "include_name,"
+    "include_local,"
+    "bodystart,"
+    "bodyend,"
+    "bodyfile_id,"
     "briefdescription,"
-    "detaileddescription"
+    "detaileddescription,"
+    "tableofcontents,"
+    "initializer,"
+    "conceptparts,"
+    "requirementslist"
   ")"
   "VALUES "
   "("
     ":rowid,"
     ":name,"
+    "(SELECT COALESCE(MAX(seq),0)+1 FROM compounddef)," // insertion order, matches index.xml
     ":title,"
+    ":titlemarkup,"
     ":kind,"
+    ":language,"
     ":prot,"
-    ":file_id,"
-    ":line,"
-    ":column,"
-    ":header_id,"
     ":final,"
     ":sealed,"
     ":abstract,"
     ":ref,"
+    ":inline,"
+    ":deffile_id,"
+    ":defline,"
+    ":defcolumn,"
+    ":headerfile_id,"
+    ":include_name,"
+    ":include_local,"
+    ":bodystart,"
+    ":bodyend,"
+    ":bodyfile_id,"
     ":briefdescription,"
-    ":detaileddescription"
+    ":detaileddescription,"
+    ":tableofcontents,"
+    ":initializer,"
+    ":conceptparts,"
+    ":requirementslist"
   ")"
   ,nullptr
 };
-SqlStmt compounddef_exists={
+SqlStmt compounddef_select={
   "SELECT EXISTS ("
     "SELECT * FROM compounddef WHERE rowid = :rowid"
   ")"
   ,nullptr
 };
 //////////////////////////////////////////////////////
+SqlStmt sectiondef_insert={
+  "INSERT INTO sectiondef "
+    "("
+    "kind,"
+    "header,"
+    "description"
+    ")"
+    "VALUES "
+    "("
+    ":kind,"
+    ":header,"
+    ":description"
+    ")"
+    ,nullptr
+};
+SqlStmt sectiondef_exists={
+  "SELECT EXISTS ("
+    "SELECT * FROM sectiondef WHERE rowid = :rowid"
+    ")"
+    ,nullptr
+};
+//////////////////////////////////////////////////////
 SqlStmt compoundref_insert={
   "INSERT INTO compoundref "
-    "( base_rowid, derived_rowid, prot, virt ) "
+    "( base_rowid, derived_rowid, prot, virt, base_name, base_linkable, base_order, derived_name, derived_order, derived_dup ) "
   "VALUES "
-    "(:base_rowid,:derived_rowid,:prot,:virt )"
+    "(:base_rowid,:derived_rowid,:prot,:virt,:base_name,:base_linkable,:base_order,:derived_name,:derived_order,COALESCE(:derived_dup,0) ) "
+  // the relation is seen from both classes; merge the side-specific columns
+  "ON CONFLICT(base_rowid, derived_rowid, derived_dup) DO UPDATE SET "
+    "base_name=COALESCE(excluded.base_name,base_name),"
+    "base_linkable=COALESCE(excluded.base_linkable,base_linkable),"
+    "base_order=COALESCE(excluded.base_order,base_order),"
+    "derived_name=COALESCE(excluded.derived_name,derived_name),"
+    "derived_order=COALESCE(excluded.derived_order,derived_order)"
+  ,nullptr
+};
+// record a compound generation in index order
+SqlStmt compoundindex_insert={
+  "INSERT INTO compoundindex ( compounddef_rowid ) VALUES ( :compounddef_rowid )"
+  ,nullptr
+};
+// a repeated generation rewrites the name
+SqlStmt compounddef_rename={
+  "UPDATE compounddef SET name=:name WHERE rowid=:rowid"
+  ,nullptr
+};
+// store the JsonML graphs of a compound
+SqlStmt compounddef_graphs={
+  "UPDATE compounddef SET "
+    "inheritancegraph=:inheritancegraph, collaborationgraph=:collaborationgraph, "
+    "incdepgraph=:incdepgraph, invincdepgraph=:invincdepgraph "
+  "WHERE rowid=:rowid"
   ,nullptr
 };
 //////////////////////////////////////////////////////
@@ -820,7 +1182,7 @@ SqlStmt param_select = {
     "(defname IS NULL OR defname=:defname) AND "
     "(array IS NULL OR array=:array) AND "
     "(defval IS NULL OR defval=:defval) AND "
-    "typeconstraint IS :typeconstraint AND "
+    "(typeconstraint IS NULL OR typeconstraint=:typeconstraint) AND "
     "(briefdescription IS NULL OR briefdescription=:briefdescription)"
   ,nullptr
 };
@@ -839,8 +1201,33 @@ SqlStmt memberdef_param_insert={
     "(:memberdef_id,:param_id)"
   ,nullptr
 };
+//////////////////////////////////////////////////////
+SqlStmt requirementref_insert={
+  "INSERT INTO requirementref "
+    "( owner_rowid, type, requirement_refid, title)"
+  "VALUES "
+    "(:owner_rowid,:type,:requirement_refid,:title)"
+  ,nullptr
+};
+//////////////////////////////////////////////////////
+SqlStmt templateparam_insert={
+  "INSERT INTO templateparam "
+    "( owner_rowid, param_id)"
+  "VALUES "
+    "(:owner_rowid,:param_id)"
+  ,nullptr
+};
+//////////////////////////////////////////////////////
+SqlStmt memberdef_param_view_select={
+  "SELECT * FROM memberdef_param_view WHERE rowid = :rowid"
+    ,nullptr
+};
 
-class TextGeneratorSqlite3Impl final : public TextGeneratorIntf
+
+///////////////////
+/// Text Generators
+///////////////////
+class TextGeneratorSqlite3Impl : public TextGeneratorIntf
 {
   public:
     TextGeneratorSqlite3Impl(StringVector &l) : m_list(l) { }
@@ -864,188 +1251,644 @@ class TextGeneratorSqlite3Impl final : public TextGeneratorIntf
       m_list.push_back(rs);
     }
   private:
-    StringVector &m_list;
-    // the list is filled by linkifyText and consumed by the caller
+    StringVector &m_list; //< filled by linkifyText and consumed by the caller
+};
+
+static std::string jsonEscape(std::string_view s)
+{
+  std::string r;
+  r.reserve(s.size());
+  for (char c : s)
+  {
+    switch (c)
+    {
+      case '"':  r+="\\\""; break;
+      case '\\': r+="\\\\"; break;
+      case '\n': r+="\\n";  break;
+      case '\r': r+="\\r";  break;
+      case '\t': r+="\\t";  break;
+      default:
+        if (static_cast<unsigned char>(c)<0x20)
+        {
+          char buf[8];
+          snprintf(buf,sizeof(buf),"\\u%04x",static_cast<unsigned char>(c));
+          r+=buf;
+        }
+        else
+        {
+          r+=c;
+        }
+        break;
+    }
+  }
+  return r;
+}
+
+/// Implements TextGeneratorIntf producing a JsonML child list
+class TextGeneratorJsonImpl : public TextGeneratorIntf
+{
+  public:
+    TextGeneratorJsonImpl(std::string &out, StringVector *links) : m_out(out), m_links(links) {}
+    void writeString(std::string_view s,bool /*keepSpaces*/) const override
+    {
+      if (s.empty()) return;
+      if (m_inString)
+      {
+        m_out.pop_back();
+      }
+      else
+      {
+        separator();
+        m_out+='"';
+      }
+      m_out+=jsonEscape(s);
+      m_out+='"';
+      m_inString=true;
+    }
+    void writeBreak(int) const override {}
+    void writeLink(const DString &extRef,const DString &file,
+                   const DString &anchor,std::string_view text
+                  ) const override
+    {
+      std::string refid = file.str();
+      if (!anchor.empty()) refid+="_1"+anchor.str();
+      separator();
+      m_out+="[\"ref\",{\"refid\":\""+jsonEscape(refid)+"\",\"kindref\":\"";
+      m_out+=anchor.empty() ? "compound" : "member";
+      m_out+="\"";
+      if (!extRef.empty()) m_out+=",\"external\":\""+jsonEscape(extRef.str())+"\"";
+      m_out+="},\""+jsonEscape(text)+"\"]";
+      m_inString=false;
+      if (m_links) m_links->push_back(refid);
+    }
+  private:
+    void separator() const { if (!m_out.empty()) m_out+=','; }
+    std::string &m_out;
+    StringVector *m_links;
+    mutable bool m_inString=false;
 };
 
 
-static bool bindTextParameter(SqlStmt &s,const char *name,const DString &value)
+////////////////////
+/// Helper functions
+////////////////////
+
+static DString linkifyJson(const Definition *scope,const FileDef *fileScope,
+                            const Definition *self,const DString &text,
+                            StringVector *links=nullptr,const ArgumentList *tal=nullptr)
+{
+  std::string out;
+  if (!text.empty())
+  {
+    LinkifyTextOptions options;
+    options.setScope(scope).setFileScope(fileScope).setSelf(self);
+    if (tal) options.addTemplateArgumentList(tal); // template parameter names are not linked
+    linkifyText(TextGeneratorJsonImpl(out,links),text,options);
+  }
+  return DString(out);
+}
+
+
+static DString jsonTextFragment(const DString &text)
+{
+  if (text.empty()) return DString();
+  return DString("\""+jsonEscape(text.str())+"\"");
+}
+
+
+//////////////////////////
+/// SQL Parameter Binders
+//////////////////////////
+static bool bindTextParameter(SqlStmt &s,const char *name,const DString &value,bool _static=false)
 {
   int idx = sqlite3_bind_parameter_index(s.stmt, name);
-  if (idx==0) {
+  if (idx==0)
+  {
     err("sqlite3_bind_parameter_index({})[{}] failed: {}\n", name, s.query, sqlite3_errmsg(s.db));
     return false;
   }
-  int rv = sqlite3_bind_text(s.stmt, idx, value.data(), -1, SQLITE_TRANSIENT);
-  if (rv!=SQLITE_OK) {
+  int rc = sqlite3_bind_text(s.stmt, idx, value.data(), -1, _static==true?SQLITE_STATIC:SQLITE_TRANSIENT);
+  if (rc!=SQLITE_OK)
+  {
     err("sqlite3_bind_text({})[{}] failed: {}\n", name, s.query, sqlite3_errmsg(s.db));
     return false;
   }
   return true;
 }
 
+static bool bindIntParameter(SqlStmt &s,const char *name,int value);
+
+static bool bindIntParameter(SqlStmt &s,const char *name,size_t value);
+
 static bool bindIntParameter(SqlStmt &s,const char *name,int value)
 {
   int idx = sqlite3_bind_parameter_index(s.stmt, name);
-  if (idx==0) {
+  if (idx==0)
+  {
     err("sqlite3_bind_parameter_index({})[{}] failed to find column: {}\n", name, s.query, sqlite3_errmsg(s.db));
     return false;
   }
-  int rv = sqlite3_bind_int(s.stmt, idx, value);
-  if (rv!=SQLITE_OK) {
+  int rc = sqlite3_bind_int(s.stmt, idx, value);
+  if (rc!=SQLITE_OK)
+  {
     err("sqlite3_bind_int({})[{}] failed: {}\n", name, s.query, sqlite3_errmsg(s.db));
     return false;
   }
   return true;
 }
 
+
+static bool bindDocParameter(SqlStmt &s, const char *name, const Definition *def,
+                             const DString &fileName, int lineNr, const DString &value)
+{
+  int idx = sqlite3_bind_parameter_index(s.stmt, name);
+  if (idx==0)
+  {
+    err("sqlite3_bind_parameter_index({})[{}] failed: {}\n", name, s.query, sqlite3_errmsg(s.db));
+    return false;
+  }
+  DString json_value = getJsonDoc(def, value, fileName, lineNr);
+  int rc = sqlite3_bind_text(s.stmt, idx, json_value.data(), -1, SQLITE_TRANSIENT);
+  if (rc!=SQLITE_OK)
+  {
+    err("sqlite3_bind_text({})[{}] failed: {}\n", name, s.query, sqlite3_errmsg(s.db));
+    return false;
+  }
+  return true;
+}
+
+
+static bool bindJsonParameter(SqlStmt &s, const char *name, const Definition *def, DString value, bool _static=true)
+{
+  int idx = sqlite3_bind_parameter_index(s.stmt, name);
+  if (idx==0)
+  {
+    err("sqlite3_bind_parameter_index({})[{}] failed: {}\n", name, s.query, sqlite3_errmsg(s.db));
+    return false;
+  }
+
+  DString json_value = getJsonDoc(def, value, def->docFile(), def->docLine());
+
+  int rc = sqlite3_bind_text(s.stmt, idx, json_value.data(), -1, SQLITE_TRANSIENT);
+  if (rc!=SQLITE_OK)
+  {
+    err("sqlite3_bind_text({})[{}] failed: {}\n", name, s.query, sqlite3_errmsg(s.db));
+    return false;
+  }
+  return true;
+}
+
+
 static bool bindIntParameter(SqlStmt &s,const char *name,size_t value)
 {
   return bindIntParameter(s,name,static_cast<int>(value));
 }
 
-static int step(SqlStmt &s,bool getRowId=false, bool select=false)
+
+static int step(SqlStmt &s)
+{
+  int rc = sqlite3_step(s.stmt);
+  if (rc!=SQLITE_DONE && rc!=SQLITE_ROW)
+  {
+    err("sqlite3_step: {} (rc: {})\n", sqlite3_errmsg(s.db), rc);
+    sqlite3_reset(s.stmt);
+    sqlite3_clear_bindings(s.stmt);
+    return -1;
+  }
+  sqlite3_reset(s.stmt);
+  sqlite3_clear_bindings(s.stmt); // XXX When should this really be called
+  return 0;
+}
+
+
+static int stepRowid(SqlStmt &s, bool select=false)
 {
   int rowid=-1;
   int rc = sqlite3_step(s.stmt);
   if (rc!=SQLITE_DONE && rc!=SQLITE_ROW)
   {
-    DBG_CTX(("sqlite3_step: %s (rc: %d)\n", sqlite3_errmsg(s.db), rc));
+    err("sqlite3_step: {} (rc: {})\n", sqlite3_errmsg(s.db), rc);
     sqlite3_reset(s.stmt);
     sqlite3_clear_bindings(s.stmt);
     return -1;
   }
-  if (getRowId && select) rowid = sqlite3_column_int(s.stmt, 0); // works on selects, doesn't on inserts
-  if (getRowId && !select) rowid = static_cast<int>(sqlite3_last_insert_rowid(s.db)); //works on inserts, doesn't on selects
+  if (select) rowid = sqlite3_column_int(s.stmt, 0); // works on selects, doesn't on inserts
+  if (!select) rowid = sqlite3_last_insert_rowid(s.db); //works on inserts, doesn't on selects
   sqlite3_reset(s.stmt);
   sqlite3_clear_bindings(s.stmt); // XXX When should this really be called
   return rowid;
 }
 
-static int insertPath(DString name, bool local=true, bool found=true, int type=1)
+
+/// drop bindings of a statement that was prepared but not stepped
+static void clearBindings(SqlStmt &s)
+{
+  sqlite3_reset(s.stmt);
+  sqlite3_clear_bindings(s.stmt);
+}
+
+
+static bool existsMemberDef(Refid refid)
+{
+  bindIntParameter(memberdef_select,":rowid",refid.rowid);
+  int row = stepRowid(memberdef_select,true);
+  return row>0 ? true : false;
+}
+
+
+static bool compounddef_exists(Refid refid)
+{
+  bindIntParameter(compounddef_select,":rowid",refid.rowid);
+  int row = stepRowid(compounddef_select,true);
+  return row>0 ? true : false;
+}
+
+
+static void insertCompoundIndex(Refid refid)
+{
+  bindIntParameter(compoundindex_insert,":compounddef_rowid",refid.rowid);
+  step(compoundindex_insert);
+}
+
+
+// Handle a compound that was generated before: record the entry and use the latest name
+static bool compoundAlreadyGenerated(Refid refid,const DString &name)
+{
+  if (refid.isNew || !compounddef_exists(refid)) return false;
+  bindTextParameter(compounddef_rename,":name",name);
+  bindIntParameter(compounddef_rename,":rowid",refid.rowid);
+  step(compounddef_rename);
+  insertCompoundIndex(refid);
+  return true;
+}
+
+
+static  void bindDefinitionHeader(SqlStmt &s, const IncludeInfo *ii)
+{
+  if (!ii)
+    return;
+
+  DString nm = ii->includeName;
+  if (nm.empty() && ii->fileDef)
+    nm = ii->fileDef->docName();
+
+  if (nm.empty())
+    return;
+
+  // per-class include statement
+  bindTextParameter(s,":include_name",nm);
+  bindIntParameter(s,":include_local",(ii->kind & IncludeKind_LocalMask)!=0);
+
+  int headerfile_id=-1;
+  if (ii->fileDef)
+  {
+    headerfile_id = insertPath(ii->fileDef->absFilePath(),!ii->fileDef->isReference());
+  }
+  DBG_CTX(("-----> ClassDef includeInfo for %s\n", qPrint(nm)));
+  DBG_CTX(("       local    : %d\n", ii->local));
+  DBG_CTX(("       imported : %d\n", ii->imported));
+  if (ii->fileDef)
+  {
+    DBG_CTX(("header: %s\n", qPrint(ii->fileDef->absFilePath())));
+  }
+  DBG_CTX(("       headerfile_id: %d\n", headerfile_id));
+
+  if(headerfile_id!=-1)
+  {
+    bindIntParameter(s,":headerfile_id",headerfile_id);
+  }
+}
+
+
+static void bindMemberDefLocation(const MemberDef *md)
+{
+  int deffile_id = insertPath(md->getDefFileName(),!md->isReference());
+  if (deffile_id==-1)
+    return;
+
+  bindIntParameter(memberdef_insert,":deffile_id",deffile_id);
+  bindIntParameter(memberdef_insert,":defline",md->getDefLine());
+  bindIntParameter(memberdef_insert,":defcolumn",md->getDefColumn());
+}
+
+
+static void bindMemberDeclLocation(const MemberDef *md)
+{
+  int declfile_id = insertPath(md->getDeclFileName(),!md->isReference());
+  if (declfile_id==-1)
+    return;
+
+  bindIntParameter(memberdef_insert,":declfile_id",declfile_id);
+  bindIntParameter(memberdef_insert,":declline",md->getDeclLine());
+  bindIntParameter(memberdef_insert,":declcolumn",md->getDeclColumn());
+}
+
+
+static void bindMemberBodyLocation(const MemberDef *md)
+{
+  if (md->getStartBodyLine()==-1)
+    return;
+
+  int bodyfile_id = insertPath(md->getBodyDef()->absFilePath(),!md->getBodyDef()->isReference());
+  if (bodyfile_id == -1)
+    return;
+
+  bindIntParameter(memberdef_insert,":bodyfile_id",bodyfile_id);
+  bindIntParameter(memberdef_insert,":bodystart",md->getStartBodyLine());
+  bindIntParameter(memberdef_insert,":bodyend",md->getEndBodyLine());
+}
+
+
+static void bindMemberTypeFunction(const MemberDef *md)
+{
+  const ArgumentList &al = md->argumentList();
+
+  bindIntParameter(memberdef_insert,":const",al.constSpecifier());
+  bindIntParameter(memberdef_insert,":volatile",al.volatileSpecifier());
+  if (al.refQualifier()!=RefQualifierType::None) // & or && member function qualifier
+  {
+    bindTextParameter(memberdef_insert,":refqual",al.refQualifier()==RefQualifierType::LValue ? "lvalue" : "rvalue");
+  }
+  bindIntParameter(memberdef_insert,":explicit",md->isExplicit());
+  bindIntParameter(memberdef_insert,":inline",md->isInline());
+  bindIntParameter(memberdef_insert,":final",md->isFinal());
+  bindIntParameter(memberdef_insert,":sealed",md->isSealed());
+  bindIntParameter(memberdef_insert,":new",md->isNew());
+  bindIntParameter(memberdef_insert,":optional",md->isOptional());
+  bindIntParameter(memberdef_insert,":required",md->isRequired());
+  bindIntParameter(memberdef_insert,":virt",static_cast<int>(md->virtualness()));
+  bindIntParameter(memberdef_insert,":noexcept",md->isNoExcept());
+}
+
+
+static void bindMemberTypeVariable(const MemberDef *md)
+{
+  bindIntParameter(memberdef_insert,":mutable",md->isMutable());
+  bindIntParameter(memberdef_insert,":initonly",md->isInitonly());
+  bindIntParameter(memberdef_insert,":attribute",md->isAttribute());
+  bindIntParameter(memberdef_insert,":property",md->isProperty());
+  bindIntParameter(memberdef_insert,":readonly",md->isReadonly());
+  bindIntParameter(memberdef_insert,":bound",md->isBound());
+  bindIntParameter(memberdef_insert,":removable",md->isRemovable());
+  bindIntParameter(memberdef_insert,":constrained",md->isConstrained());
+  bindIntParameter(memberdef_insert,":transient",md->isTransient());
+  bindIntParameter(memberdef_insert,":maybevoid",md->isMaybeVoid());
+  bindIntParameter(memberdef_insert,":maybedefault",md->isMaybeDefault());
+  bindIntParameter(memberdef_insert,":maybeambiguous",md->isMaybeAmbiguous());
+  if (!md->bitfieldString().empty())
+  {
+    DString bitfield = md->bitfieldString();
+    if (bitfield.at(0)==':') bitfield=bitfield.mid(1);
+    bindTextParameter(memberdef_insert,":bitfield",bitfield.stripWhiteSpace().data(), false);
+  }
+}
+
+
+static void bindMemberTypeProperty(const MemberDef *md)
+{
+  bindIntParameter(memberdef_insert,":readable",md->isReadable());
+  bindIntParameter(memberdef_insert,":writable",md->isWritable());
+  bindIntParameter(memberdef_insert,":gettable",md->isGettable());
+  bindIntParameter(memberdef_insert,":privategettable",md->isPrivateGettable());
+  bindIntParameter(memberdef_insert,":protectedgettable",md->isProtectedGettable());
+  bindIntParameter(memberdef_insert,":settable",md->isSettable());
+  bindIntParameter(memberdef_insert,":privatesettable",md->isPrivateSettable());
+  bindIntParameter(memberdef_insert,":protectedsettable",md->isProtectedSettable());
+  bindIntParameter(memberdef_insert,":initonly",md->isInitonly()); // C# init accessor
+
+  if (md->isAssign()
+      || md->isCopy()
+      || md->isRetain()
+      || md->isStrong()
+      || md->isWeak())
+  {
+    int accessor=0;
+    if (md->isAssign())      accessor = 1;
+    else if (md->isCopy())   accessor = 2;
+    else if (md->isRetain()) accessor = 3;
+    else if (md->isStrong()) accessor = 4;
+    else if (md->isWeak())   accessor = 5;
+
+    bindIntParameter(memberdef_insert,":accessor",accessor);
+  }
+  bindTextParameter(memberdef_insert,":read",md->getReadAccessor());
+  bindTextParameter(memberdef_insert,":write",md->getWriteAccessor());
+}
+
+
+static void bindMemberTypeEvent(const MemberDef *md)
+{
+  bindIntParameter(memberdef_insert,":addable",md->isAddable());
+  bindIntParameter(memberdef_insert,":removable",md->isRemovable());
+  bindIntParameter(memberdef_insert,":raisable",md->isRaisable());
+}
+
+
+static void bindMemberType(const MemberDef *md)
+{
+  if (isFunction(md))
+    bindMemberTypeFunction(md);
+  else if (md->memberType() == MemberType::Variable)
+    bindMemberTypeVariable(md);
+  else if (md->memberType() == MemberType::Property)
+    bindMemberTypeProperty(md);
+  else if (md->memberType() == MemberType::Event)
+    bindMemberTypeEvent(md);
+}
+
+
+static Refid insertRefid(const DString &refid)
+{
+  Refid ret;
+  ret.rowid=-1;
+  ret.refid=refid;
+  ret.isNew = false;
+
+  bindTextParameter(refid_select,":refid",refid);
+  ret.rowid=stepRowid(refid_select,true);
+  if (ret.rowid==0)
+  {
+    bindTextParameter(refid_insert,":refid",refid);
+    ret.rowid=stepRowid(refid_insert);
+    ret.isNew = true;
+  }
+
+  return ret;
+}
+
+
+static void insertInnerClasses(const ClassLinkedRefMap &cl, Refid outer_refid)
+{
+  for (const auto &cd : cl)
+  {
+    if (!cd->isHidden() && !cd->isAnonymous())
+    {
+      Refid inner_refid = insertRefid(cd->getOutputFileBase());
+
+      bindIntParameter(contains_insert,":inner_rowid", inner_refid.rowid);
+      bindIntParameter(contains_insert,":outer_rowid", outer_refid.rowid);
+      bindTextParameter(contains_insert,":inner_name", cd->name()); // as writeInnerClasses
+      step(contains_insert);
+    }
+  }
+}
+
+
+static void insertInnerConcepts(const ConceptLinkedRefMap &cl, struct Refid outer_refid)
+{
+  for (const auto &cd : cl)
+  {
+    struct Refid inner_refid = insertRefid(cd->getOutputFileBase());
+
+    bindIntParameter(contains_insert,":inner_rowid", inner_refid.rowid);
+    bindIntParameter(contains_insert,":outer_rowid", outer_refid.rowid);
+    step(contains_insert);
+  }
+}
+
+
+static void insertInnerModules(const ModuleLinkedRefMap &ml, struct Refid outer_refid)
+{
+  for (const auto &mod : ml)
+  {
+    struct Refid inner_refid = insertRefid(mod->getOutputFileBase());
+
+    bindIntParameter(contains_insert,":inner_rowid", inner_refid.rowid);
+    bindIntParameter(contains_insert,":outer_rowid", outer_refid.rowid);
+    step(contains_insert);
+  }
+}
+
+
+static int insertPath(DString name, bool local/*=true*/, bool found/*=true*/, int type/*=PATH_TYPE_FILE*/)
 {
   int rowid=-1;
   if (name==nullptr) return rowid;
 
   name = stripFromPath(name);
 
-  bindTextParameter(path_select,":name",name.data());
-  rowid=step(path_select,true,true);
+  bindTextParameter(path_select,":name",name.data(),false);
+  rowid=stepRowid(path_select,true);
   if (rowid==0)
   {
-    bindTextParameter(path_insert,":name",name.data());
+    bindTextParameter(path_insert,":name",name.data(),false);
     bindIntParameter(path_insert,":type",type);
     bindIntParameter(path_insert,":local",local?1:0);
     bindIntParameter(path_insert,":found",found?1:0);
-    rowid=step(path_insert,true);
+    rowid=stepRowid(path_insert);
   }
   return rowid;
 }
 
-static void recordMetadata()
+
+static void insertMeta(void)
 {
-  bindTextParameter(meta_insert,":doxygen_version",getFullVersion());
-  bindTextParameter(meta_insert,":schema_version","0.2.1"); //TODO: this should be a constant somewhere; not sure where
-  bindTextParameter(meta_insert,":generated_at",dateToString(DateTimeType::DateTime));
-  bindTextParameter(meta_insert,":generated_on",dateToString(DateTimeType::Date));
-  bindTextParameter(meta_insert,":project_name",Config_getString(PROJECT_NAME));
-  bindTextParameter(meta_insert,":project_number",Config_getString(PROJECT_NUMBER));
-  bindTextParameter(meta_insert,":project_brief",Config_getString(PROJECT_BRIEF));
+  bindTextParameter(meta_insert,":doxygen_version",getDoxygenVersion());
+  bindTextParameter(meta_insert,":schema_version",SQLITE3_SCHEMA_VERSION);
+  bindTextParameter(meta_insert,":generated_at",dateToString(DateTimeType::DateTime), false);
+  bindTextParameter(meta_insert,":generated_on",dateToString(DateTimeType::Date), false);
+  bindTextParameter(meta_insert,":doxygen_lang",theTranslator->trISOLang(), false);
   step(meta_insert);
 }
 
-struct Refid {
-  int rowid;
-  DString refid;
-  bool created;
-};
 
-struct Refid insertRefid(const DString &refid)
+static void insertClassMember(const MemberDef *md,
+    const Refid member_refid,
+    Refid compounddef_refid,
+    int sectiondef_rowid=-1)
 {
-  Refid ret;
-  ret.rowid=-1;
-  ret.refid=refid;
-  ret.created = false;
-  if (refid.empty()) return ret;
-
-  bindTextParameter(refid_select,":refid",refid);
-  ret.rowid=step(refid_select,true,true);
-  if (ret.rowid==0)
+  bindIntParameter(compoundmembers_select, ":compounddef_rowid", compounddef_refid.rowid);
+  bindIntParameter(compoundmembers_select, ":memberdef_rowid", member_refid.rowid);
+  int row = stepRowid(compoundmembers_select,true);
+  if (row>0)
   {
-    bindTextParameter(refid_insert,":refid",refid);
-    ret.rowid=step(refid_insert,true);
-    ret.created = true;
+    if (sectiondef_rowid>0)
+    {
+      bindIntParameter(compoundmembers_section, ":sectiondef_rowid", sectiondef_rowid);
+      bindIntParameter(compoundmembers_section, ":compounddef_rowid", compounddef_refid.rowid);
+      bindIntParameter(compoundmembers_section, ":memberdef_rowid", member_refid.rowid);
+      step(compoundmembers_section);
+    }
+    return;
   }
 
-  return ret;
+  bindIntParameter(compoundmembers_insert, ":compounddef_rowid", compounddef_refid.rowid);
+  bindIntParameter(compoundmembers_insert, ":memberdef_rowid", member_refid.rowid);
+  if (sectiondef_rowid>0)
+  {
+    bindIntParameter(compoundmembers_insert, ":sectiondef_rowid", sectiondef_rowid);
+  }
+
+  bindIntParameter(compoundmembers_insert, ":prot", static_cast<int>(md->protection()));
+  bindIntParameter(compoundmembers_insert, ":virt", static_cast<int>(md->virtualness()));
+  step(compoundmembers_insert);
 }
 
-static bool memberdefExists(struct Refid refid)
-{
-  bindIntParameter(memberdef_exists,":rowid",refid.rowid);
-  int test = step(memberdef_exists,true,true);
-  return test ? true : false;
-}
 
-static bool memberdefIncomplete(struct Refid refid, const MemberDef* md)
-{
-  bindIntParameter(memberdef_incomplete,":rowid",refid.rowid);
-  bindIntParameter(memberdef_incomplete,":new_inline",md->isInline());
-  int test = step(memberdef_incomplete,true,true);
-  return test ? true : false;
-}
-
-static bool compounddefExists(struct Refid refid)
-{
-  bindIntParameter(compounddef_exists,":rowid",refid.rowid);
-  int test = step(compounddef_exists,true,true);
-  return test ? true : false;
-}
-
-static bool insertMemberReference(struct Refid src_refid, struct Refid dst_refid, const char *context)
+static bool insertMemberReference(Refid src_refid, Refid dst_refid, const char *kind)
 {
   if (src_refid.rowid==-1||dst_refid.rowid==-1)
     return false;
 
+  bindIntParameter(xrefs_select,":src_rowid",src_refid.rowid);
+  bindIntParameter(xrefs_select,":dst_rowid",dst_refid.rowid);
+  bindTextParameter(xrefs_select,":kind",kind);
+  int row = stepRowid(xrefs_select,true);
+  if (row>0)
+    return true;
+
   if (
-     !bindIntParameter(xrefs_insert,":src_rowid",src_refid.rowid) ||
-     !bindIntParameter(xrefs_insert,":dst_rowid",dst_refid.rowid)
+      !bindIntParameter(xrefs_insert,":src_rowid",src_refid.rowid) ||
+      !bindIntParameter(xrefs_insert,":dst_rowid",dst_refid.rowid) ||
+      !bindTextParameter(xrefs_insert,":kind",kind)
      )
   {
     return false;
-  }
-  else
-  {
-    bindTextParameter(xrefs_insert,":context",context);
   }
 
   step(xrefs_insert);
   return true;
 }
 
-static void insertMemberReference(const MemberDef *src, const MemberDef *dst, const char *context)
+
+static void insertMemberReference(const MemberDef *src, const MemberDef *dst, const char *kind)
 {
   DString qdst_refid = dst->getOutputFileBase() + "_1" + dst->anchor();
   DString qsrc_refid = src->getOutputFileBase() + "_1" + src->anchor();
 
-  struct Refid src_refid = insertRefid(qsrc_refid);
-  struct Refid dst_refid = insertRefid(qdst_refid);
-  insertMemberReference(src_refid,dst_refid,context);
+  Refid src_refid = insertRefid(qsrc_refid);
+  Refid dst_refid = insertRefid(qdst_refid);
+  insertMemberReference(src_refid,dst_refid,kind);
 }
 
-static void insertMemberFunctionParams(int memberdef_id, const MemberDef *md, const Definition *def)
+static void insertMemberReferences(const MemberDef *md)
 {
-  LinkifyTextOptions options;
-  options.setScope(def).setFileScope(md->getBodyDef()).setSelf(md);
+  // + source references
+  auto refList = md->getReferencesMembers();
+  for (const auto &rmd : refList)
+  {
+    insertMemberReference(md,rmd, "inline");
+  }
+  // + source referenced by
+  auto refByList = md->getReferencedByMembers();
+  for (const auto &rmd : refByList)
+  {
+    insertMemberReference(rmd,md, "inline");
+  }
+}
+
+static void insertFunctionArgs(int memberdef_id, const MemberDef *md, const Definition *def)
+{
   const ArgumentList &declAl = md->declArgumentList();
   const ArgumentList &defAl = md->argumentList();
-  if (declAl.size()>0)
+  // Fortran full declared type is in the definition argument list
+  bool isFortran = md->getLanguage()==SrcLangExt::Fortran;
+  if (declAl.hasParameters())
   {
     auto defIt = defAl.begin();
     for (const Argument &a : declAl)
     {
-      //const Argument *defArg = defAli.current();
-      const Argument *defArg = nullptr;
+      const Argument *defArg = 0;
       if (defIt!=defAl.end())
       {
         defArg = &(*defIt);
@@ -1057,20 +1900,24 @@ static void insertMemberFunctionParams(int memberdef_id, const MemberDef *md, co
         bindTextParameter(param_select,":attributes",a.attrib);
         bindTextParameter(param_insert,":attributes",a.attrib);
       }
-      if (!a.type.empty())
+      const DString &argType = (isFortran && defArg && !defArg->type.empty()) ? defArg->type : a.type;
+      if (!argType.empty())
       {
         StringVector list;
-        linkifyText(TextGeneratorSqlite3Impl(list),a.type,options);
+        DString typeJson = linkifyJson(def,md->getBodyDef(),md,argType,&list);
 
         for (const auto &s : list)
         {
           DString qsrc_refid = md->getOutputFileBase() + "_1" + md->anchor();
-          struct Refid src_refid = insertRefid(qsrc_refid);
-          struct Refid dst_refid = insertRefid(s);
+          Refid src_refid = insertRefid(qsrc_refid);
+          Refid dst_refid = insertRefid(s.c_str());
           insertMemberReference(src_refid,dst_refid, "argument");
         }
-        bindTextParameter(param_select,":type",a.type);
-        bindTextParameter(param_insert,":type",a.type);
+        if (!typeJson.empty())
+        {
+          bindTextParameter(param_select,":type",typeJson);
+          bindTextParameter(param_insert,":type",typeJson);
+        }
       }
       if (!a.name.empty())
       {
@@ -1089,19 +1936,20 @@ static void insertMemberFunctionParams(int memberdef_id, const MemberDef *md, co
       }
       if (!a.defval.empty())
       {
-        StringVector list;
-        linkifyText(TextGeneratorSqlite3Impl(list),a.defval,options);
-        bindTextParameter(param_select,":defval",a.defval);
-        bindTextParameter(param_insert,":defval",a.defval);
+        DString defvalJson = linkifyJson(def,md->getBodyDef(),md,a.defval);
+        bindTextParameter(param_select,":defval",defvalJson);
+        bindTextParameter(param_insert,":defval",defvalJson);
       }
 
-      int param_id=step(param_select,true,true);
+      int param_id=stepRowid(param_select,true);
       if (param_id==0) {
-        param_id=step(param_insert,true);
+        param_id=stepRowid(param_insert);
+      } else {
+        clearBindings(param_insert);
       }
       if (param_id==-1) {
-          DBG_CTX(("error INSERT params failed\n"));
-          continue;
+        DBG_CTX(("error INSERT params failed\n"));
+        continue;
       }
 
       bindIntParameter(memberdef_param_insert,":memberdef_id",memberdef_id);
@@ -1111,229 +1959,30 @@ static void insertMemberFunctionParams(int memberdef_id, const MemberDef *md, co
   }
 }
 
-static void insertMemberDefineParams(int memberdef_id,const MemberDef *md, const Definition *def)
-{
-    if (md->argumentList().empty()) // special case for "foo()" to
-                                    // distinguish it from "foo".
-    {
-      DBG_CTX(("no params\n"));
-    }
-    else
-    {
-      for (const Argument &a : md->argumentList())
-      {
-        bindTextParameter(param_insert,":defname",a.type);
-        int param_id=step(param_insert,true);
-        if (param_id==-1) {
-          continue;
-        }
 
-        bindIntParameter(memberdef_param_insert,":memberdef_id",memberdef_id);
-        bindIntParameter(memberdef_param_insert,":param_id",param_id);
-        step(memberdef_param_insert);
-      }
-    }
-}
-
-static void associateMember(const MemberDef *md, struct Refid member_refid, struct Refid scope_refid)
-{
-  // TODO: skip EnumValue only to guard against recording refids and member records
-  // for enumvalues until we can support documenting them as entities.
-  if (md->memberType()==MemberType::EnumValue) return;
-  if (!md->isAnonymous()) // skip anonymous members
-  {
-    bindIntParameter(member_insert, ":scope_rowid", scope_refid.rowid);
-    bindIntParameter(member_insert, ":memberdef_rowid", member_refid.rowid);
-
-    bindIntParameter(member_insert, ":prot", static_cast<int>(md->protection()));
-    bindIntParameter(member_insert, ":virt", static_cast<int>(md->virtualness()));
-    step(member_insert);
-  }
-}
-
-static void stripQualifiers(DString &typeStr)
-{
-  bool done=false;
-  while (!done)
-  {
-    if      (typeStr.stripPrefix("static "));
-    else if (typeStr.stripPrefix("virtual "));
-    else if (typeStr=="virtual") typeStr="";
-    else done=true;
-  }
-}
-
-static int prepareStatement(sqlite3 *db, SqlStmt &s)
-{
-  int rc = sqlite3_prepare_v2(db,s.query,-1,&s.stmt,nullptr);
-  if (rc!=SQLITE_OK)
-  {
-    err("prepare failed for:\n  {}\n  {}\n", s.query, sqlite3_errmsg(db));
-    s.db = nullptr;
-    return -1;
-  }
-  s.db = db;
-  return rc;
-}
-
-static int prepareStatements(sqlite3 *db)
-{
-  if (
-  -1==prepareStatement(db, meta_insert) ||
-  -1==prepareStatement(db, memberdef_exists) ||
-  -1==prepareStatement(db, memberdef_incomplete) ||
-  -1==prepareStatement(db, memberdef_insert) ||
-  -1==prepareStatement(db, memberdef_update_def) ||
-  -1==prepareStatement(db, memberdef_update_decl) ||
-  -1==prepareStatement(db, member_insert) ||
-  -1==prepareStatement(db, path_insert) ||
-  -1==prepareStatement(db, path_select) ||
-  -1==prepareStatement(db, refid_insert) ||
-  -1==prepareStatement(db, refid_select) ||
-  -1==prepareStatement(db, incl_insert)||
-  -1==prepareStatement(db, incl_select)||
-  -1==prepareStatement(db, param_insert) ||
-  -1==prepareStatement(db, param_select) ||
-  -1==prepareStatement(db, xrefs_insert) ||
-  -1==prepareStatement(db, reimplements_insert) ||
-  -1==prepareStatement(db, contains_insert) ||
-  -1==prepareStatement(db, compounddef_exists) ||
-  -1==prepareStatement(db, compounddef_insert) ||
-  -1==prepareStatement(db, compoundref_insert) ||
-  -1==prepareStatement(db, memberdef_param_insert)
-  )
-  {
-    return -1;
-  }
-  return 0;
-}
-
-static void beginTransaction(sqlite3 *db)
-{
-  char * sErrMsg = nullptr;
-  sqlite3_exec(db, "BEGIN TRANSACTION", nullptr, nullptr, &sErrMsg);
-}
-
-static void endTransaction(sqlite3 *db)
-{
-  char * sErrMsg = nullptr;
-  sqlite3_exec(db, "END TRANSACTION", nullptr, nullptr, &sErrMsg);
-}
-
-static void pragmaTuning(sqlite3 *db)
-{
-  char * sErrMsg = nullptr;
-  sqlite3_exec(db, "PRAGMA synchronous = OFF", nullptr, nullptr, &sErrMsg);
-  sqlite3_exec(db, "PRAGMA journal_mode = MEMORY", nullptr, nullptr, &sErrMsg);
-  sqlite3_exec(db, "PRAGMA temp_store = MEMORY;", nullptr, nullptr, &sErrMsg);
-}
-
-static int initializeTables(sqlite3* db)
-{
-  msg("Initializing DB schema (tables)...\n");
-  for (unsigned int k = 0; k < sizeof(table_schema) / sizeof(table_schema[0]); k++)
-  {
-    const char *q = table_schema[k][1];
-    char *errmsg = nullptr;
-    int rc = sqlite3_exec(db, q, nullptr, nullptr, &errmsg);
-    if (rc != SQLITE_OK)
-    {
-      err("failed to execute query: {}\n\t{}\n", q, errmsg);
-      return -1;
-    }
-  }
-  return 0;
-}
-
-static int initializeViews(sqlite3* db)
-{
-  msg("Initializing DB schema (views)...\n");
-  for (unsigned int k = 0; k < sizeof(view_schema) / sizeof(view_schema[0]); k++)
-  {
-    const char *q = view_schema[k][1];
-    char *errmsg = nullptr;
-    int rc = sqlite3_exec(db, q, nullptr, nullptr, &errmsg);
-    if (rc != SQLITE_OK)
-    {
-      err("failed to execute query: {}\n\t{}\n", q, errmsg);
-      return -1;
-    }
-  }
-  return 0;
-}
-
-////////////////////////////////////////////
-/* TODO:
-I collapsed all innerX tables into 'contains', which raises the prospect that
-all of these very similar writeInnerX funcs could be refactored into a one,
-or a small set of common parts.
-
-I think the hurdles are:
-- picking a first argument that every call location can pass
-- which yields a consistent iterator
-- accommodates PageDef's slightly different rules for generating the
-  inner_refid (unless I'm missing a method that would uniformly return
-  the correct refid for all types).
-*/
-static void writeInnerClasses(const ClassLinkedRefMap &cl, struct Refid outer_refid)
-{
-  for (const auto &cd : cl)
-  {
-    if (!cd->isHidden() && !cd->isAnonymous())
-    {
-      struct Refid inner_refid = insertRefid(cd->getOutputFileBase());
-
-      bindIntParameter(contains_insert,":inner_rowid", inner_refid.rowid);
-      bindIntParameter(contains_insert,":outer_rowid", outer_refid.rowid);
-      step(contains_insert);
-    }
-  }
-}
-
-static void writeInnerConcepts(const ConceptLinkedRefMap &cl, struct Refid outer_refid)
-{
-  for (const auto &cd : cl)
-  {
-    struct Refid inner_refid = insertRefid(cd->getOutputFileBase());
-
-    bindIntParameter(contains_insert,":inner_rowid", inner_refid.rowid);
-    bindIntParameter(contains_insert,":outer_rowid", outer_refid.rowid);
-    step(contains_insert);
-  }
-}
-
-static void writeInnerModules(const ModuleLinkedRefMap &ml, struct Refid outer_refid)
-{
-  for (const auto &mod : ml)
-  {
-    struct Refid inner_refid = insertRefid(mod->getOutputFileBase());
-
-    bindIntParameter(contains_insert,":inner_rowid", inner_refid.rowid);
-    bindIntParameter(contains_insert,":outer_rowid", outer_refid.rowid);
-    step(contains_insert);
-  }
-}
-
-
-static void writeInnerPages(const PageLinkedRefMap &pl, struct Refid outer_refid)
+static void insertInnerPages(const PageLinkedRefMap &pl, Refid outer_refid)
 {
   for (const auto &pd : pl)
   {
-    struct Refid inner_refid = insertRefid(
+    Refid inner_refid = insertRefid(
       pd->getGroupDef() ? pd->getOutputFileBase()+"_"+pd->name() : pd->getOutputFileBase()
     );
 
     bindIntParameter(contains_insert,":inner_rowid", inner_refid.rowid);
     bindIntParameter(contains_insert,":outer_rowid", outer_refid.rowid);
+    bindTextParameter(contains_insert,":inner_name", pd->title());
+    bindTextParameter(contains_insert,":inner_markup",
+        getJsonTitle(pd,pd->title(),pd->getDefFileName(),pd->getDefLine()));
     step(contains_insert);
   }
 }
 
-static void writeInnerGroups(const GroupList &gl, struct Refid outer_refid)
+
+static void insertInnerGroups(const GroupList &gl, Refid outer_refid)
 {
   for (const auto &sgd : gl)
   {
-    struct Refid inner_refid = insertRefid(sgd->getOutputFileBase());
+    Refid inner_refid = insertRefid(sgd->getOutputFileBase());
 
     bindIntParameter(contains_insert,":inner_rowid", inner_refid.rowid);
     bindIntParameter(contains_insert,":outer_rowid", outer_refid.rowid);
@@ -1341,11 +1990,12 @@ static void writeInnerGroups(const GroupList &gl, struct Refid outer_refid)
   }
 }
 
-static void writeInnerFiles(const FileList &fl, struct Refid outer_refid)
+
+static void insertInnerFiles(const FileList &fl, Refid outer_refid)
 {
   for (const auto &fd: fl)
   {
-    struct Refid inner_refid = insertRefid(fd->getOutputFileBase());
+    Refid inner_refid = insertRefid(fd->getOutputFileBase());
 
     bindIntParameter(contains_insert,":inner_rowid", inner_refid.rowid);
     bindIntParameter(contains_insert,":outer_rowid", outer_refid.rowid);
@@ -1353,11 +2003,12 @@ static void writeInnerFiles(const FileList &fl, struct Refid outer_refid)
   }
 }
 
-static void writeInnerDirs(const DirList &dl, struct Refid outer_refid)
+
+static void insertInnerDirs(const DirList &dl, Refid outer_refid)
 {
-  for (const auto &subdir : dl)
+  for (const auto subdir : dl)
   {
-    struct Refid inner_refid = insertRefid(subdir->getOutputFileBase());
+    Refid inner_refid = insertRefid(subdir->getOutputFileBase());
 
     bindIntParameter(contains_insert,":inner_rowid", inner_refid.rowid);
     bindIntParameter(contains_insert,":outer_rowid", outer_refid.rowid);
@@ -1365,34 +2016,44 @@ static void writeInnerDirs(const DirList &dl, struct Refid outer_refid)
   }
 }
 
-static void writeInnerNamespaces(const NamespaceLinkedRefMap &nl, struct Refid outer_refid)
+
+static void insertInnerNamespaces(const NamespaceLinkedRefMap &nl, Refid outer_refid)
 {
   for (const auto &nd : nl)
   {
     if (!nd->isHidden() && !nd->isAnonymous())
     {
-      struct Refid inner_refid = insertRefid(nd->getOutputFileBase());
+      Refid inner_refid = insertRefid(nd->getOutputFileBase());
 
       bindIntParameter(contains_insert,":inner_rowid",inner_refid.rowid);
       bindIntParameter(contains_insert,":outer_rowid",outer_refid.rowid);
+      bindTextParameter(contains_insert,":inner_name", nd->name());
+      bindIntParameter(contains_insert,":inline", nd->isInline());
       step(contains_insert);
     }
   }
 }
 
 
-static void writeTemplateArgumentList(const ArgumentList &al,
+static void insertTemplateArgumentList(const ArgumentList &al,
                                       const Definition * scope,
                                       const FileDef * fileScope,
+                                      Refid owner_refid,
                                       const ArgumentList &typeConstraints=ArgumentList())
 {
+  if (al.empty() && al.hasParameters())
+  {
+    bindIntParameter(templateparam_insert,":owner_rowid",owner_refid.rowid);
+    step(templateparam_insert);
+    return;
+  }
   for (const Argument &a : al)
   {
-    if (!a.type.empty())
+    DString typeJson = linkifyJson(scope,fileScope,nullptr,a.type,nullptr,&al);
+    if (!typeJson.empty())
     {
-//#warning linkifyText(TextGeneratorXMLImpl(t),a.type,LinkifyTextOptions().setScope(scope).setFileScope(fileScope));
-      bindTextParameter(param_select,":type",a.type);
-      bindTextParameter(param_insert,":type",a.type);
+      bindTextParameter(param_select,":type",typeJson);
+      bindTextParameter(param_insert,":type",typeJson);
     }
     if (!a.name.empty())
     {
@@ -1401,14 +2062,13 @@ static void writeTemplateArgumentList(const ArgumentList &al,
       bindTextParameter(param_select,":defname",a.name);
       bindTextParameter(param_insert,":defname",a.name);
     }
-    if (!a.defval.empty())
+    DString defvalJson = linkifyJson(scope,fileScope,nullptr,a.defval,nullptr,&al);
+    if (!defvalJson.empty())
     {
-//#warning linkifyText(TextGeneratorXMLImpl(t),a.defval,LinkifyTextOptions().setScope(scope).setFileScope(fileScope));
-      bindTextParameter(param_select,":defval",a.defval);
-      bindTextParameter(param_insert,":defval",a.defval);
+      bindTextParameter(param_select,":defval",defvalJson);
+      bindTextParameter(param_insert,":defval",defvalJson);
     }
     DString typeConstraint = a.typeConstraint;
-    // C# where clauses, with one entry per constraint. A C# type parameter has its name in type.
     const DString &paramName = a.name.empty() ? a.type : a.name;
     for (const Argument &tc : typeConstraints)
     {
@@ -1423,100 +2083,139 @@ static void writeTemplateArgumentList(const ArgumentList &al,
       bindTextParameter(param_select,":typeconstraint",typeConstraint);
       bindTextParameter(param_insert,":typeconstraint",typeConstraint);
     }
-    if (!step(param_select,true,true))
-      step(param_insert);
+    int param_id=stepRowid(param_select,true);
+    if (param_id==0)
+    {
+      param_id=stepRowid(param_insert);
+    }
+    else
+    {
+      clearBindings(param_insert);
+    }
+    if (param_id<=0) continue;
+    bindIntParameter(templateparam_insert,":owner_rowid",owner_refid.rowid);
+    bindIntParameter(templateparam_insert,":param_id",param_id);
+    step(templateparam_insert);
   }
 }
 
-static void writeMemberTemplateLists(const MemberDef *md)
+
+static void insertMemberTemplateLists(const MemberDef *md, Refid refid)
 {
-  writeTemplateArgumentList(md->templateArguments(),md->getClassDef(),md->getFileDef(),md->typeConstraints());
+  insertTemplateArgumentList(md->templateArguments(),md->getClassDef(),md->getFileDef(),refid,md->typeConstraints());
 }
 
-static void writeTemplateList(const ClassDef *cd)
+
+static void insertTemplateList(const ClassDef *cd, Refid refid)
 {
-  writeTemplateArgumentList(cd->templateArguments(),cd,cd->getFileDef(),cd->typeConstraints());
+  insertTemplateArgumentList(cd->templateArguments(),cd,cd->getFileDef(),refid,cd->typeConstraints());
 }
 
-static void writeTemplateList(const ConceptDef *cd)
+
+static void insertTemplateList(const ConceptDef *cd, Refid refid)
 {
-  writeTemplateArgumentList(cd->getTemplateParameterList(),cd,cd->getFileDef());
+  insertTemplateArgumentList(cd->getTemplateParameterList(),cd,cd->getFileDef(),refid);
 }
 
-DString getSQLDocBlock(const Definition *scope,
-  const Definition *def,
-  const DString &doc,
-  const DString &fileName,
-  int lineNr)
-{
-  if (doc.empty()) return "";
 
-  TextStream t;
-  auto parser { createDocParser() };
-  auto ast    { validatingParseDoc(*parser.get(),
-                                   fileName,
-                                   lineNr,
-                                   scope,
-                                   toMemberDef(def),
-                                   doc,
-                                   DocOptions())
-              };
-  auto astImpl = dynamic_cast<const DocNodeAST*>(ast.get());
-  if (astImpl)
+static void insertDefineArgs(int memberdef_id,const MemberDef *md, const Definition *def)
+{
+  // distinguish "foo" from "foo()"
+  if (md->argumentList().empty())
   {
-    OutputCodeList xmlCodeList;
-    xmlCodeList.add<XMLCodeGenerator>(&t);
-    // create a parse tree visitor for XML
-    XmlDocVisitor visitor(t,xmlCodeList,
-        scope ? scope->getDefFileExtension() : DString(""));
-    std::visit(visitor,astImpl->root);
+    int param_id=stepRowid(param_insert);
+    if (param_id!=-1)
+    {
+      bindIntParameter(memberdef_param_insert,":memberdef_id",memberdef_id);
+      bindIntParameter(memberdef_param_insert,":param_id",param_id);
+      step(memberdef_param_insert);
+    }
+    return;
   }
-  return HtmlEntityMapper::instance().convertCharEntitiesToUTF8(t.str());
+
+  for (const Argument &a : md->argumentList())
+  {
+    bindTextParameter(param_insert,":defname",a.type);
+    int param_id=stepRowid(param_insert);
+    if (param_id==-1) {
+      continue;
+    }
+
+    bindIntParameter(memberdef_param_insert,":memberdef_id",memberdef_id);
+    bindIntParameter(memberdef_param_insert,":param_id",param_id);
+    step(memberdef_param_insert);
+  }
 }
 
-static void getSQLDesc(SqlStmt &s,const char *col,const DString &value,const Definition *def)
+
+static void insertMemberReimplements(const MemberDef *md, const Refid member_refid)
 {
-  bindTextParameter(
-    s,
-    col,
-    getSQLDocBlock(
-      def->getOuterScope(),
-      def,
-      value,
-      def->docFile(),
-      def->docLine()
-    )
-  );
+  const MemberDef *rmd = md->reimplements();
+  if(!rmd)
+    return;
+
+  DString qreimplemented_refid = rmd->getOutputFileBase() + "_1" + rmd->anchor();
+
+  Refid reimplemented_refid = insertRefid(qreimplemented_refid);
+
+  bindIntParameter(reimplements_insert,":memberdef_rowid", member_refid.rowid);
+  bindIntParameter(reimplements_insert,":reimplemented_rowid", reimplemented_refid.rowid);
+  stepRowid(reimplements_insert);
 }
 
-static void getSQLDescCompound(SqlStmt &s,const char *col,const DString &value,const Definition *def)
+
+static void insertEnum(const MemberDef *md, Refid md_refid)
 {
-  bindTextParameter(
-    s,
-    col,
-    getSQLDocBlock(
-      def,
-      def,
-      value,
-      def->docFile(),
-      def->docLine()
-    )
-  );
+  for (const auto &emd : md->enumFieldList())
+  {
+    DString qrefid = md->getOutputFileBase() + "_1" + emd->anchor();
+    Refid refid = insertRefid(qrefid);
+    insertClassMember(emd, refid, md_refid);
+
+    bindIntParameter(memberdef_insert,":rowid", refid.rowid);
+    bindTextParameter(memberdef_insert,":kind",emd->memberTypeName(),false);
+    bindTextParameter(memberdef_insert,":name",emd->name(),false);
+    // qualifiedname is NOT NULL in the schema -> bind it or the row gets dropped
+    bindTextParameter(memberdef_insert,":qualifiedname",emd->qualifiedName(),false);
+    bindIntParameter(memberdef_insert,":prot",static_cast<int>(md->protection()));
+    // File location
+    if (emd->getDefLine() != -1)
+    {
+      int deffile_id = insertPath(emd->getDefFileName(),!emd->isReference());
+      if (deffile_id!=-1)
+      {
+        bindIntParameter(memberdef_insert,":deffile_id",deffile_id);
+        bindIntParameter(memberdef_insert,":defline",emd->getDefLine());
+        bindIntParameter(memberdef_insert,":defcolumn",emd->getDefColumn());
+      }
+    }
+    if (!emd->initializer().empty())
+    {
+      bindTextParameter(memberdef_insert,":initializer",jsonTextFragment(emd->initializer()));
+    }
+    // brief/detailed descriptions as jsonML doc blobs
+    bindDocParameter(memberdef_insert, ":briefdescription", emd, emd->briefFile(), emd->briefLine(), emd->briefDescription());
+    bindJsonParameter(memberdef_insert, ":detaileddescription", emd, emd->documentation(), false);
+    step(memberdef_insert);
+  }
 }
+
+
+//////
 ////////////////////////////////////////////
 
 /* (updated Sep 01 2018)
-DoxMemberKind and DoxCompoundKind (compound.xsd) gave me some
-faulty assumptions about "kind" strings, so I compiled a reference
+   DoxMemberKind and DoxCompoundKind (compound.xsd) gave me some
+   faulty assumptions about "kind" strings, so I compiled a reference
 
-The XML schema claims:
-  DoxMemberKind: (14)
-    dcop define enum event friend function interface property prototype
-    service signal slot typedef variable
+   The XML schema claims:
+DoxMemberKind: (14)
+dcop define enum event friend function interface property prototype
+service signal slot typedef variable
 
-  DoxCompoundKind: (18)
-    category class dir example exception file group interface module
-    namespace page protocol record service singleton struct type union
+DoxCompoundKind: (17)
+category class dir example exception file group interface module
+namespace page protocol service singleton struct type union
 
 Member kind comes from MemberDef::memberTypeName()
   types.h defines 14 MemberType::*s
@@ -1537,12 +2236,12 @@ Member kind comes from MemberDef::memberTypeName()
 Compound kind is more complex. *Def::compoundTypeString()
   ClassDef kind comes from ::compoundTypeString()
     classdef.h defines 9 compound types
-      Category Class Exception Interface Protocol Service Singleton Struct Record Union
+      Category Class Exception Interface Protocol Service Singleton Struct Union
     But ClassDef::compoundTypeString() "could" return 13 strings
       - default "unknown" shouldn't actually return
-      - other 13 can vary by source language; see method for specifics
-        category class enum exception interface module protocol record service
-        singleton struct type record union
+      - other 12 can vary by source language; see method for specifics
+        category class enum exception interface module protocol service
+        singleton struct type union
 
   DirDef, FileDef, GroupDef have no method to return a string
     tagfile/outputs hard-code kind to 'dir' 'file' or 'group'
@@ -1557,18 +2256,18 @@ Compound kind is more complex. *Def::compoundTypeString()
     - some locations hard-code the kind to 'page'
     - others conditionally output 'page' or 'example'
 
-  All together, that's 24 potential strings (22 excl "" and unknown)
+  All together, that's 23 potential strings (21 excl "" and unknown)
     "" category class constants dir enum example exception file group
-    interface library module namespace package page protocol record service singleton
+    interface library module namespace package page protocol service singleton
     struct type union unknown
 
     Above describes potential values for compounddef.kind
 
-For reference, there are 36 potential values of def.kind (34 excl "" and unknown):
+For reference, there are 35 potential values of def.kind (33 excl "" and unknown):
   "" "category" "class" "constants" "dcop" "dir" "enum" "enumeration"
   "enumvalue" "event" "example" "exception" "file" "friend" "function" "group"
   "interface" "library" "macro definition" "module" "namespace" "package"
-  "page" "property" "protocol" |"record" "service" "signal" "singleton" "slot" "struct"
+  "page" "property" "protocol" "service" "signal" "singleton" "slot" "struct"
   "type" "typedef" "union" "unknown" "variable"
 
 This is relevant because the 'def' view generalizes memberdef and compounddef,
@@ -1579,345 +2278,360 @@ member and compound using the interface or service kind.
 */
 
 //////////////////////////////////////////////////////////////////////////////
-static void generateSqlite3ForMember(const MemberDef *md, struct Refid scope_refid, const Definition *def)
+// + declaration/definition arg lists
+// + reimplements
+// + reimplementedBy
+// - exceptions
+// + const/volatile specifiers
+// - examples
+// + source definition
+// + source references
+// + source referenced by
+// - body code
+// + template arguments
+//     (templateArguments(), definitionTemplateParameterLists())
+// - call graph
+static bool memberVisible(const Definition *d,const MemberDef *md);
+
+static DString sqlRequirementId(const DString &reqId)
 {
-  // + declaration/definition arg lists
-  // + reimplements
-  // + reimplementedBy
-  // - exceptions
-  // + const/volatile specifiers
-  // - examples
-  // + source definition
-  // + source references
-  // + source referenced by
-  // - body code
-  // + template arguments
-  //     (templateArguments(), definitionTemplateParameterLists())
-  // - call graph
+  return convertNameToFile("requirement_"+reqId,false,true);
+}
 
-  // enum values are written as part of the enum
-  if (md->memberType()==MemberType::EnumValue) return;
-  if (md->isHidden()) return;
 
-  DString memType;
+static DString jsonStr(const DString &v)
+{
+  return DString("\""+jsonEscape(v.str())+"\"");
+}
 
-  // memberdef
-  DString qrefid = md->getOutputFileBase() + "_1" + md->anchor();
-  struct Refid refid = insertRefid(qrefid);
 
-  associateMember(md, refid, scope_refid);
-
-  // compacting duplicate defs
-  if(!refid.created && memberdefExists(refid) && memberdefIncomplete(refid, md))
+static void insertRequirementRefs(const Definition *d,Refid owner)
+{
+  RequirementRefs satisfiesRefs;
+  RequirementRefs verifiesRefs;
+  splitRequirementRefs(d->requirementReferences(),satisfiesRefs,verifiesRefs);
+  auto store = [&](const RequirementRefs &refs,const char *type)
   {
-    /*
-    For performance, ideal to skip a member we've already added.
-    Unfortunately, we can have two memberdefs with the same refid documenting
-    the declaration and definition. memberdefIncomplete() uses the 'inline'
-    value to figure this out. Once we get to this point, we should *only* be
-    seeing the *other* type of def/decl, so we'll set inline to a new value (2),
-    indicating that this entry covers both inline types.
-    */
-    struct SqlStmt memberdef_update;
-
-    // definitions have bodyfile/start/end
-    if (md->getStartBodyLine()!=-1)
+    for (const auto &ref : refs)
     {
-      memberdef_update = memberdef_update_def;
-      int bodyfile_id = insertPath(md->getBodyDef()->absFilePath(),!md->getBodyDef()->isReference());
-      if (bodyfile_id == -1)
+      bindIntParameter(requirementref_insert,":owner_rowid",owner.rowid);
+      bindTextParameter(requirementref_insert,":type",type);
+      bindTextParameter(requirementref_insert,":requirement_refid",sqlRequirementId(ref.reqId()));
+      bindTextParameter(requirementref_insert,":title",ref.title());
+      step(requirementref_insert);
+    }
+  };
+  store(satisfiesRefs,"satisfies");
+  store(verifiesRefs,"verifies");
+}
+
+// Removes a keyword from a given string (\see xmlgen.cpp stripKeyword)
+// @param str string from which to strip the keyword
+// @param needSpace true if spacing is required around the keyword
+// @return true if the keyword was removed, false otherwise
+static bool stripKeyword(DString& str, const char *keyword, bool needSpace)
+{
+  bool found         = false;
+  size_t searchStart = 0;
+  size_t searchEnd   = str.size();
+  size_t len         = strlen(keyword);
+  while (searchStart<searchEnd)
+  {
+    size_t index = str.find(keyword, searchStart);
+    if (index==DString::npos)
+    {
+      break; // no more occurrences found
+    }
+    size_t end = index + len;
+    if (needSpace)
+    {
+      if ((index>0        && str[index-1]!=' ') ||  // at the start of the string or preceded by a space, or
+          (end!=searchEnd && str[end]    !=' ')     // at the end of the string or followed by a space.
+         )
       {
-          sqlite3_clear_bindings(memberdef_update.stmt);
-      }
-      else
-      {
-          bindIntParameter(memberdef_update,":bodyfile_id",bodyfile_id);
-          bindIntParameter(memberdef_update,":bodystart",md->getStartBodyLine());
-          bindIntParameter(memberdef_update,":bodyend",md->getEndBodyLine());
+        searchStart = end;
+        continue; // no a standalone word
       }
     }
-    // declarations don't
-    else
+    if (needSpace && index>0) // strip with space before keyword
     {
-      memberdef_update = memberdef_update_decl;
-      if (md->getDefLine() != -1)
+      str.remove(index-1, len+1);
+      searchEnd -= (len+1);
+    }
+    else if (needSpace && end<searchEnd) // strip with space after string starting with keyword
+    {
+      str.remove(index, len+1);
+      searchEnd -= (len+1);
+    }
+    else // strip just keyword
+    {
+      str.remove(index, len);
+      searchEnd -= len;
+    }
+    found = true;
+  }
+  return found;
+}
+
+
+static void insertMember(const MemberDef *md, Refid compounddef_refid, const Definition *def,
+                         int sectiondef_rowid=-1)
+{
+  const ClassDef *annoClassDef=md->getClassDefOfAnonymousType();
+  if (annoClassDef && md->isAnonymous() && !md->isEnumerate())
+  {
+    for (auto lt : { MemberListType::PubAttribs(), MemberListType::ProAttribs(),
+                     MemberListType::PacAttribs(), MemberListType::PriAttribs() })
+    {
+      const MemberList *ml = annoClassDef->getMemberList(lt);
+      if (!ml) continue;
+      for (const auto &imd : *ml)
       {
-        int file_id = insertPath(md->getDefFileName(),!md->isReference());
-        if (file_id!=-1)
-        {
-          bindIntParameter(memberdef_update,":file_id",file_id);
-          bindIntParameter(memberdef_update,":line",md->getDefLine());
-          bindIntParameter(memberdef_update,":column",md->getDefColumn());
-        }
+        if (memberVisible(def,imd)) insertMember(imd,compounddef_refid,def,sectiondef_rowid);
       }
-    }
-
-    bindIntParameter(memberdef_update, ":rowid", refid.rowid);
-    // value 2 indicates we've seen "both" inline types.
-    bindIntParameter(memberdef_update,":inline", 2);
-
-    /* in case both are used, append/prepend descriptions */
-    getSQLDesc(memberdef_update,":briefdescription",md->briefDescription(),md);
-    getSQLDesc(memberdef_update,":detaileddescription",md->documentation(),md);
-    getSQLDesc(memberdef_update,":inbodydescription",md->inbodyDocumentation(),md);
-
-    step(memberdef_update,true);
-
-    // don't think we need to repeat params; should have from first encounter
-
-    // + source references
-    // The cross-references in initializers only work when both the src and dst
-    // are defined.
-    auto refList = md->getReferencesMembers();
-    for (const auto &rmd : refList)
-    {
-      insertMemberReference(md,rmd, "inline");
-    }
-    // + source referenced by
-    auto refByList = md->getReferencedByMembers();
-    for (const auto &rmd : refByList)
-    {
-      insertMemberReference(rmd,md, "inline");
     }
     return;
   }
 
+  if (md->memberType()==MemberType::EnumValue)
+    return;
+
+  if (md->isHidden())
+    return;
+
+  DString memType;
+
+  DString qrefid = md->getOutputFileBase() + "_1" + md->anchor();
+  Refid refid = insertRefid(qrefid);
+
+  insertClassMember(md, refid, compounddef_refid, sectiondef_rowid);
+
+  if(!refid.isNew && existsMemberDef(refid))
+    return;
+
   bindIntParameter(memberdef_insert,":rowid", refid.rowid);
-  bindTextParameter(memberdef_insert,":kind",md->memberTypeName());
+  bindTextParameter(memberdef_insert,":kind",md->memberTypeName(),false);
   bindIntParameter(memberdef_insert,":prot",static_cast<int>(md->protection()));
-
   bindIntParameter(memberdef_insert,":static",md->isStatic());
+  // C++ specifiers written for every member kind
+  bindIntParameter(memberdef_insert,":nodiscard",md->isNoDiscard());
+  bindIntParameter(memberdef_insert,":constexpr",md->isConstExpr());
+  bindIntParameter(memberdef_insert,":consteval",md->isConstEval());
+  bindIntParameter(memberdef_insert,":constinit",md->isConstInit());
+  bindIntParameter(memberdef_insert,":thread_local",md->isThreadLocal());
   bindIntParameter(memberdef_insert,":extern",md->isExternal());
+  if (md->memberType()==MemberType::Enumeration)
+    bindIntParameter(memberdef_insert,":strong",md->isStrong());
+  bindMemberType(md);
+  insertMemberReimplements(md, refid);
+  bindTextParameter(memberdef_insert,":name",md->name(),false);
+  bindTextParameter(memberdef_insert,":qualifiedname",md->qualifiedName(),false);
 
-  bool isFunc=to_isFunction(md->memberType());
+  if (!md->getScopeString().empty())
+    bindTextParameter(memberdef_insert,":scope",md->getScopeString(),false);
 
-  if (isFunc)
-  {
-    const ArgumentList &al = md->argumentList();
-    bindIntParameter(memberdef_insert,":const",al.constSpecifier());
-    bindIntParameter(memberdef_insert,":volatile",al.volatileSpecifier());
-    bindIntParameter(memberdef_insert,":explicit",md->isExplicit());
-    bindIntParameter(memberdef_insert,":inline",md->isInline());
-    bindIntParameter(memberdef_insert,":final",md->isFinal());
-    bindIntParameter(memberdef_insert,":sealed",md->isSealed());
-    bindIntParameter(memberdef_insert,":new",md->isNew());
-    bindIntParameter(memberdef_insert,":optional",md->isOptional());
-    bindIntParameter(memberdef_insert,":required",md->isRequired());
-
-    bindIntParameter(memberdef_insert,":virt",static_cast<int>(md->virtualness()));
-  }
-
-  if (md->memberType() == MemberType::Variable)
-  {
-    bindIntParameter(memberdef_insert,":mutable",md->isMutable());
-    bindIntParameter(memberdef_insert,":thread_local",md->isThreadLocal());
-    bindIntParameter(memberdef_insert,":initonly",md->isInitonly());
-    bindIntParameter(memberdef_insert,":attribute",md->isAttribute());
-    bindIntParameter(memberdef_insert,":property",md->isProperty());
-    bindIntParameter(memberdef_insert,":readonly",md->isReadonly());
-    bindIntParameter(memberdef_insert,":bound",md->isBound());
-    bindIntParameter(memberdef_insert,":removable",md->isRemovable());
-    bindIntParameter(memberdef_insert,":constrained",md->isConstrained());
-    bindIntParameter(memberdef_insert,":transient",md->isTransient());
-    bindIntParameter(memberdef_insert,":maybevoid",md->isMaybeVoid());
-    bindIntParameter(memberdef_insert,":maybedefault",md->isMaybeDefault());
-    bindIntParameter(memberdef_insert,":maybeambiguous",md->isMaybeAmbiguous());
-    if (!md->bitfieldString().empty())
-    {
-      DString bitfield = md->bitfieldString();
-      if (bitfield.at(0)==':') bitfield=bitfield.mid(1);
-      bindTextParameter(memberdef_insert,":bitfield",bitfield.stripWhiteSpace());
-    }
-  }
-  else if (md->memberType() == MemberType::Property)
-  {
-    bindIntParameter(memberdef_insert,":readable",md->isReadable());
-    bindIntParameter(memberdef_insert,":writable",md->isWritable());
-    bindIntParameter(memberdef_insert,":gettable",md->isGettable());
-    bindIntParameter(memberdef_insert,":privategettable",md->isPrivateGettable());
-    bindIntParameter(memberdef_insert,":protectedgettable",md->isProtectedGettable());
-    bindIntParameter(memberdef_insert,":settable",md->isSettable());
-    bindIntParameter(memberdef_insert,":privatesettable",md->isPrivateSettable());
-    bindIntParameter(memberdef_insert,":protectedsettable",md->isProtectedSettable());
-    bindIntParameter(memberdef_insert,":initonly",md->isInitonly());
-
-    if (md->isAssign() || md->isCopy() || md->isRetain()
-     || md->isStrong() || md->isWeak())
-    {
-      int accessor=0;
-      if (md->isAssign())      accessor = 1;
-      else if (md->isCopy())   accessor = 2;
-      else if (md->isRetain()) accessor = 3;
-      else if (md->isStrong()) accessor = 4;
-      else if (md->isWeak())   accessor = 5;
-
-      bindIntParameter(memberdef_insert,":accessor",accessor);
-    }
-    bindTextParameter(memberdef_insert,":read",md->getReadAccessor());
-    bindTextParameter(memberdef_insert,":write",md->getWriteAccessor());
-  }
-  else if (md->memberType() == MemberType::Event)
-  {
-    bindIntParameter(memberdef_insert,":addable",md->isAddable());
-    bindIntParameter(memberdef_insert,":removable",md->isRemovable());
-    bindIntParameter(memberdef_insert,":raisable",md->isRaisable());
-  }
-
-  const MemberDef *rmd = md->reimplements();
-  if (rmd)
-  {
-    DString qreimplemented_refid = rmd->getOutputFileBase() + "_1" + rmd->anchor();
-
-    struct Refid reimplemented_refid = insertRefid(qreimplemented_refid);
-
-    bindIntParameter(reimplements_insert,":memberdef_rowid", refid.rowid);
-    bindIntParameter(reimplements_insert,":reimplemented_rowid", reimplemented_refid.rowid);
-    step(reimplements_insert,true);
-  }
-
-  LinkifyTextOptions options;
-  options.setScope(def).setFileScope(md->getBodyDef()).setSelf(md);
+  bindMemberDefLocation(md);
+  bindMemberDeclLocation(md);
+  bindMemberBodyLocation(md);
 
   // + declaration/definition arg lists
-  if (md->memberType()!=MemberType::Define &&
-      md->memberType()!=MemberType::Enumeration
+  if (md->memberType()!=MemberType::Define
+      && md->memberType()!=MemberType::Enumeration
      )
   {
-    if (md->memberType()!=MemberType::Typedef)
-    {
-      writeMemberTemplateLists(md);
-    }
+    insertMemberTemplateLists(md, refid);
     DString typeStr = md->typeString();
+    DString argsStr = md->argsString();
+    DString defStr  = md->definition();
+    defStr.stripPrefix("constexpr ");
+    defStr.stripPrefix("consteval ");
+    defStr.stripPrefix("constinit ");
     stripQualifiers(typeStr);
-    StringVector list;
-    linkifyText(TextGeneratorSqlite3Impl(list),typeStr,options);
-    if (!typeStr.empty())
+    if (typeStr=="auto")
     {
-      bindTextParameter(memberdef_insert,":type",typeStr);
+      size_t i=argsStr.rfind("->");
+      if (i!=DString::npos)
+      {
+        typeStr=argsStr.mid(i+2).stripWhiteSpace();
+        argsStr=argsStr.left(i).stripWhiteSpace();
+        // specifiers after the trailing return type belong to argsStr
+        if (stripKeyword(typeStr, "override", true))  argsStr += " override";
+        if (stripKeyword(typeStr, "final", true))     argsStr += " final";
+        if (stripKeyword(typeStr, "=0", false))       argsStr += "=0";
+        if (stripKeyword(typeStr, "=default", false)) argsStr += "=default";
+        if (stripKeyword(typeStr, "=delete", false))  argsStr += "=delete";
+        i=defStr.find("auto ");
+        if (i!=DString::npos)
+        {
+          defStr=defStr.left(i)+typeStr+defStr.mid(i+4);
+        }
+      }
+    }
+    DString noExceptExpr = extractNoExcept(argsStr);
+    if (!noExceptExpr.empty())
+    {
+      bindTextParameter(memberdef_insert,":noexceptexpression",noExceptExpr);
     }
 
-    if (!md->definition().empty())
+    DString typeJson = linkifyJson(def,md->getBodyDef(),md,typeStr);
+    if (!typeJson.empty())
     {
-      bindTextParameter(memberdef_insert,":definition",md->definition());
+      bindTextParameter(memberdef_insert,":type",typeJson);
     }
 
-    if (!md->argsString().empty())
+    if (!defStr.empty())
     {
-      bindTextParameter(memberdef_insert,":argsstring",md->argsString());
+      if (md->isTypeAlias())
+      {
+        defStr+=" = "+md->initializer();
+      }
+      bindTextParameter(memberdef_insert,":definition",defStr);
+    }
+
+    if (!argsStr.empty())
+    {
+      bindTextParameter(memberdef_insert,":argsstring",argsStr);
+    }
+  }
+  else if (md->memberType()==MemberType::Enumeration)
+  {
+    DString typeJson = linkifyJson(def,md->getBodyDef(),md,md->enumBaseType());
+    if (!typeJson.empty())
+    {
+      bindTextParameter(memberdef_insert,":type",typeJson);
     }
   }
 
-  bindTextParameter(memberdef_insert,":name",md->name());
-
   // Extract references from initializer
-  if (md->hasMultiLineInitializer() || md->hasOneLineInitializer())
+  // The cross-references in initializers
+  // only work when both the src and dst are defined.
+  // type aliases carry the initializer in the definition, not as <initializer>
+  if (!md->isTypeAlias() &&
+      (md->hasMultiLineInitializer() || md->hasOneLineInitializer()))
   {
-    bindTextParameter(memberdef_insert,":initializer",md->initializer());
-
+    // linkified JsonML text, also yields the link targets for the xrefs table
     StringVector list;
-    linkifyText(TextGeneratorSqlite3Impl(list),md->initializer(),options);
+    bindTextParameter(memberdef_insert,":initializer",
+        linkifyJson(def,md->getBodyDef(),md,md->initializer(),&list));
     for (const auto &s : list)
     {
       if (md->getBodyDef())
       {
         DBG_CTX(("initializer:%s %s %s %d\n",
               qPrint(md->anchor()),
-              qPrint(s),
+              s.c_str(),
               qPrint(md->getBodyDef()->getDefFileName()),
               md->getStartBodyLine()));
         DString qsrc_refid = md->getOutputFileBase() + "_1" + md->anchor();
-        struct Refid src_refid = insertRefid(qsrc_refid);
-        struct Refid dst_refid = insertRefid(s);
+        Refid src_refid = insertRefid(qsrc_refid);
+        Refid dst_refid = insertRefid(s.c_str());
         insertMemberReference(src_refid,dst_refid, "initializer");
       }
     }
   }
 
-  if ( !md->getScopeString().empty() )
+  if (!md->excpString().empty())
   {
-    bindTextParameter(memberdef_insert,":scope",md->getScopeString());
+    bindTextParameter(memberdef_insert,":exceptions",
+        linkifyJson(def,md->getBodyDef(),md,md->excpString()));
   }
 
-  // +Brief, detailed and inbody description
-  getSQLDesc(memberdef_insert,":briefdescription",md->briefDescription(),md);
-  getSQLDesc(memberdef_insert,":detaileddescription",md->documentation(),md);
-  getSQLDesc(memberdef_insert,":inbodydescription",md->inbodyDocumentation(),md);
+  bindDocParameter(memberdef_insert, ":briefdescription", md, md->briefFile(), md->briefLine(), md->briefDescription());
+  bindJsonParameter(memberdef_insert, ":detaileddescription", md, md->documentation(), false);
+  // in-body docs use the doc file with the in-body line
+  bindDocParameter(memberdef_insert, ":inbodydescription", md, md->docFile(), md->inbodyLine(), md->inbodyDocumentation());
 
-  // File location
-  if (md->getDefLine() != -1)
+  int memberdef_id=stepRowid(memberdef_insert);
+
+  if (isFunction(md))
   {
-    int file_id = insertPath(md->getDefFileName(),!md->isReference());
-    if (file_id!=-1)
-    {
-      bindIntParameter(memberdef_insert,":file_id",file_id);
-      bindIntParameter(memberdef_insert,":line",md->getDefLine());
-      bindIntParameter(memberdef_insert,":column",md->getDefColumn());
-
-      // definitions also have bodyfile/start/end
-      if (md->getStartBodyLine()!=-1)
-      {
-        int bodyfile_id = insertPath(md->getBodyDef()->absFilePath(),!md->getBodyDef()->isReference());
-        if (bodyfile_id == -1)
-        {
-            sqlite3_clear_bindings(memberdef_insert.stmt);
-        }
-        else
-        {
-            bindIntParameter(memberdef_insert,":bodyfile_id",bodyfile_id);
-            bindIntParameter(memberdef_insert,":bodystart",md->getStartBodyLine());
-            bindIntParameter(memberdef_insert,":bodyend",md->getEndBodyLine());
-        }
-      }
-    }
-  }
-
-  int memberdef_id=step(memberdef_insert,true);
-
-  if (isFunc)
-  {
-    insertMemberFunctionParams(memberdef_id,md,def);
+    insertFunctionArgs(memberdef_id,md,def);
   }
   else if (md->memberType()==MemberType::Define &&
-          !md->argsString().empty())
+      !md->argsString().empty())
   {
-    insertMemberDefineParams(memberdef_id,md,def);
+    insertDefineArgs(memberdef_id,md,def);
+  }
+  else if (md->memberType()==MemberType::Enumeration)
+  {
+    insertEnum(md, compounddef_refid);
   }
 
-  // + source references
-  // The cross-references in initializers only work when both the src and dst
-  // are defined.
-  for (const auto &refmd : md->getReferencesMembers())
-  {
-    insertMemberReference(md,refmd, "inline");
-  }
-  // + source referenced by
-  for (const auto &refmd : md->getReferencedByMembers())
-  {
-    insertMemberReference(refmd,md, "inline");
-  }
+  insertMemberReferences(md);
+  insertRequirementRefs(md,refid); // satisfies/verifies of the member
 }
 
-static void generateSqlite3Section( const Definition *d,
-                      const MemberList *ml,
-                      struct Refid scope_refid,
-                      const char * /*kind*/,
-                      const DString & /*header*/=DString(),
-                      const DString & /*documentation*/=DString())
+
+static bool memberVisible(const Definition *d,const MemberDef *md)
 {
-  if (ml==nullptr) return;
+  return Config_getBool(XML_NS_MEMB_FILE_SCOPE) ||
+    d->definitionType()!=Definition::TypeFile ||
+    md->getNamespaceDef()==0;
+}
+
+
+
+template<class G>
+static DString graphJsonML(G &g)
+{
+  TextStream t;
+  g.writeJsonML(t);
+  return DString(t.str());
+}
+
+
+static void insertGraphs(Refid refid,const DString &inh,const DString &collab,
+                         const DString &incdep,const DString &invincdep)
+{
+  if (inh.empty() && collab.empty() && incdep.empty() && invincdep.empty()) return;
+  if (!inh.empty())       bindTextParameter(compounddef_graphs,":inheritancegraph",inh);
+  if (!collab.empty())    bindTextParameter(compounddef_graphs,":collaborationgraph",collab);
+  if (!incdep.empty())    bindTextParameter(compounddef_graphs,":incdepgraph",incdep);
+  if (!invincdep.empty()) bindTextParameter(compounddef_graphs,":invincdepgraph",invincdep);
+  bindIntParameter(compounddef_graphs,":rowid",refid.rowid);
+  step(compounddef_graphs);
+}
+
+static void insertSection(const Definition *d,
+    const MemberList *ml,
+    Refid compounddef_refid,
+    const DString &kind,
+    const DString &header=DString(),
+    const DString &documentation=DString())
+{
+  if (ml==0) return;
+  int count=0;
   for (const auto &md : *ml)
   {
-    // TODO: necessary? just tracking what xmlgen does; xmlgen says:
-    // namespace members are also inserted in the file scope, but
-    // to prevent this duplication in the XML output, we filter those here.
-    if (d->definitionType()!=Definition::TypeFile || md->getNamespaceDef()==nullptr)
+    if (memberVisible(d,md) && (md->memberType()!=MemberType::EnumValue) &&
+        !md->isHidden())
     {
-      generateSqlite3ForMember(md, scope_refid, d);
+      count++;
+    }
+  }
+  if (count==0) return; // empty list
+
+  bindTextParameter(sectiondef_insert,":kind", kind,false);
+  if (!header.empty())
+  {
+    bindTextParameter(sectiondef_insert, ":header", header);
+  }
+  if (!documentation.empty())
+  {
+    bindJsonParameter(sectiondef_insert, ":description", d, documentation, false);
+  }
+  int rowid = stepRowid(sectiondef_insert);
+  for (const auto &md : *ml)
+  {
+    if (memberVisible(d,md))
+    {
+      insertMember(md,compounddef_refid, d, rowid);
     }
   }
 }
 
-static void associateAllClassMembers(const ClassDef *cd, struct Refid scope_refid)
+
+static void insertClassMembers(const ClassDef *cd, Refid compounddef_refid)
 {
   for (auto &mni : cd->memberNameInfoLinkedMap())
   {
@@ -1925,19 +2639,26 @@ static void associateAllClassMembers(const ClassDef *cd, struct Refid scope_refi
     {
       const MemberDef *md = mi->memberDef();
       DString qrefid = md->getOutputFileBase() + "_1" + md->anchor();
-      associateMember(md, insertRefid(qrefid), scope_refid);
+      Refid member_refid = insertRefid(qrefid);
+      insertClassMember(md, member_refid, compounddef_refid);
+      bindIntParameter(compoundmembers_order,":compounddef_rowid",compounddef_refid.rowid);
+      bindIntParameter(compoundmembers_order,":memberdef_rowid",member_refid.rowid);
+      if (!mi->ambiguityResolutionScope().empty()) // as writeListOfAllMembers
+      {
+        bindTextParameter(compoundmembers_order,":ambiguityscope",mi->ambiguityResolutionScope());
+      }
+      step(compoundmembers_order);
     }
   }
 }
 
-// many kinds: category class enum exception interface
-// module protocol record service singleton struct type union
-// enum is Java only (and is distinct from enum memberdefs)
-static void generateSqlite3ForClass(const ClassDef *cd)
-{
-  // NOTE: Skeptical about XML's version of these
-  // 'x' marks missing items XML claims to include
 
+static void insertClass(const ClassDef *cd)
+{
+  // many kinds: category class enum exception interface
+  // module protocol service singleton struct type union
+  // enum is Java only (and is distinct from enum memberdefs)
+  // 'x' marks missing items XML claims to include
   // + brief description
   // + detailed description
   // + template argument list(s)
@@ -1958,117 +2679,113 @@ static void generateSqlite3ForClass(const ClassDef *cd)
   if (cd->isHidden())           return; // skip hidden classes.
   if (cd->isAnonymous())        return; // skip anonymous compounds.
   if (cd->isImplicitTemplateInstance())  return; // skip generated template instances.
+  if (cd->isArtificial())       return; // skip artificially created classes
 
-  struct Refid refid = insertRefid(cd->getOutputFileBase());
+  Refid refid = insertRefid(cd->getOutputFileBase());
 
-  // can omit a class that already has a refid
-  if(!refid.created && compounddefExists(refid)){return;}
+  // class already stored (e.g. alias via an inline namespace): only index it again
+  if (compoundAlreadyGenerated(refid, cd->name()))
+    return;
+  insertCompoundIndex(refid);
 
-  bindIntParameter(compounddef_insert,":rowid", refid.rowid);
-
-  bindTextParameter(compounddef_insert,":name",cd->name());
-  bindTextParameter(compounddef_insert,":title",cd->title());
-  bindTextParameter(compounddef_insert,":kind",cd->compoundTypeString());
+  bindIntParameter(compounddef_insert,":rowid",refid.rowid);
+  bindTextParameter(compounddef_insert,":name",cd->name(),false);
+  bindTextParameter(compounddef_insert,":title",cd->title(), false);
+  bindTextParameter(compounddef_insert,":kind",cd->compoundTypeString(),false);
+  bindTextParameter(compounddef_insert,":language", to_string(cd->getLanguage()),false);
   bindIntParameter(compounddef_insert,":prot",static_cast<int>(cd->protection()));
   bindIntParameter(compounddef_insert,":final",cd->isFinal());
   bindIntParameter(compounddef_insert,":sealed",cd->isSealed());
   bindIntParameter(compounddef_insert,":abstract",cd->isAbstract());
   bindIntParameter(compounddef_insert,":ref",cd->isRef());
 
-  int file_id = insertPath(cd->getDefFileName());
-  bindIntParameter(compounddef_insert,":file_id",file_id);
-  bindIntParameter(compounddef_insert,":line",cd->getDefLine());
-  bindIntParameter(compounddef_insert,":column",cd->getDefColumn());
+  int deffile_id = insertPath(cd->getDefFileName());
+  bindIntParameter(compounddef_insert,":deffile_id",deffile_id);
+  bindIntParameter(compounddef_insert,":defline",cd->getDefLine());
+  bindIntParameter(compounddef_insert,":defcolumn",cd->getDefColumn());
 
-  // + include file
-  /*
-  TODO: I wonder if this can actually be cut (just here)
+  bindDefinitionHeader(compounddef_insert, cd->includeInfo());
 
-  We were adding this "include" to the "includes" table alongside
-  other includes (from a FileDef). However, FileDef and ClassDef are using
-  "includes" nodes in very a different way:
-  - With FileDef, it means the file includes another.
-  - With ClassDef, it means you should include this file to use this class.
-
-  Because of this difference, I added a column to compounddef, header_id, and
-  linked it back to the appropriate file. We could just add a nullable text
-  column that would hold a string equivalent to what the HTML docs include,
-  but the logic for generating it is embedded in
-  ClassDef::writeIncludeFiles(OutputList &ol).
-
-  That said, at least on the handful of test sets I have, header_id == file_id,
-  suggesting it could be cut and clients might be able to reconstruct it from
-  other values if there's a solid heuristic for *when a class will
-  have a header file*.
-  */
-  const IncludeInfo *ii=cd->includeInfo();
-  if (ii)
+  // bind body location (start/end/file) so Python can emit it
+  if (cd->getStartBodyLine() != -1 && cd->getBodyDef())
   {
-    DString nm = ii->includeName;
-    if (nm.empty() && ii->fileDef) nm = ii->fileDef->docName();
-    if (!nm.empty())
+    int bodyfile_id = insertPath(cd->getBodyDef()->absFilePath(),!cd->getBodyDef()->isReference());
+    if (bodyfile_id != -1)
     {
-      int header_id=-1;
-      if (ii->fileDef)
-      {
-        insertPath(ii->fileDef->absFilePath(),!ii->fileDef->isReference());
-      }
-      DBG_CTX(("-----> ClassDef includeInfo for %s\n", qPrint(nm)));
-      DBG_CTX(("       local    : %d\n", ii->local));
-      DBG_CTX(("       imported : %d\n", ii->imported));
-      if (ii->fileDef)
-      {
-          DBG_CTX(("header: %s\n", qPrint(ii->fileDef->absFilePath())));
-      }
-      DBG_CTX(("       file_id  : %d\n", file_id));
-      DBG_CTX(("       header_id: %d\n", header_id));
-
-      if(header_id!=-1)
-      {
-        bindIntParameter(compounddef_insert,":header_id",header_id);
-      }
+      bindIntParameter(compounddef_insert,":bodystart",cd->getStartBodyLine());
+      bindIntParameter(compounddef_insert,":bodyend",cd->getEndBodyLine());
+      bindIntParameter(compounddef_insert,":bodyfile_id",bodyfile_id);
     }
   }
 
-  getSQLDescCompound(compounddef_insert,":briefdescription",cd->briefDescription(),cd);
-  getSQLDescCompound(compounddef_insert,":detaileddescription",cd->documentation(),cd);
+  bindDocParameter(compounddef_insert, ":briefdescription", cd, cd->briefFile(), cd->briefLine(), cd->briefDescription());
+  bindJsonParameter(compounddef_insert, ":detaileddescription", cd, cd->documentation(), false);
 
   step(compounddef_insert);
+  insertRequirementRefs(cd,refid); // satisfies/verifies, as writeRequirementRefs
+
+  // class include info lives on compounddef (include_name/include_local/headerfile_id);
+  // the includes table holds only real file-to-file #include edges
 
   // + list of direct super classes
+  int base_order=0;
   for (const auto &bcd : cd->baseClasses())
   {
-    struct Refid base_refid = insertRefid(bcd.classDef->getOutputFileBase());
-    struct Refid derived_refid = insertRefid(cd->getOutputFileBase());
+    Refid base_refid = insertRefid(bcd.classDef->getOutputFileBase());
+    Refid derived_refid = insertRefid(cd->getOutputFileBase());
     bindIntParameter(compoundref_insert,":base_rowid", base_refid.rowid);
     bindIntParameter(compoundref_insert,":derived_rowid", derived_refid.rowid);
     bindIntParameter(compoundref_insert,":prot",static_cast<int>(bcd.prot));
     bindIntParameter(compoundref_insert,":virt",static_cast<int>(bcd.virt));
+    // same text and refid rule as basecompoundref
+    DString base_name = !bcd.templSpecifiers.empty() ?
+        insertTemplateSpecifierInScope(bcd.classDef->name(),bcd.templSpecifiers) :
+        bcd.classDef->displayName();
+    bindTextParameter(compoundref_insert,":base_name",base_name);
+    bindIntParameter(compoundref_insert,":base_linkable",bcd.classDef->isLinkable());
+    bindIntParameter(compoundref_insert,":base_order",base_order++);
     step(compoundref_insert);
   }
 
   // + list of direct sub classes
+  int derived_order=0;
+  std::map<int,int> derived_seen; // sub-classes sharing one refid (template instances)
   for (const auto &bcd : cd->subClasses())
   {
-    struct Refid derived_refid = insertRefid(bcd.classDef->getOutputFileBase());
-    struct Refid base_refid = insertRefid(cd->getOutputFileBase());
+    Refid derived_refid = insertRefid(bcd.classDef->getOutputFileBase());
+    int derived_dup = derived_seen[derived_refid.rowid]++;
+    Refid base_refid = insertRefid(cd->getOutputFileBase());
     bindIntParameter(compoundref_insert,":base_rowid", base_refid.rowid);
     bindIntParameter(compoundref_insert,":derived_rowid", derived_refid.rowid);
     bindIntParameter(compoundref_insert,":prot",static_cast<int>(bcd.prot));
     bindIntParameter(compoundref_insert,":virt",static_cast<int>(bcd.virt));
+    // derivedcompoundref text, in sub-class list order
+    bindTextParameter(compoundref_insert,":derived_name",bcd.classDef->displayName());
+    bindIntParameter(compoundref_insert,":derived_order",derived_order++);
+    bindIntParameter(compoundref_insert,":derived_dup",derived_dup); // 0 merges with the base side row
     step(compoundref_insert);
   }
 
+  // + inheritance / collaboration graphs
+  {
+    DotClassGraph inheritanceGraph(cd,GraphType::Inheritance);
+    DotClassGraph collaborationGraph(cd,GraphType::Collaboration);
+    insertGraphs(refid,
+        inheritanceGraph.isTrivial()   ? DString() : graphJsonML(inheritanceGraph),
+        collaborationGraph.isTrivial() ? DString() : graphJsonML(collaborationGraph),
+        DString(), DString());
+  }
+
   // + list of inner classes
-  writeInnerClasses(cd->getClasses(),refid);
+  insertInnerClasses(cd->getClasses(),refid);
 
   // + template argument list(s)
-  writeTemplateList(cd);
+  insertTemplateList(cd, refid);
 
   // + member groups
   for (const auto &mg : cd->getMemberGroups())
   {
-    generateSqlite3Section(cd,&mg->members(),refid,"user-defined",mg->header(),
+    insertSection(cd,&mg->members(),refid,"user-defined",mg->header(),
         mg->documentation());
   }
 
@@ -2077,39 +2794,77 @@ static void generateSqlite3ForClass(const ClassDef *cd)
   {
     if (!ml->listType().isDetailed())
     {
-      generateSqlite3Section(cd,ml.get(),refid,"user-defined");
+      insertSection(cd,ml.get(),refid,ml->listType().toXML());
     }
   }
 
   // + list of all members
-  associateAllClassMembers(cd, refid);
+  insertClassMembers(cd, refid);
 }
 
-static void generateSqlite3ForConcept(const ConceptDef *cd)
+// JsonML <conceptparts>: codepart listings and docpart doc blocks
+static DString conceptPartsJsonML(const ConceptDef *cd)
+{
+  DString out = "[\"conceptparts\"";
+  for (const auto &part : cd->conceptParts())
+  {
+    DString body;
+    JsonMLDocVisitor visitor(body, DString(".cpp"));
+    if (part.type==ConceptDef::PartType::Code)
+    {
+      visitor.writeCodeListing(cd->name(),part.content);
+      out += ",[\"codepart\",{\"line\":\""+DString(std::to_string(part.lineNr))+"\"}";
+    }
+    else
+    {
+      body = getJsonDoc(cd,part.content,cd->getDefFileName(),part.lineNr);
+      out += ",[\"docpart\",{\"col\":\""+DString(std::to_string(part.colNr))+
+             "\",\"line\":\""+DString(std::to_string(part.lineNr))+"\"}";
+    }
+    if (!body.empty()) out += ","+body;
+    out += "]";
+  }
+  out += "]";
+  return out;
+}
+
+static void insertConcept(const ConceptDef *cd)
 {
   if (cd->isReference() || cd->isHidden()) return; // skip external references
 
-  struct Refid refid = insertRefid(cd->getOutputFileBase());
-  if(!refid.created && compounddefExists(refid)){return;}
+  Refid refid = insertRefid(cd->getOutputFileBase());
+  if(!refid.isNew && compounddef_exists(refid))
+  {
+    insertCompoundIndex(refid); // repeated generation
+    return;
+  }
+  insertCompoundIndex(refid); // index order entry
+
   bindIntParameter(compounddef_insert,":rowid", refid.rowid);
   bindTextParameter(compounddef_insert,":name",cd->name());
   bindTextParameter(compounddef_insert,":kind","concept");
 
   int file_id = insertPath(cd->getDefFileName());
-  bindIntParameter(compounddef_insert,":file_id",file_id);
-  bindIntParameter(compounddef_insert,":line",cd->getDefLine());
-  bindIntParameter(compounddef_insert,":column",cd->getDefColumn());
+  bindIntParameter(compounddef_insert,":deffile_id",file_id); // current column names
+  bindIntParameter(compounddef_insert,":defline",cd->getDefLine());
+  bindIntParameter(compounddef_insert,":defcolumn",cd->getDefColumn());
 
-  getSQLDescCompound(compounddef_insert,":briefdescription",cd->briefDescription(),cd);
-  getSQLDescCompound(compounddef_insert,":detaileddescription",cd->documentation(),cd);
+  bindDocParameter(compounddef_insert, ":briefdescription", cd, cd->briefFile(), cd->briefLine(), cd->briefDescription());
+  bindJsonParameter(compounddef_insert, ":detaileddescription", cd, cd->documentation(), false);
+
+  // concept definition text
+  DString init = linkifyJson(cd,cd->getFileDef(),nullptr,cd->initializer());
+  if (!init.empty()) bindTextParameter(compounddef_insert,":initializer",init);
+  bindTextParameter(compounddef_insert,":conceptparts",conceptPartsJsonML(cd));
 
   step(compounddef_insert);
+  insertRequirementRefs(cd,refid); // satisfies/verifies, as writeRequirementRefs
 
   // + template argument list(s)
-  writeTemplateList(cd);
+  insertTemplateList(cd, refid);
 }
 
-static void generateSqlite3ForModule(const ModuleDef *mod)
+static void insertModule(const ModuleDef *mod)
 {
   // + contained class definitions
   // + contained concept definitions
@@ -2121,33 +2876,38 @@ static void generateSqlite3ForModule(const ModuleDef *mod)
   // - exports
   // + used files
 
-  if (mod->isReference() || mod->isHidden()) return;
+  if (mod->isReference() || mod->isHidden() || !mod->isPrimaryInterface()) return;
   struct Refid refid = insertRefid(mod->getOutputFileBase());
-  if(!refid.created && compounddefExists(refid)){return;}
+  if(!refid.isNew && compounddef_exists(refid)){insertCompoundIndex(refid);return;}
+  insertCompoundIndex(refid); // index order entry
   bindIntParameter(compounddef_insert,":rowid", refid.rowid);
   bindTextParameter(compounddef_insert,":name",mod->name());
   bindTextParameter(compounddef_insert,":kind","module");
 
   int file_id = insertPath(mod->getDefFileName());
-  bindIntParameter(compounddef_insert,":file_id",file_id);
-  bindIntParameter(compounddef_insert,":line",mod->getDefLine());
-  bindIntParameter(compounddef_insert,":column",mod->getDefColumn());
+  bindIntParameter(compounddef_insert,":deffile_id",file_id); // current column names
+  bindIntParameter(compounddef_insert,":defline",mod->getDefLine());
+  bindIntParameter(compounddef_insert,":defcolumn",mod->getDefColumn());
 
-  getSQLDescCompound(compounddef_insert,":briefdescription",mod->briefDescription(),mod);
-  getSQLDescCompound(compounddef_insert,":detaileddescription",mod->documentation(),mod);
+  bindDocParameter(compounddef_insert, ":briefdescription", mod, mod->briefFile(), mod->briefLine(), mod->briefDescription());
+  bindJsonParameter(compounddef_insert, ":detaileddescription", mod, mod->documentation(), false);
 
   step(compounddef_insert);
+  insertRequirementRefs(mod,refid); // satisfies/verifies, as writeRequirementRefs
+
+  // + files
+  insertInnerFiles(mod->getUsedFiles(),refid);
 
   // + contained class definitions
-  writeInnerClasses(mod->getClasses(),refid);
+  insertInnerClasses(mod->getClasses(),refid);
 
   // + contained concept definitions
-  writeInnerConcepts(mod->getConcepts(),refid);
+  insertInnerConcepts(mod->getConcepts(),refid);
 
   // + member groups
   for (const auto &mg : mod->getMemberGroups())
   {
-    generateSqlite3Section(mod,&mg->members(),refid,"user-defined",mg->header(),
+    insertSection(mod,&mg->members(),refid,"user-defined",mg->header(),
         mg->documentation());
   }
 
@@ -2156,16 +2916,14 @@ static void generateSqlite3ForModule(const ModuleDef *mod)
   {
     if (ml->listType().isDeclaration())
     {
-      generateSqlite3Section(mod,ml.get(),refid,"user-defined");
+      insertSection(mod,ml.get(),refid,"user-defined");
     }
   }
 
-  // + files
-  writeInnerFiles(mod->getUsedFiles(),refid);
 }
 
 // kinds: constants library module namespace package
-static void generateSqlite3ForNamespace(const NamespaceDef *nd)
+static void insertNamespace(const NamespaceDef *nd)
 {
   // + contained class definitions
   // + contained namespace definitions
@@ -2176,38 +2934,47 @@ static void generateSqlite3ForNamespace(const NamespaceDef *nd)
   // + location (file_id, line, column)
   // - files containing (parts of) the namespace definition
 
-  if (nd->isReference() || nd->isHidden()) return; // skip external references
-  struct Refid refid = insertRefid(nd->getOutputFileBase());
-  if(!refid.created && compounddefExists(refid)){return;}
-  bindIntParameter(compounddef_insert,":rowid", refid.rowid);
+  // skip external references
+  if (nd->isReference() || nd->isHidden())
+    return;
 
+  Refid refid = insertRefid(nd->getOutputFileBase());
+  // namespace already stored (inline namespace alias): only index it again
+  if (compoundAlreadyGenerated(refid, nd->name()))
+    return;
+  insertCompoundIndex(refid);
+
+  bindIntParameter(compounddef_insert,":rowid",refid.rowid);
   bindTextParameter(compounddef_insert,":name",nd->name());
-  bindTextParameter(compounddef_insert,":title",nd->title());
-  bindTextParameter(compounddef_insert,":kind","namespace");
+  bindTextParameter(compounddef_insert,":title",nd->title(),false);
+  bindTextParameter(compounddef_insert,":kind","namespace",false);
+  bindIntParameter(compounddef_insert,":inline",nd->isInline()); // compounddef inline attribute
+  bindTextParameter(compounddef_insert,":language", to_string(nd->getLanguage()),false);
 
-  int file_id = insertPath(nd->getDefFileName());
-  bindIntParameter(compounddef_insert,":file_id",file_id);
-  bindIntParameter(compounddef_insert,":line",nd->getDefLine());
-  bindIntParameter(compounddef_insert,":column",nd->getDefColumn());
+  int deffile_id = insertPath(nd->getDefFileName());
+  bindIntParameter(compounddef_insert,":deffile_id",deffile_id);
+  bindIntParameter(compounddef_insert,":defline",nd->getDefLine());
+  bindIntParameter(compounddef_insert,":defcolumn",nd->getDefColumn());
 
-  getSQLDescCompound(compounddef_insert,":briefdescription",nd->briefDescription(),nd);
-  getSQLDescCompound(compounddef_insert,":detaileddescription",nd->documentation(),nd);
+  bindDocParameter(compounddef_insert, ":briefdescription", nd, nd->briefFile(), nd->briefLine(), nd->briefDescription());
+  bindJsonParameter(compounddef_insert, ":detaileddescription", nd, nd->documentation(), false);
 
   step(compounddef_insert);
+  insertRequirementRefs(nd,refid); // satisfies/verifies, as writeRequirementRefs
 
   // + contained class definitions
-  writeInnerClasses(nd->getClasses(),refid);
+  insertInnerClasses(nd->getClasses(),refid);
 
   // + contained concept definitions
-  writeInnerConcepts(nd->getConcepts(),refid);
+  insertInnerConcepts(nd->getConcepts(),refid);
 
   // + contained namespace definitions
-  writeInnerNamespaces(nd->getNamespaces(),refid);
+  insertInnerNamespaces(nd->getNamespaces(),refid);
 
   // + member groups
   for (const auto &mg : nd->getMemberGroups())
   {
-    generateSqlite3Section(nd,&mg->members(),refid,"user-defined",mg->header(),
+    insertSection(nd,&mg->members(),refid,"user-defined",mg->header(),
         mg->documentation());
   }
 
@@ -2216,13 +2983,13 @@ static void generateSqlite3ForNamespace(const NamespaceDef *nd)
   {
     if (ml->listType().isDeclaration())
     {
-      generateSqlite3Section(nd,ml.get(),refid,"user-defined");
+      insertSection(nd,ml.get(),refid,ml->listType().toXML());
     }
   }
 }
 
 // kind: file
-static void generateSqlite3ForFile(const FileDef *fd)
+static void insertFile(const FileDef *fd)
 {
   // + includes files
   // + includedby files
@@ -2235,28 +3002,52 @@ static void generateSqlite3ForFile(const FileDef *fd)
   // + brief desc
   // + detailed desc
   // x source code
-  // + location (file_id, line, column)
+  // + location (deffile_id, line, column)
   // - number of lines
 
-  if (fd->isReference()) return; // skip external references
+  // skip external references
+  if (fd->isReference())
+    return;
 
-  struct Refid refid = insertRefid(fd->getOutputFileBase());
-  if(!refid.created && compounddefExists(refid)){return;}
-  bindIntParameter(compounddef_insert,":rowid", refid.rowid);
+  Refid refid = insertRefid(fd->getOutputFileBase());
+  if(!refid.isNew && compounddef_exists(refid))
+  {
+    insertCompoundIndex(refid); // repeated generation
+    return;
+  }
+  insertCompoundIndex(refid); // index order entry
 
-  bindTextParameter(compounddef_insert,":name",fd->name());
-  bindTextParameter(compounddef_insert,":title",fd->title());
-  bindTextParameter(compounddef_insert,":kind","file");
+  bindIntParameter(compounddef_insert,":rowid",refid.rowid);
+  bindTextParameter(compounddef_insert,":name",fd->name(),false);
+  bindTextParameter(compounddef_insert,":title",fd->title(),false);
+  bindTextParameter(compounddef_insert,":kind","file",false);
+  bindTextParameter(compounddef_insert,":language", to_string(fd->getLanguage()),false);
 
-  int file_id = insertPath(fd->getDefFileName());
-  bindIntParameter(compounddef_insert,":file_id",file_id);
-  bindIntParameter(compounddef_insert,":line",fd->getDefLine());
-  bindIntParameter(compounddef_insert,":column",fd->getDefColumn());
+  int deffile_id = insertPath(fd->getDefFileName());
+  bindIntParameter(compounddef_insert,":deffile_id",deffile_id);
+  bindIntParameter(compounddef_insert,":defline",fd->getDefLine());
+  bindIntParameter(compounddef_insert,":defcolumn",fd->getDefColumn());
 
-  getSQLDesc(compounddef_insert,":briefdescription",fd->briefDescription(),fd);
-  getSQLDesc(compounddef_insert,":detaileddescription",fd->documentation(),fd);
+  bindDocParameter(compounddef_insert, ":briefdescription", fd, fd->briefFile(), fd->briefLine(), fd->briefDescription());
+  bindJsonParameter(compounddef_insert, ":detaileddescription", fd, fd->documentation(), false);
 
-  step(compounddef_insert);
+  int rc = step(compounddef_insert);
+  insertRequirementRefs(fd,refid); // satisfies/verifies, as writeRequirementRefs
+  if (rc == -1)
+  {
+    printf("sqlite3_step: %s (rc: %d)\n", sqlite3_errmsg(compounddef_insert.db), rc);
+    return;
+  }
+  printf("FILE insert [%s]\n", fd->getOutputFileBase().data());
+
+  // + include / included-by graphs
+  {
+    DotInclDepGraph incDepGraph(fd,false);
+    DotInclDepGraph invIncDepGraph(fd,true);
+    insertGraphs(refid, DString(), DString(),
+        incDepGraph.isTrivial()    ? DString() : graphJsonML(incDepGraph),
+        invIncDepGraph.isTrivial() ? DString() : graphJsonML(invIncDepGraph));
+  }
 
   // + includes files
   for (const auto &ii : fd->includeFileList())
@@ -2299,7 +3090,8 @@ static void generateSqlite3ForFile(const FileDef *fd)
     bindIntParameter(incl_select,":local",isLocal);
     bindIntParameter(incl_select,":src_id",src_id);
     bindIntParameter(incl_select,":dst_id",dst_id);
-    if (step(incl_select,true,true)==0) {
+    if (stepRowid(incl_select,true)==0)
+    {
       bindIntParameter(incl_insert,":local",isLocal);
       bindIntParameter(incl_insert,":src_id",src_id);
       bindIntParameter(incl_insert,":dst_id",dst_id);
@@ -2338,7 +3130,8 @@ static void generateSqlite3ForFile(const FileDef *fd)
     bindIntParameter(incl_select,":local",isLocal);
     bindIntParameter(incl_select,":src_id",src_id);
     bindIntParameter(incl_select,":dst_id",dst_id);
-    if (step(incl_select,true,true)==0) {
+    if (stepRowid(incl_select,true)==0)
+    {
       bindIntParameter(incl_insert,":local",isLocal);
       bindIntParameter(incl_insert,":src_id",src_id);
       bindIntParameter(incl_insert,":dst_id",dst_id);
@@ -2347,18 +3140,18 @@ static void generateSqlite3ForFile(const FileDef *fd)
   }
 
   // + contained class definitions
-  writeInnerClasses(fd->getClasses(),refid);
+  insertInnerClasses(fd->getClasses(),refid);
 
   // + contained concept definitions
-  writeInnerConcepts(fd->getConcepts(),refid);
+  insertInnerConcepts(fd->getConcepts(),refid);
 
   // + contained namespace definitions
-  writeInnerNamespaces(fd->getNamespaces(),refid);
+  insertInnerNamespaces(fd->getNamespaces(),refid);
 
   // + member groups
   for (const auto &mg : fd->getMemberGroups())
   {
-    generateSqlite3Section(fd,&mg->members(),refid,"user-defined",mg->header(),
+    insertSection(fd,&mg->members(),refid,"user-defined",mg->header(),
           mg->documentation());
   }
 
@@ -2367,13 +3160,13 @@ static void generateSqlite3ForFile(const FileDef *fd)
   {
     if (ml->listType().isDeclaration())
     {
-      generateSqlite3Section(fd,ml.get(),refid,"user-defined");
+      insertSection(fd,ml.get(),refid,ml->listType().toXML());
     }
   }
 }
 
 // kind: group
-static void generateSqlite3ForGroup(const GroupDef *gd)
+static void insertGroup(const GroupDef *gd)
 {
   // + members
   // + member groups
@@ -2387,51 +3180,61 @@ static void generateSqlite3ForGroup(const GroupDef *gd)
   // + brief description
   // + detailed description
 
-  if (gd->isReference()) return; // skip external references.
+  // skip external references.
+  if (gd->isReference())
+    return;
 
-  struct Refid refid = insertRefid(gd->getOutputFileBase());
-  if(!refid.created && compounddefExists(refid)){return;}
-  bindIntParameter(compounddef_insert,":rowid", refid.rowid);
+  Refid refid = insertRefid(gd->getOutputFileBase());
+  if(!refid.isNew && compounddef_exists(refid))
+  {
+    insertCompoundIndex(refid); // repeated generation
+    return;
+  }
+  insertCompoundIndex(refid); // index order entry
 
+  bindIntParameter(compounddef_insert,":rowid",refid.rowid);
   bindTextParameter(compounddef_insert,":name",gd->name());
-  bindTextParameter(compounddef_insert,":title",gd->groupTitle());
-  bindTextParameter(compounddef_insert,":kind","group");
+  bindTextParameter(compounddef_insert,":title",gd->groupTitle(), false);
+  bindTextParameter(compounddef_insert,":titlemarkup",
+      getJsonTitle(gd,gd->groupTitle(),gd->getDefFileName(),gd->getDefLine()),false);
+  bindTextParameter(compounddef_insert,":kind","group",false);
 
-  int file_id = insertPath(gd->getDefFileName());
-  bindIntParameter(compounddef_insert,":file_id",file_id);
-  bindIntParameter(compounddef_insert,":line",gd->getDefLine());
-  bindIntParameter(compounddef_insert,":column",gd->getDefColumn());
+  int deffile_id = insertPath(gd->getDefFileName());
+  bindIntParameter(compounddef_insert,":deffile_id",deffile_id);
+  bindIntParameter(compounddef_insert,":defline",gd->getDefLine());
+  bindIntParameter(compounddef_insert,":defcolumn",gd->getDefColumn());
 
-  getSQLDesc(compounddef_insert,":briefdescription",gd->briefDescription(),gd);
-  getSQLDesc(compounddef_insert,":detaileddescription",gd->documentation(),gd);
+  bindDocParameter(compounddef_insert, ":briefdescription", gd, gd->briefFile(), gd->briefLine(), gd->briefDescription());
+  bindJsonParameter(compounddef_insert, ":detaileddescription", gd, gd->documentation(), false);
 
   step(compounddef_insert);
+  insertRequirementRefs(gd,refid); // satisfies/verifies, as writeRequirementRefs
 
   // + files
-  writeInnerFiles(gd->getFiles(),refid);
+  insertInnerFiles(gd->getFiles(),refid);
 
   // + classes
-  writeInnerClasses(gd->getClasses(),refid);
+  insertInnerClasses(gd->getClasses(),refid);
 
   // + concepts
-  writeInnerConcepts(gd->getConcepts(),refid);
+  insertInnerConcepts(gd->getConcepts(),refid);
 
   // + modules
-  writeInnerModules(gd->getModules(),refid);
+  insertInnerModules(gd->getModules(),refid);
 
   // + namespaces
-  writeInnerNamespaces(gd->getNamespaces(),refid);
+  insertInnerNamespaces(gd->getNamespaces(),refid);
 
   // + pages
-  writeInnerPages(gd->getPages(),refid);
+  insertInnerPages(gd->getPages(),refid);
 
   // + groups
-  writeInnerGroups(gd->getSubGroups(),refid);
+  insertInnerGroups(gd->getSubGroups(),refid);
 
   // + member groups
   for (const auto &mg : gd->getMemberGroups())
   {
-    generateSqlite3Section(gd,&mg->members(),refid,"user-defined",mg->header(),
+    insertSection(gd,&mg->members(),refid,"user-defined",mg->header(),
         mg->documentation());
   }
 
@@ -2440,58 +3243,214 @@ static void generateSqlite3ForGroup(const GroupDef *gd)
   {
     if (ml->listType().isDeclaration())
     {
-      generateSqlite3Section(gd,ml.get(),refid,"user-defined");
+      insertSection(gd,ml.get(),refid,ml->listType().toXML());
     }
   }
 }
 
 // kind: dir
-static void generateSqlite3ForDir(const DirDef *dd)
+static void insertDir(const DirDef *dd)
 {
   // + dirs
   // + files
   // + briefdescription
   // + detaileddescription
-  // + location (below uses file_id, line, column; XML just uses file)
-  if (dd->isReference()) return; // skip external references
+  // + location (below uses file_id, line, column)
 
-  struct Refid refid = insertRefid(dd->getOutputFileBase());
-  if(!refid.created && compounddefExists(refid)){return;}
-  bindIntParameter(compounddef_insert,":rowid", refid.rowid);
+  // skip external references
+  if (dd->isReference())
+    return;
 
+  Refid refid = insertRefid(dd->getOutputFileBase());
+  if(!refid.isNew && compounddef_exists(refid))
+  {
+    insertCompoundIndex(refid); // repeated generation
+    return;
+  }
+  insertCompoundIndex(refid); // index order entry
+
+  bindIntParameter(compounddef_insert,":rowid",refid.rowid);
   bindTextParameter(compounddef_insert,":name",dd->displayName());
-  bindTextParameter(compounddef_insert,":kind","dir");
+  bindTextParameter(compounddef_insert,":kind","dir",false);
 
-  int file_id = insertPath(dd->getDefFileName(),true,true,2);
-  bindIntParameter(compounddef_insert,":file_id",file_id);
+  int deffile_id = insertPath(dd->getDefFileName(),true,true,PATH_TYPE_DIR);
+  bindIntParameter(compounddef_insert,":deffile_id",deffile_id);
 
-  /*
-  line and column are weird here, but:
-  - dir goes into compounddef with all of the others
-  - the semantics would be fine if we set them to NULL here
-  - but defining line and column as NOT NULL is an important promise
-    for other compounds, so I don't want to loosen it
+  //line and column are weird here, but:
+  //- dir goes into compounddef with all of the others
+  //- the semantics would be fine if we set them to nullptr here
+  //- but defining line and column as NOT nullptr is an important promise
+  //for other compounds, so I don't want to loosen it
 
-  For reference, the queries return 1.
-  0 or -1 make more sense, but I see that as a change for DirDef.
-  */
-  bindIntParameter(compounddef_insert,":line",dd->getDefLine());
-  bindIntParameter(compounddef_insert,":column",dd->getDefColumn());
+  //For reference, the queries return 1.
+  //0 or -1 make more sense, but I see that as a change for DirDef.
+  bindIntParameter(compounddef_insert,":defline",dd->getDefLine());
+  bindIntParameter(compounddef_insert,":defcolumn",dd->getDefColumn());
 
-  getSQLDesc(compounddef_insert,":briefdescription",dd->briefDescription(),dd);
-  getSQLDesc(compounddef_insert,":detaileddescription",dd->documentation(),dd);
+  bindDocParameter(compounddef_insert, ":briefdescription", dd, dd->briefFile(), dd->briefLine(), dd->briefDescription());
+  bindJsonParameter(compounddef_insert, ":detaileddescription", dd, dd->documentation(), false);
 
   step(compounddef_insert);
+  insertRequirementRefs(dd,refid); // satisfies/verifies, as writeRequirementRefs
+
+  // + dirs
+  insertInnerDirs(dd->subDirs(),refid);
 
   // + files
-  writeInnerDirs(dd->subDirs(),refid);
-
-  // + files
-  writeInnerFiles(dd->getFiles(),refid);
+  insertInnerFiles(dd->getFiles(),refid);
 }
 
 // kinds: page, example
-static void generateSqlite3ForPage(const PageDef *pd,bool isExample)
+// JsonML <tableofcontents> of a page
+static DString pageTocJsonML(const PageDef *pd,const DString &pageName)
+{
+  const SectionRefs &sectionRefs = pd->getSectionRefs();
+  if (!pd->localToc().isXmlEnabled() || sectionRefs.empty()) return DString();
+  std::string out;
+  bool first=true;
+  // each element starts with its tag, so every non-root open/leaf is comma separated
+  auto open  = [&](const char *tag) { if (!first) out+=","; first=false; out+="[\""; out+=tag; out+="\""; };
+  auto close = [&]() { out+="]"; };
+  auto leaf  = [&](const char *tag,const DString &txt)
+  { out+=",[\""; out+=tag; out+="\",\""; out+=jsonEscape(txt.str()); out+="\"]"; };
+  int level=1;
+  int maxLevel = pd->localToc().xmlLevel();
+  std::vector<bool> inLi(maxLevel+1,false);
+  open("tableofcontents");
+  for (const SectionInfo *si : sectionRefs)
+  {
+    if (!si->type().isSection()) continue;
+    int nextLevel = si->type().level();
+    if (nextLevel>level)
+    {
+      for (int l=level;l<nextLevel;l++)
+      {
+        if (l < maxLevel) open("tableofcontents");
+      }
+    }
+    else if (nextLevel<level)
+    {
+      for (int l=level;l>nextLevel;l--)
+      {
+        if (l <= maxLevel && inLi[l]) close();
+        inLi[l]=false;
+        if (l <= maxLevel) close();
+      }
+    }
+    if (nextLevel <= maxLevel)
+    {
+      if (inLi[nextLevel])
+      {
+        close();
+      }
+      else if (level>nextLevel)
+      {
+        close();
+        open("tableofcontents");
+      }
+      DString titleDoc = si->title();
+      if (titleDoc.empty()) titleDoc = si->label();
+      open("tocsect");
+      leaf("name",titleDoc);
+      out+=",[\"docs\"";
+      DString docs = si->title().empty() ? DString() : getJsonDoc(pd,si->title(),pd->docFile(),pd->docLine());
+      if (!docs.empty()) { out+=","; out+=docs.str(); } // parsed title
+      out+="]";
+      leaf("reference",pageName+"_1"+si->label());
+      inLi[nextLevel]=true;
+      level = nextLevel;
+    }
+  }
+  while (level>1 && level <= maxLevel)
+  {
+    if (inLi[level]) close();
+    inLi[level]=false;
+    close();
+    level--;
+  }
+  if (level <= maxLevel && inLi[level]) close();
+  inLi[level]=false;
+  close();
+  return DString(out);
+}
+
+// JsonML <requirementslist> of the requirements page
+static DString requirementsListJsonML(const PageDef *pd)
+{
+  auto defsForReq = [](const RequirementIntf::DefinitionVector &defs,const char *tag)
+  {
+    DString r;
+    for (const auto &def : defs)
+    {
+      DString id = def->getOutputFileBase();
+      if (def->definitionType()==Definition::TypeMember) id += "_1"+def->anchor();
+      r += ",[\""+DString(tag)+"\",{\"refid\":"+jsonStr(id)+"},"+jsonStr(def->name())+"]";
+    }
+    return r;
+  };
+  DString out = "[\"requirementslist\"";
+  for (const auto &req : RequirementManager::instance().requirements())
+  {
+    out += ",[\"requirement\",{\"refid\":"+jsonStr(req->id());
+    if (auto tagFile = req->getTagFile(); !tagFile.empty())
+    {
+      out += ",\"tagfile\":"+jsonStr(stripFromPath(tagFile))+",\"page\":"+jsonStr(req->getExtPage());
+    }
+    out += "},[\"title\"";
+    DString title = getJsonTitle(pd,req->titleWithMarkup(),req->file(),req->line());
+    if (!title.empty()) out += ","+title;
+    out += "],[\"location\",{\"file\":"+jsonStr(stripFromPath(req->file()))+
+           ",\"line\":"+jsonStr(DString(std::to_string(req->line())))+"}]";
+    out += defsForReq(req->satisfiedBy(),"satisfiedby");
+    out += defsForReq(req->verifiedBy(),"verifiedby");
+    out += "]";
+  }
+  out += "]";
+  return out;
+}
+
+// the "requirements" page becomes a compound of kind requirements
+static void insertRequirementsPage(const PageDef *pd)
+{
+  Refid refid = insertRefid("requirements");
+  if (!refid.isNew && compounddef_exists(refid)) { insertCompoundIndex(refid); return; }
+  insertCompoundIndex(refid); // index order entry
+  bindIntParameter(compounddef_insert,":rowid",refid.rowid);
+  bindTextParameter(compounddef_insert,":name",pd->name());
+  bindTextParameter(compounddef_insert,":kind","requirements");
+  bindIntParameter(compounddef_insert,":deffile_id",insertPath(pd->getDefFileName()));
+  bindIntParameter(compounddef_insert,":defline",pd->getDefLine()); // NOT NULL columns
+  bindIntParameter(compounddef_insert,":defcolumn",pd->getDefColumn());
+  bindTextParameter(compounddef_insert,":requirementslist",requirementsListJsonML(pd));
+  step(compounddef_insert);
+}
+
+// one compound per local requirement
+static void insertRequirements(void)
+{
+  const PageDef *reqPage = RequirementManager::instance().requirementsPage();
+  for (const auto &req : RequirementManager::instance().requirements())
+  {
+    if (!req->getTagFile().empty()) continue; // external requirement
+    Refid refid = insertRefid(sqlRequirementId(req->id()));
+    if (!refid.isNew && compounddef_exists(refid)) { insertCompoundIndex(refid); continue; }
+    insertCompoundIndex(refid); // index order entry
+    bindIntParameter(compounddef_insert,":rowid",refid.rowid);
+    bindTextParameter(compounddef_insert,":name",req->id());
+    bindTextParameter(compounddef_insert,":kind","requirement");
+    bindTextParameter(compounddef_insert,":title",req->title());
+    DString titleJson = getJsonTitle(reqPage,req->titleWithMarkup(),req->file(),req->line());
+    if (!titleJson.empty()) bindTextParameter(compounddef_insert,":titlemarkup",titleJson);
+    bindIntParameter(compounddef_insert,":deffile_id",insertPath(req->file()));
+    bindIntParameter(compounddef_insert,":defline",req->line());
+    bindIntParameter(compounddef_insert,":defcolumn",1); // NOT NULL
+    DString doc = getJsonDoc(reqPage,req->doc(),req->file(),req->line());
+    if (!doc.empty()) bindTextParameter(compounddef_insert,":detaileddescription",doc);
+    step(compounddef_insert);
+  }
+}
+
+static void insertPage(const PageDef *pd,bool isExample)
 {
   // + name
   // + title
@@ -2499,32 +3458,48 @@ static void generateSqlite3ForPage(const PageDef *pd,bool isExample)
   // + documentation (detailed description)
   // + inbody documentation
   // + sub pages
-  if (pd->isReference()) return; // skip external references.
 
-  // TODO: do we more special handling if isExample?
+  // skip external references.
+  if (pd->isReference())
+    return;
 
   DString qrefid = pd->getOutputFileBase();
   if (pd->getGroupDef())
   {
     qrefid+="_"+pd->name();
   }
-  if (qrefid=="index") qrefid="indexpage"; // to prevent overwriting the generated index page.
 
-  struct Refid refid = insertRefid(qrefid);
+  // prevent overwriting the generated index page.
+  if (qrefid=="index")
+    qrefid="indexpage";
+  else if (qrefid=="requirements")
+  {
+    insertRequirementsPage(pd);
+    return;
+  }
+
+  Refid refid = insertRefid(qrefid);
 
   // can omit a page that already has a refid
-  if(!refid.created && compounddefExists(refid)){return;}
+  if(!refid.isNew && compounddef_exists(refid))
+  {
+    insertCompoundIndex(refid); // repeated generation
+    return;
+  }
+  insertCompoundIndex(refid); // index order entry
 
   bindIntParameter(compounddef_insert,":rowid",refid.rowid);
   // + name
-  bindTextParameter(compounddef_insert,":name",pd->name());
+  bindTextParameter(compounddef_insert,":name",pd->name(),false);
 
   DString title;
+  DString titleMarkup; // JsonML of the title, empty means plain text
   if (pd==Doxygen::mainPage.get()) // main page is special
   {
     if (mainPageHasTitle())
     {
       title = filterTitle(HtmlEntityMapper::instance().convertCharEntitiesToUTF8(Doxygen::mainPage->title()));
+      titleMarkup = getJsonTitle(pd,Doxygen::mainPage->title(),pd->getDefFileName(),pd->getDefLine());
     }
     else
     {
@@ -2533,44 +3508,228 @@ static void generateSqlite3ForPage(const PageDef *pd,bool isExample)
   }
   else
   {
-    SectionInfo *si = SectionManager::instance().find(pd->name());
+    // only a page with a section gets a <title>
+    const SectionInfo *si = SectionManager::instance().find(pd->name());
     if (si)
     {
-      title = si->title();
-    }
-    if (title.empty())
-    {
-      title = pd->title();
+      title = filterTitle(HtmlEntityMapper::instance().convertCharEntitiesToUTF8(si->title()));
+      titleMarkup = getJsonTitle(pd,si->title(),si->fileName(),si->lineNr());
     }
   }
 
   // + title
-  bindTextParameter(compounddef_insert,":title",title);
+  bindTextParameter(compounddef_insert,":title",title,false);
+  if (!titleMarkup.empty()) bindTextParameter(compounddef_insert,":titlemarkup",titleMarkup,false);
 
   bindTextParameter(compounddef_insert,":kind", isExample ? "example" : "page");
 
-  int file_id = insertPath(pd->getDefFileName());
+  int deffile_id = insertPath(pd->getDefFileName());
 
-  bindIntParameter(compounddef_insert,":file_id",file_id);
-  bindIntParameter(compounddef_insert,":line",pd->getDefLine());
-  bindIntParameter(compounddef_insert,":column",pd->getDefColumn());
+  bindIntParameter(compounddef_insert,":deffile_id",deffile_id);
+  bindIntParameter(compounddef_insert,":defline",pd->getDefLine());
+  bindIntParameter(compounddef_insert,":defcolumn",pd->getDefColumn());
 
   // + brief description
-  getSQLDesc(compounddef_insert,":briefdescription",pd->briefDescription(),pd);
-  // + documentation (detailed description)
-  getSQLDesc(compounddef_insert,":detaileddescription",pd->documentation(),pd);
+  bindDocParameter(compounddef_insert, ":briefdescription", pd, pd->briefFile(), pd->briefLine(), pd->briefDescription());
+  // + documentation (detailed description); examples also include their source
+  bindJsonParameter(compounddef_insert, ":detaileddescription",pd,
+      isExample ? pd->documentation()+"\n\\include "+pd->name() : pd->documentation(),false);
+
+  // + table of contents
+  DString pageName = pd->getOutputFileBase();
+  if (pd->getGroupDef()) pageName+=DString("_")+pd->name();
+  if (pageName=="index") pageName="indexpage";
+  DString toc = pageTocJsonML(pd,pageName);
+  if (!toc.empty()) bindTextParameter(compounddef_insert,":tableofcontents",toc);
 
   step(compounddef_insert);
+  insertRequirementRefs(pd,refid); // satisfies/verifies, as writeRequirementRefs
   // + sub pages
-  writeInnerPages(pd->getSubPages(),refid);
+  insertInnerPages(pd->getSubPages(),refid);
 }
 
 
-static sqlite3* openDbConnection()
+static void insertProject(void)
 {
+  bindTextParameter(project_insert,":name",Config_getString(PROJECT_NAME));
+  bindTextParameter(project_insert,":number",Config_getString(PROJECT_NUMBER));
+  bindTextParameter(project_insert,":brief",Config_getString(PROJECT_BRIEF));
+  step(project_insert);
+}
 
+  // + classes
+static void insertClasses(void)
+{
+  for (const auto &cd : *Doxygen::classLinkedMap)
+  {
+    msg("Generating Sqlite3 output for class {}\n",qPrint(cd->name()));
+    insertClass(cd.get());
+  }
+}
+
+  // + concepts
+static void insertConcepts(void)
+{
+  for (const auto &cd : *Doxygen::conceptLinkedMap)
+  {
+    msg("Generating Sqlite3 output for concept {}\n",qPrint(cd->name()));
+    insertConcept(cd.get());
+  }
+}
+
+  // + modules
+static void insertModules(void)
+{
+  for (const auto &mod : ModuleManager::instance().modules())
+  {
+    msg("Generating Sqlite3 output for module {}\n",qPrint(mod->name()));
+    insertModule(mod.get());
+  }
+}
+
+  // + namespaces
+static void insertNamespaces(void)
+{
+  for (const auto &nd : *Doxygen::namespaceLinkedMap)
+  {
+    msg("Generating Sqlite3 output for namespace {}\n",qPrint(nd->name()));
+    insertNamespace(nd.get());
+  }
+}
+
+  // + files
+static void insertFiles(void)
+{
+  for (const auto &fn : *Doxygen::inputNameLinkedMap)
+  {
+    for (const auto &fd : *fn)
+    {
+      msg("Generating Sqlite3 output for file {}\n",qPrint(fd->name()));
+      insertFile(fd.get());
+    }
+  }
+}
+
+  // + groups
+static void insertGroups(void)
+{
+  for (const auto &gd : *Doxygen::groupLinkedMap)
+  {
+    msg("Generating Sqlite3 output for group {}\n",qPrint(gd->name()));
+    insertGroup(gd.get());
+  }
+}
+
+  // + page
+static void insertPages(void)
+{
+  for (const auto &pd : *Doxygen::pageLinkedMap)
+  {
+    msg("Generating Sqlite3 output for page {}\n",qPrint(pd->name()));
+    insertPage(pd.get(),false);
+  }
+}
+
+  // + dirs
+static void insertDirs(void)
+{
+  for (const auto &dd : *Doxygen::dirLinkedMap)
+  {
+    msg("Generating Sqlite3 output for dir {}\n",qPrint(dd->name()));
+    insertDir(dd.get());
+  }
+}
+
+  // + examples
+static void insertExamples(void)
+{
+  for (const auto &pd : *Doxygen::exampleLinkedMap)
+  {
+    msg("Generating Sqlite3 output for example {}\n",qPrint(pd->name()));
+    insertPage(pd.get(),true);
+  }
+}
+
+  // + main page
+static void insertMainPage(void)
+{
+  if (Doxygen::mainPage)
+  {
+    msg("Generating Sqlite3 output for the main page\n");
+    insertPage(Doxygen::mainPage.get(),false);
+  }
+}
+//}
+
+
+//{ SQL Transaction
+static void beginTransaction(sqlite3 *db)
+{
+  char * sErrMsg = nullptr;
+  sqlite3_exec(db, "BEGIN TRANSACTION", nullptr, nullptr, &sErrMsg);
+}
+
+static void endTransaction(sqlite3 *db)
+{
+  char * sErrMsg = nullptr;
+  sqlite3_exec(db, "END TRANSACTION", nullptr, nullptr, &sErrMsg);
+}
+//}
+
+
+//{ PRAGMA
+static void pragmaTuning(sqlite3 *db)
+{
+  char * sErrMsg = nullptr;
+  sqlite3_exec(db, "PRAGMA synchronous = OFF", nullptr, nullptr, &sErrMsg);
+  sqlite3_exec(db, "PRAGMA journal_mode = MEMORY", nullptr, nullptr, &sErrMsg);
+  sqlite3_exec(db, "PRAGMA temp_store = MEMORY;", nullptr, nullptr, &sErrMsg);
+}
+//}
+
+
+//{ Schema setup
+static int initializeTables(sqlite3* db)
+{
+  msg("Initializing DB schema (tables)...\n");
+  for (unsigned int k = 0; k < sizeof(table_schema) / sizeof(table_schema[0]); k++)
+  {
+    const char *q = table_schema[k][1];
+    char *errmsg = nullptr;
+    int rc = sqlite3_exec(db, q, nullptr, nullptr, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+      err("failed to execute query: {}\n\t{}\n", q, errmsg);
+      return -1;
+    }
+  }
+  return 0;
+}
+
+static int initializeViews(sqlite3* db)
+{
+  msg("Initializing DB schema (views)...\n");
+  for (unsigned int k = 0; k < sizeof(view_schema) / sizeof(view_schema[0]); k++)
+  {
+    const char *q = view_schema[k][1];
+    char *errmsg = nullptr;
+    int rc = sqlite3_exec(db, q, nullptr, nullptr, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+      err("failed to execute query: {}\n\t{}\n", q, errmsg);
+      return -1;
+    }
+  }
+  return 0;
+}
+//}
+
+
+//{ SQL Connection
+static sqlite3* openDbConnection(void)
+{
   DString outputDirectory = Config_getString(SQLITE3_OUTPUT);
-  sqlite3 *db = nullptr;
+  sqlite3 *db;
 
   int rc = sqlite3_initialize();
   if (rc != SQLITE_OK)
@@ -2579,18 +3738,17 @@ static sqlite3* openDbConnection()
     return nullptr;
   }
 
-  std::string dbFileName = "doxygen_sqlite3.db";
-  FileInfo fi(outputDirectory.str()+"/"+dbFileName);
-
+  FileInfo fi(outputDirectory.str()+"/doxygen_sqlite3.db");
   if (fi.exists())
   {
     if (Config_getBool(SQLITE3_RECREATE_DB))
     {
-       Dir().remove(fi.absFilePath());
+      Dir().remove(fi.absFilePath());
     }
     else
     {
-      err("doxygen_sqlite3.db already exists! Rename, remove, or archive it to regenerate\n");
+      err("doxygen_sqlite3.db already exists! aborting sqlite3 output generation!\n");
+      err("If you wish to re-generate the database, remove or archive the existing copy first.\n");
       return nullptr;
     }
   }
@@ -2604,26 +3762,91 @@ static sqlite3* openDbConnection()
   if (rc != SQLITE_OK)
   {
     sqlite3_close(db);
-    err("Database open failed: doxygen_sqlite3.db\n");
+    err("sqlite3_open_v2 failed: {}\n", fi.absFilePath().c_str());
+    return nullptr;
   }
   return db;
 }
-//////////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////
-void generateSqlite3()
+
+static sqlite3* getDbConnection(void)
 {
-  // + classes
-  // + namespaces
-  // + files
-  // + groups
-  // + related pages
-  // + examples
-  // + main page
-  sqlite3 *db = openDbConnection();
-  if (db==nullptr)
+  static sqlite3* db = nullptr;
+
+  if (db)
+    return db;
+
+  db = openDbConnection();
+
+  return db;
+}
+//}
+
+
+//{ Prepare tools
+static int prepareStatement(sqlite3 *db, SqlStmt &s)
+{
+  int rc = sqlite3_prepare_v2(db,s.query,-1,&s.stmt,nullptr);
+  if (rc!=SQLITE_OK)
   {
-    return;
+    err("prepare failed for:\n  {}\n  {}\n", s.query, sqlite3_errmsg(db));
+    s.db = nullptr;
+    return -1;
   }
+  s.db = db;
+  return rc;
+}
+
+static int prepareStatements(sqlite3 *db)
+{
+  if (
+  -1==prepareStatement(db, meta_insert) ||
+  -1==prepareStatement(db, project_insert) ||
+  -1==prepareStatement(db, memberdef_select) ||
+  -1==prepareStatement(db, memberdef_insert) ||
+  -1==prepareStatement(db, compoundmembers_select) ||
+  -1==prepareStatement(db, compoundmembers_insert) ||
+  -1==prepareStatement(db, compoundmembers_order) ||
+  -1==prepareStatement(db, compoundmembers_section) ||
+  -1==prepareStatement(db, path_insert) ||
+  -1==prepareStatement(db, path_select) ||
+  -1==prepareStatement(db, refid_insert) ||
+  -1==prepareStatement(db, refid_select) ||
+  -1==prepareStatement(db, incl_insert)||
+  -1==prepareStatement(db, incl_select)||
+  -1==prepareStatement(db, param_insert) ||
+  -1==prepareStatement(db, param_select) ||
+  -1==prepareStatement(db, xrefs_select) ||
+  -1==prepareStatement(db, xrefs_insert) ||
+  -1==prepareStatement(db, reimplements_insert) ||
+  -1==prepareStatement(db, contains_insert) ||
+  -1==prepareStatement(db, compounddef_select) ||
+  -1==prepareStatement(db, compounddef_insert) ||
+  -1==prepareStatement(db, sectiondef_exists) ||
+  -1==prepareStatement(db, sectiondef_insert) ||
+  -1==prepareStatement(db, compoundref_insert) ||
+  -1==prepareStatement(db, compounddef_graphs) ||
+  -1==prepareStatement(db, compoundindex_insert) ||
+  -1==prepareStatement(db, compounddef_rename) ||
+  -1==prepareStatement(db, memberdef_param_insert) ||
+  -1==prepareStatement(db, templateparam_insert) ||
+  -1==prepareStatement(db, requirementref_insert) ||
+  -1==prepareStatement(db, memberdef_param_view_select)
+  )
+  {
+    return -1;
+  }
+  return 0;
+}
+//}
+
+
+//////////////////////////////////////////////////////////////////////////////
+void generateSqlite3(void)
+{
+  sqlite3 *db = getDbConnection();
+
+  if (db==nullptr)
+    return;
 
 # ifdef SQLITE3_DEBUG
   // debug: show all executed statements
@@ -2634,93 +3857,36 @@ void generateSqlite3()
   pragmaTuning(db);
 
   if (-1==initializeTables(db))
-    return;
-
-  if ( -1 == prepareStatements(db) )
   {
-    err("sqlite generator: prepareStatements failed!\n");
+    err("sqlite3: initializeTables failed!\n");
     return;
   }
 
-  recordMetadata();
-
-  // + classes
-  for (const auto &cd : *Doxygen::classLinkedMap)
-  {
-    msg("Generating Sqlite3 output for class {}\n",cd->name());
-    generateSqlite3ForClass(cd.get());
-  }
-
-  // + concepts
-  for (const auto &cd : *Doxygen::conceptLinkedMap)
-  {
-    msg("Generating Sqlite3 output for concept {}\n",cd->name());
-    generateSqlite3ForConcept(cd.get());
-  }
-
-  // + modules
-  for (const auto &mod : ModuleManager::instance().modules())
-  {
-    msg("Generating Sqlite3 output for module {}\n",mod->name());
-    generateSqlite3ForModule(mod.get());
-  }
-
-  // + namespaces
-  for (const auto &nd : *Doxygen::namespaceLinkedMap)
-  {
-    msg("Generating Sqlite3 output for namespace {}\n",nd->name());
-    generateSqlite3ForNamespace(nd.get());
-  }
-
-  // + files
-  for (const auto &fn : *Doxygen::inputNameLinkedMap)
-  {
-    for (const auto &fd : *fn)
-    {
-      msg("Generating Sqlite3 output for file {}\n",fd->name());
-      generateSqlite3ForFile(fd.get());
-    }
-  }
-
-  // + groups
-  for (const auto &gd : *Doxygen::groupLinkedMap)
-  {
-    msg("Generating Sqlite3 output for group {}\n",gd->name());
-    generateSqlite3ForGroup(gd.get());
-  }
-
-  // + page
-  for (const auto &pd : *Doxygen::pageLinkedMap)
-  {
-    msg("Generating Sqlite3 output for page {}\n",pd->name());
-    generateSqlite3ForPage(pd.get(),false);
-  }
-
-  // + dirs
-  for (const auto &dd : *Doxygen::dirLinkedMap)
-  {
-    msg("Generating Sqlite3 output for dir {}\n",dd->name());
-    generateSqlite3ForDir(dd.get());
-  }
-
-  // + examples
-  for (const auto &pd : *Doxygen::exampleLinkedMap)
-  {
-    msg("Generating Sqlite3 output for example {}\n",pd->name());
-    generateSqlite3ForPage(pd.get(),true);
-  }
-
-  // + main page
-  if (Doxygen::mainPage)
-  {
-    msg("Generating Sqlite3 output for the main page\n");
-    generateSqlite3ForPage(Doxygen::mainPage.get(),false);
-  }
-
-  // TODO: copied from initializeSchema; not certain if we should say/do more
-  // if there's a failure here?
   if (-1==initializeViews(db))
+  {
+    err("sqlite3: initializeViews failed!\n");
     return;
+  }
+
+  if (-1==prepareStatements(db) )
+  {
+    err("sqlite3: prepareStatements failed!\n");
+    return;
+  }
+
+  insertMeta();
+  insertProject();
+  insertClasses();
+  insertConcepts();
+  insertNamespaces();
+  insertFiles();
+  insertGroups();
+  insertPages();
+  insertRequirements();
+  insertDirs();
+  insertModules();
+  insertExamples();
+  insertMainPage();
 
   endTransaction(db);
 }

@@ -91,6 +91,7 @@ class DotNode
                bool topDown,bool toChildren,bool backArrows);
     void writeXML(TextStream &t,bool isClassGraph) const;
     void writeDocbook(TextStream &t,bool isClassGraph) const;
+    void writeJsonML(TextStream &t,bool isClassGraph) const;
     void writeDEF(TextStream &t) const;
     void writeLabel(TextStream &t, GraphType gt) const;
     void writeUrl(TextStream &t) const;

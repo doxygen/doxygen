@@ -316,6 +316,7 @@ add_library(doxymain STATIC
     singlecomment.cpp
     sitemap.cpp
     sqlite3gen.cpp
+    jsonmldocvisitor.cpp
     stlsupport.cpp
     symbolresolver.cpp
     tagreader.cpp
