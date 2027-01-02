@@ -79,16 +79,11 @@ Now you are set up for the simplest way to show your code on <em>Compiler Explor
 \endverbatim
 
 It will look like this:
+\image html ce_basic.png "Basic example"
+\image latex ce_basic.png "Basic example" width=15cm
 
- * \code{.cpp,ce}
- * // comment in a code block
- * #include <print>
- * int main() {
- *  std::println("Hello world!");
- * }
- * \endcode
-
-When you click on the <code>Run on Compiler Explorer</code> button, you see your code live!
+In HTML output when you click on the <code>Run on Compiler Explorer</code> button, you see your code live
+in case of an active connection to <em>Compiler Explorer</em>.
 
 \subsection simpleiframe Embedding \a Compiler Explorer directly in the \a HTML page
 
@@ -102,15 +97,10 @@ When you click on the <code>Run on Compiler Explorer</code> button, you see your
  * \endcode
 \endverbatim
 
-It will produce HTML code that renders in the browser like this:
+It will produce HTML code that renders in the browser like(in case of an active connection to <em>Compiler Explorer</em>):
 
- * \code{.cpp,ce:iframe}
- * // comment in a code block
- * #include <print>
- * int main() {
- *  std::println("Hello world!");
- * }
- * \endcode
+\image html ce_basic_iframe.png "Basic example in Compiler Explorer"
+\image latex ce_basic_iframe.png "Basic example in Compiler Explorer" width=15cm
 
 
 \subsection useclientstate Specifying the build settings for the example code
@@ -178,34 +168,10 @@ We can now specify the <em>Compiler Explorer Client State</em> for our code exam
  * \code{.cpp,ce_client_state:anyxx_ce.json}
  * ...
 \endverbatim
+
 This example is presented with a <em>Compiler Explorer</em> link:
- * \code{.cpp,ce_client_state:anyxx_ce}
- * #include <bit_factory/anyxx.hpp>
- * #include <catch2/catch_test_macros.hpp>
- * #include <string>
- * 
- * namespace {
- * struct circle {
- *   [[nodiscard]] std::string draw() const { return "Hello"; }
- * };
- * struct square {
- *   [[nodiscard]] std::string draw() const { return "World"; }
- * };
- * 
- * TRAIT(drawable, anyxx::dynamic_copyable, (FN(std::string, draw, (), const)))
- * 
- * void draw(std::stringstream& os,
- *           std::vector<anyxx::any<drawable>> const& drawables) {
- *   for (auto const& drawable : drawables) os << drawable.draw() << "\n";
- * }
- * 
- * TEST_CASE("Showcase1") {
- *   std::stringstream ss;
- *   draw(ss, {circle{}, square{}});
- *   CHECK(ss.str() == "Hello\nWorld\n");
- * }
- * }  // namespace
- * \endcode
+\image html ce_extended.png "Extended example"
+\image latex ce_extended.png "Extended example" width=15cm
 
 
 \subsection ensurecorrectsample Showing only correct code in your documentation
