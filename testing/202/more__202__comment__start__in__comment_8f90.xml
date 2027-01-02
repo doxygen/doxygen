@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="more__202__comment__start__in__comment_8f90" kind="file" language="Fortran">
+    <compoundname>more_202_comment_start_in_comment.f90</compoundname>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="more__202__comment__start__in__comment_8f90_1ac80bf1bfd64536a66db22af633d9cf51" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>subroutine</type>
+        <definition>subroutine copy</definition>
+        <argsstring>()</argsstring>
+        <name>copy</name>
+        <briefdescription>
+          <para>Copies data/* to backup/**/old, see text of the alias. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="more_202_comment_start_in_comment.f90" line="4" column="1" bodyfile="more_202_comment_start_in_comment.f90" bodystart="5" bodyend="4"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="more_202_comment_start_in_comment.f90"/>
+  </compounddef>
+</doxygen>

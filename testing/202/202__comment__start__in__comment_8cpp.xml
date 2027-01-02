@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="202__comment__start__in__comment_8cpp" kind="file" language="C++">
+    <compoundname>202_comment_start_in_comment.cpp</compoundname>
+    <sectiondef kind="define">
+      <memberdef kind="define" id="202__comment__start__in__comment_8cpp_1a3018c7600b7bb9866400596a56a57af7" prot="public" static="no">
+        <name>START</name>
+        <initializer>"//! or /*!" /**&lt; or dir/* */</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>String with the start of a comment. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="202_comment_start_in_comment.cpp" line="11" column="9" bodyfile="202_comment_start_in_comment.cpp" bodystart="11" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="202__comment__start__in__comment_8cpp_1a7e3ba13a65ca1eb893e8a01d8e89d570" prot="public" static="no">
+        <name>PACK</name>
+        <param>
+          <defname>...</defname>
+        </param>
+        <initializer>__VA_ARGS__</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Macro to expand. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="202_comment_start_in_comment.cpp" line="13" column="9" bodyfile="202_comment_start_in_comment.cpp" bodystart="13" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="202__comment__start__in__comment_8cpp_1aeb9a9972897c2caace7d670b45382aff" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int afterComments</definition>
+        <argsstring/>
+        <name>afterComments</name>
+        <initializer>= sizeof("//! or /**")</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Variable after the comments, see text of the alias. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="202_comment_start_in_comment.cpp" line="18" column="6" bodyfile="202_comment_start_in_comment.cpp" bodystart="18" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="202__comment__start__in__comment_8cpp_1a5192aa4f4293dc3dbea7a78d9f0368d6" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int afterCode</definition>
+        <argsstring/>
+        <name>afterCode</name>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+          <para>Variable after <javadoccode>/*!</javadoccode> and <javadoccode>//</javadoccode>, see text of the alias. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="202_comment_start_in_comment.cpp" line="27" column="6" bodyfile="202_comment_start_in_comment.cpp" bodystart="27" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="202_comment_start_in_comment.cpp"/>
+  </compounddef>
+</doxygen>
