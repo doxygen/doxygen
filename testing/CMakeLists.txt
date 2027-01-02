@@ -3,6 +3,7 @@ add_custom_target(tests
   COMMENT "Running doxygen tests..."
   COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/runtests.py --doxygen ${PROJECT_BINARY_DIR}/bin/doxygen --inputdir ${PROJECT_SOURCE_DIR}/testing --outputdir ${PROJECT_BINARY_DIR}/testing
   COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/test_search_file_labels.py --doxygen ${PROJECT_BINARY_DIR}/bin/doxygen
+  COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/test_search_snippets.py --doxygen ${PROJECT_BINARY_DIR}/bin/doxygen
   DEPENDS doxygen ${update_doxmlparser_dependency}
 )
 
@@ -20,7 +21,10 @@ foreach(TEST_FILE ${TEST_FILES})
   )
 endforeach()
 
-# the search index is not part of the XML output, so it has its own test script
+# The search indexes are not part of the XML output, so they have separate tests.
 add_test(NAME search_file_labels
   COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/test_search_file_labels.py --doxygen $<TARGET_FILE:doxygen>
+)
+add_test(NAME search_snippets
+  COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/test_search_snippets.py --doxygen $<TARGET_FILE:doxygen>
 )
