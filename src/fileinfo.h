@@ -36,6 +36,7 @@ class FileInfo
     bool isDir() const;
     bool isSymLink() const;
     std::string readLink() const;
+    bool isSameFile(const std::string &name) const;
     std::string filePath() const;
     std::string absFilePath() const;
     std::string fileName() const;

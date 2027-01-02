@@ -26,7 +26,7 @@ add_test(NAME search_file_labels
   COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/test_search_file_labels.py --doxygen $<TARGET_FILE:doxygen>
 )
 
-# neither are the image files that are copied to the output
+# neither are the image files that are copied to the output and the warnings about them
 add_test(NAME images
   COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/test_images.py --doxygen $<TARGET_FILE:doxygen>
 )

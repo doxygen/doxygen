@@ -35,11 +35,15 @@
 #include "markdown.h"
 
 // standard includes
+#include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <memory>
+#include <set>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 // other includes
@@ -60,6 +64,7 @@
 #include "section.h"
 #include "stringutil.h"
 #include "trace.h"
+#include "utf8.h"
 #include "util.h"
 
 #if !ENABLE_MARKDOWN_TRACING
@@ -170,6 +175,10 @@ struct Markdown::Private
   size_t findEmphasisChar(std::string_view, char c, size_t c_size);
   void addStrEscapeUtf8Nbsp(std::string_view data);
   void processInline(std::string_view data);
+  void trackSource(std::string_view data,size_t endPos);
+  void trackOpenElements();
+  bool isImageBlockAllowed();
+  FileDef *findImage(DString &link,bool isInline,bool &isRelative);
   void writeMarkdownImage(std::string_view fmt, bool inline_img, bool explicitTitle,
       const DString &title, const DString &content,
       const DString &link, const DString &attributes,
@@ -196,6 +205,12 @@ struct Markdown::Private
   DString       fileName;
   int            lineNr = 0;
   int            indentLevel=0;  // 0 is outside markdown, -1=page level
+  int            inlineLevel=0;  // nesting level of processInline()
+  DString       sourceFile;      // file that contains the text, differs from fileName for included text
+  int            sourceLine=0;   // line in sourceFile at position sourcePos in out
+  size_t         sourcePos=0;
+  std::multiset<std::string> openElements; // open elements in out that cannot contain an image block
+  size_t         elementPos=0;   // position in out up to where openElements is determined
   DString       out;
 };
 
@@ -1062,6 +1077,7 @@ int Markdown::Private::processQuoted(std::string_view data,size_t)
   }
   if (i<size && data[i]=='"' && nl<2)
   {
+    trackSource(data,i);
     out+=data.substr(0,i+1);
     AUTO_TRACE_EXIT("result={}",i+2);
     return static_cast<int>(i+1);
@@ -1220,6 +1236,309 @@ int Markdown::Private::processEmphasis(std::string_view data,size_t offset)
     return ret+3;
   }
   return 0;
+}
+
+/** Returns the absolute path of \a target, which is relative to the directory of \a sourceFile. */
+static DString resolveRelativePath(const DString &sourceFile,const DString &target)
+{
+  return FileInfo(FileInfo(sourceFile.str()).dirPath()+"/"+target.str()).absFilePath();
+}
+
+/** Returns \a link with each %XX sequence replaced by the character it stands for.
+ *  Keeps %00 and %5C, as these would end the path or separate directories.
+ */
+static DString decodeLink(const DString &link)
+{
+  std::string result;
+  for (size_t i=0; i<link.length(); i++)
+  {
+    char c = link.at(i);
+    if (c=='%' && isxdigit(static_cast<uint8_t>(link.at(i+1))) && isxdigit(static_cast<uint8_t>(link.at(i+2))))
+    {
+      const char decoded = static_cast<char>(std::stoi(link.mid(i+1,2).str(),nullptr,16));
+      if (decoded!='\0' && decoded!='\\')
+      {
+        c = decoded;
+        i+=2;
+      }
+    }
+    result+=c;
+  }
+  return result;
+}
+
+/** Returns true if \a s is valid UTF-8. On Windows other text cannot be converted to a path. */
+static bool isValidUtf8(const std::string &s)
+{
+  for (size_t i=0; i<s.length(); )
+  {
+    const uint8_t len = getUTF8CharNumBytes(s[i]);
+    if (i+len>s.length()) return false;
+    for (size_t j=i+1; j<i+len; j++)
+    {
+      if ((static_cast<uint8_t>(s[j])&0xC0)!=0x80) return false;
+    }
+    const uint32_t code = getUnicodeForUTF8CharAt(s,i);
+    const uint8_t expectedLen = code<0x80 ? 1 : code<0x800 ? 2 : code<0x10000 ? 3 : 4;
+    if (len!=expectedLen || (code>=0xD800 && code<0xE000) || code>0x10FFFF) return false;
+    i+=len;
+  }
+  return true;
+}
+
+/** Returns the image in IMAGE_PATH that is the same file as \a path, or nullptr if there is none.
+ *  The paths themselves can differ, as symbolic links to directories in IMAGE_PATH are resolved.
+ */
+static FileDef *findImageByPath(const DString &path)
+{
+  FileInfo fi(path.str());
+  if (const FileName *fn = Doxygen::imageNameLinkedMap->find(fi.fileName()))
+  {
+    for (const auto &fd : *fn)
+    {
+      if (fi.isSameFile(fd->absFilePath().str())) return fd.get();
+    }
+  }
+  return nullptr;
+}
+
+/** Returns the shortest name with which \\image finds image \a fd and no other image,
+ *  or an empty string if there is none or if it has characters that do not work in each output.
+ */
+static DString uniqueImageName(const FileDef *fd)
+{
+  auto isUsable = [&fd](const DString &name)
+  {
+    bool ambig = false;
+    return name.str().find_first_of("\"\n#?%{}")==std::string::npos &&
+           Doxygen::imageNameLinkedMap->findFileDef(name,ambig)==fd && !ambig;
+  };
+  DString path = fd->absFilePath();
+  for (size_t i=path.rfind('/'); i!=DString::npos && i>0; i=path.rfind('/',i-1))
+  {
+    DString name = path.mid(i+1);
+    if (isUsable(name)) return name;
+  }
+  return isUsable(path) ? path : DString();
+}
+
+/** Returns true if \\includegraphics of LaTeX can read an image with the given \a name. */
+static bool isLatexImage(const DString &name)
+{
+  if (name.endsWith(".eps") || name.endsWith(".mps")) return true;
+  if (!Config_getBool(USE_PDFLATEX)) return name.endsWith(".ps"); // latex needs PostScript images
+  for (const char *ext : { ".png", ".jpg", ".jpeg", ".pdf", ".PNG", ".JPG", ".JPEG", ".PDF" })
+  {
+    if (name.endsWith(ext)) return true;
+  }
+  return false;
+}
+
+/** Returns the position of the last \a command that starts in \a data up to \a endPos and is not escaped. */
+static size_t findLastCommand(std::string_view data,std::string_view command,size_t endPos)
+{
+  size_t i = data.rfind(command,endPos);
+  while (i!=std::string_view::npos && i>0 && (data[i-1]=='\\' || data[i-1]=='@')) i=data.rfind(command,i-1);
+  return i;
+}
+
+/** Keeps track of the file and line that the text comes from: text included with \\include{doc} has an \\ifile and
+ *  an \\iline command in front of it and after it. This handles the last one that starts in \a data up to \a endPos.
+ */
+void Markdown::Private::trackSource(std::string_view data,size_t endPos)
+{
+  if (size_t i=findLastCommand(data,"\\ifile \"",endPos); i!=std::string_view::npos)
+  {
+    i+=8;
+    sourceFile = data.substr(i,data.find('"',i)-i);
+  }
+  if (size_t i=findLastCommand(data,"\\iline ",endPos); i!=std::string_view::npos)
+  {
+    sourceLine = atoi(data.data()+i+7);
+    sourcePos = out.length();
+  }
+}
+
+/** Returns the length of the HTML tag at the start of \a data, or 0 if it is not a tag according to HTMLTAG in doctokenizer.l. */
+static size_t parseHtmlTag(std::string_view data,std::string &name,bool &isEndTag,bool &isEmptyTag,bool &hasHref)
+{
+  const size_t size = data.size();
+  size_t i = 1;
+  auto skipSpaces = [&]() { i = std::min(data.find_first_not_of(" \t\r\n",i),size); };
+  auto parseName = [&](std::string_view otherChars)
+  {
+    const size_t start = i;
+    if (i<size && ((data[i]>='0' && data[i]<='9') || data[i]=='-' || data[i]==':')) return DString(); // not at the start
+    while (i<size && (isIdChar(data[i]) || otherChars.find(data[i])!=std::string_view::npos)) i++;
+    return DString(data.substr(start,i-start)).lower(); // the case does not matter
+  };
+  isEndTag = i<size && data[i]=='/';
+  if (isEndTag) i++;
+  name = parseName("_$").str();
+  if (name.empty()) return 0;
+  hasHref = false;
+  bool isUnquoted = false; // a / directly after an attribute without quotes is part of that attribute
+  while (i<size)
+  {
+    const size_t start = i;
+    skipSpaces();
+    isEmptyTag = i<size && data[i]=='/' && (i>start || !isUnquoted);
+    if (i<size && data[i]=='>') return i+1;
+    if (literal_at(data.substr(i),"/>")) return i+2;
+    if (i==start) return 0; // no space in front of the attribute
+    const DString attr = parseName("_-:");
+    if (attr.empty()) return 0;
+    if (attr=="href") hasHref = true;
+    isUnquoted = true;
+    const size_t end = i;
+    skipSpaces();
+    if (i==size || data[i]!='=') // no value
+    {
+      i = end;
+      continue;
+    }
+    i++;
+    skipSpaces();
+    const size_t valueStart = i;
+    if (i==size) return 0;
+    isUnquoted = data[i]!='"' && data[i]!='\'';
+    i = isUnquoted ? data.find_first_of(" \t\r\n'\"<>",i) : data.find(data[i],i+1);
+    if (i==std::string_view::npos || i==valueStart) return 0;
+    if (!isUnquoted) i++;
+  }
+  return 0;
+}
+
+/** Updates \a openElements for the text that was written since the previous call. */
+void Markdown::Private::trackOpenElements()
+{
+  static const std::unordered_set<std::string> htmlTags =
+  {
+    "a", "see", "caption", "h1", "h2", "h3", "h4", "h5", "h6",
+    "u", "s", "strike", "del", "ins", "sub", "sup"
+  };
+  auto close = [this](const std::string &name)
+  {
+    if (auto it=openElements.find(name); it!=openElements.end()) openElements.erase(it);
+  };
+  const std::string_view text = out.view();
+  const size_t size = text.size();
+  size_t &i = elementPos;
+  while (i<size)
+  {
+    const size_t start = i++;
+    const char c = text[start];
+    if (c=='}')
+    {
+      close("{@link");
+    }
+    else if (c=='<' && literal_at(text.substr(i),"!--")) // skip HTML comment
+    {
+      i = std::min(text.find("-->",i),size);
+    }
+    else if ((c=='\\' || c=='@') && i<size && (text[i]=='\\' || text[i]=='@' || text[i]=='<' || text[i]=='"')) // escaped
+    {
+      i++;
+    }
+    else if (literal_at(text.substr(start),"'\"'")) // not the start of a text in quotes
+    {
+      i+=2;
+    }
+    else if (c=='"') // text in quotes is a single word, which can contain \"
+    {
+      size_t end = text.find('"',i);
+      for (size_t next=end; next!=std::string_view::npos && text[end-1]=='\\'; next=text.find('"',end+1)) end = next;
+      if (end!=std::string_view::npos) i = end+1;
+    }
+    else if (c=='<')
+    {
+      std::string name;
+      bool isEndTag = false, isEmptyTag = false, hasHref = false;
+      const size_t length = parseHtmlTag(text.substr(start),name,isEndTag,isEmptyTag,hasHref);
+      if (length==0) continue; // not a tag
+      i = start+length;
+      if (htmlTags.find(name)==htmlTags.end()) continue;
+      if (isEndTag)
+      {
+        close(name);
+      }
+      // <a> is only a link if it has a href, also if it is written as <a href="x"/>, and / is ignored for <caption/>
+      else if (name=="a" ? hasHref : name=="caption" || !isEmptyTag)
+      {
+        openElements.insert(name);
+      }
+    }
+    else if (c=='\\' || c=='@')
+    {
+      const size_t nameStart = i;
+      while (i<size && isIdChar(text[i])) i++;
+      std::string name = DString(text.substr(nameStart,i-nameStart)).lower().str();
+      if (name=="parblock" || name=="link") // these cannot be nested
+      {
+        if (name=="link" && start>0 && text[start-1]=='{') name = "{@link"; // {@link ...}
+        if (openElements.find(name)==openElements.end()) openElements.insert(name);
+      }
+      else if (name=="endparblock" || name=="endlink")
+      {
+        close(name.substr(3));
+      }
+    }
+  }
+}
+
+/** Returns false if the text written so far ends inside something that cannot contain an image block:
+ *  \\image ends the item of a \\todo with a \\parblock, and in most of the others a block stops the PDF build.
+ */
+bool Markdown::Private::isImageBlockAllowed()
+{
+  trackOpenElements();
+  return openElements.empty();
+}
+
+/** Searches for the image that \a link refers to.
+ *  A link that starts with ./ or ../ is relative to the directory of the file containing it.
+ *  If that file is an image in IMAGE_PATH, \a isRelative is set to true and \a link is replaced
+ *  by a name that identifies the image. Otherwise \a link is searched for like any other name.
+ *  Returns nullptr if the image should be written as an HTML img tag.
+ */
+FileDef *Markdown::Private::findImage(DString &link,bool isInline,bool &isRelative)
+{
+  bool ambig = false;
+  FileDef *fd = Doxygen::imageNameLinkedMap->findFileDef(link,ambig);
+  if (!link.startsWith("./") && !link.startsWith("../")) return fd;
+
+  const DString target = decodeLink(link);
+  if (!isValidUtf8(target.str())) return fd;
+  DString path = resolveRelativePath(sourceFile,target);
+  FileDef *relFd = findImageByPath(path);
+  DString name = relFd ? uniqueImageName(relFd) : DString();
+  if (!name.empty())
+  {
+    if (fd || (!isInline && isImageBlockAllowed()))
+    {
+      isRelative = true;
+      link = "\""+name+"\"";
+      return relFd;
+    }
+    // \image ends a title, the text of a page link, a \todo item, or the paragraph if it is the last on a line,
+    // so use an img tag for an image that does not stand alone, which needs a name without a directory
+    if (name.find('/')==DString::npos)
+    {
+      link = name;
+      return nullptr;
+    }
+  }
+  // no warning if the file is used, because the link itself also finds it
+  if ((relFd==nullptr || fd!=relFd) && FileInfo(path.str()).isFile())
+  {
+    int line = sourceLine + static_cast<int>(std::count(out.view().begin()+sourcePos,out.view().end(),'\n'));
+    warn_doc_error(sourceFile, line, "image '{}' {}, because '{}' {}.", link,
+        fd ? "is replaced by '"+fd->absFilePath()+"'" : DString("is not copied for this link"), path,
+        relFd==nullptr ? "is not found in IMAGE_PATH. Please add the file or its directory to IMAGE_PATH" :
+        name.empty()   ? "has no unique name without special characters in IMAGE_PATH" :
+                         "has no unique file name in IMAGE_PATH, which is needed for an image that does not stand alone");
+  }
+  return fd;
 }
 
 void Markdown::Private::writeMarkdownImage(
@@ -1590,15 +1909,20 @@ int Markdown::Private::processLink(const std::string_view data,size_t offset)
   }
   else if (isImageLink)
   {
-    bool ambig = false;
+    bool isRelative = false;
     FileDef *fd=nullptr;
     if (link.find("@ref ")!=DString::npos || link.find("\\ref ")!=DString::npos ||
-        (fd=Doxygen::imageNameLinkedMap->findFileDef(link,ambig)))
+        (fd=findImage(link,isImageInline || inlineLevel>1,isRelative)))
         // assume doxygen symbol link or local image link
     {
+      // an image block cannot be part of a link or of emphasized text
+      if (isRelative && inlineLevel>1) isImageInline = true;
       // check if different handling is needed per format
       writeMarkdownImage("html",    isImageInline, explicitTitle, title, content, link, attributes, fd);
-      writeMarkdownImage("latex",   isImageInline, explicitTitle, title, content, link, attributes, fd);
+      if (!isRelative || isLatexImage(fd->name()))
+      {
+        writeMarkdownImage("latex", isImageInline, explicitTitle, title, content, link, attributes, fd);
+      }
       writeMarkdownImage("rtf",     isImageInline, explicitTitle, title, content, link, attributes, fd);
       writeMarkdownImage("docbook", isImageInline, explicitTitle, title, content, link, attributes, fd);
       writeMarkdownImage("xml",     isImageInline, explicitTitle, title, content, link, attributes, fd);
@@ -1621,11 +1945,6 @@ int Markdown::Private::processLink(const std::string_view data,size_t offset)
   }
   else
   {
-    auto resolveRelativePath = [&](const DString &target)
-    {
-      FileInfo source(fileName.str());
-      return DString(FileInfo(source.dirPath()+"/"+target.str()).absFilePath());
-    };
     DString commandTarget;
     bool isSubpage = false;
     bool isRelativeRef = false;
@@ -1643,7 +1962,8 @@ int Markdown::Private::processLink(const std::string_view data,size_t offset)
         }
         if (fileTarget.startsWith("./") || fileTarget.startsWith("../"))
         {
-          commandTarget = resolveRelativePath(fileTarget);
+          // a page link in included text is relative to the including file
+          commandTarget = resolveRelativePath(fileName,fileTarget);
           isRelativeRef = true;
         }
         break;
@@ -1668,7 +1988,8 @@ int Markdown::Private::processLink(const std::string_view data,size_t offset)
         out+="@ref \"";
         if (link.startsWith("./") || link.startsWith("../"))
         {
-          link = resolveRelativePath(link);
+          // a page link in included text is relative to the including file
+          link = resolveRelativePath(fileName,link);
         }
         if (!(Portable::isAbsolutePath(link) || isURL(link)))
         {
@@ -1917,7 +2238,9 @@ int Markdown::Private::processSpecialCommand(std::string_view data, size_t offse
         if (dstrncmp(&data[i+1],endBlockName.data(),l)==0)
         {
           //printf("found end at %d\n",i);
+          trackOpenElements();
           addStrEscapeUtf8Nbsp(data.substr(0,i+1+l));
+          elementPos = out.length(); // skip the block
           AUTO_TRACE_EXIT("result={}",i+1+l);
           return static_cast<int>(i+1+l);
         }
@@ -1926,6 +2249,7 @@ int Markdown::Private::processSpecialCommand(std::string_view data, size_t offse
     }
   }
   size_t endPos = isSpecialCommand(data,offset);
+  trackSource(data,endPos);
   if (endPos>0)
   {
     out+=data.substr(0,endPos);
@@ -1969,6 +2293,7 @@ void Markdown::Private::processInline(std::string_view data)
   size_t end=0;
   Action_t action;
   const size_t size = data.size();
+  inlineLevel++;
   while (i<size)
   {
     // skip over characters that do not trigger a specific action
@@ -1989,6 +2314,7 @@ void Markdown::Private::processInline(std::string_view data)
       end=i;
     }
   }
+  inlineLevel--;
 }
 
 /** returns whether the line is a setext-style hdr underline */
@@ -3828,6 +4154,11 @@ DString Markdown::process(const DString &input, int &startNewlines, bool fromPar
   // finally process the inline markup (links, emphasis and code spans)
   prv->out.clear();
   prv->out.reserve(s.length());
+  prv->sourceFile = prv->fileName;
+  prv->sourceLine = prv->lineNr;
+  prv->sourcePos = 0;
+  prv->openElements.clear();
+  prv->elementPos = 0;
   prv->processInline(s.view());
   if (fromParseInput)
   {

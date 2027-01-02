@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="md_markdown__images_2pages_2page" kind="page">
+    <compoundname>md_markdown__images_2pages_2page</compoundname>
+    <title><image type="html" name="up.png" alt="Title" inline="yes"/>
+ Page</title>
+    <innerpage refid="md_201__markdown__image">Images</innerpage>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <anchor id="md_markdown__images_2pages_2page_1autotoc_md1"/>
+      </para>
+      <para>
+        <image type="html" name="up.png">Parent directory</image>
+        <image type="latex" name="up.png">Parent directory</image>
+        <image type="rtf" name="up.png">Parent directory</image>
+        <image type="docbook" name="up.png">Parent directory</image>
+        <image type="xml" name="up.png">Parent directory</image>
+      </para>
+      <para>
+        <image type="html" name="here.png">Same directory</image>
+        <image type="latex" name="here.png">Same directory</image>
+        <image type="rtf" name="here.png">Same directory</image>
+        <image type="docbook" name="here.png">Same directory</image>
+        <image type="xml" name="here.png">Same directory</image>
+      </para>
+      <para>
+        <image type="html" name="up.png" width="50%">A title</image>
+        <image type="latex" name="up.png" width="5cm">A title</image>
+        <image type="rtf" name="up.png">A title</image>
+        <image type="docbook" name="up.png">A title</image>
+        <image type="xml" name="up.png">A title</image>
+      </para>
+      <para>
+        <image type="html" name="with space.png">Encoded space</image>
+        <image type="latex" name="with space.png">Encoded space</image>
+        <image type="rtf" name="with space.png">Encoded space</image>
+        <image type="docbook" name="with space.png">Encoded space</image>
+        <image type="xml" name="with space.png">Encoded space</image>
+      </para>
+      <para>
+        <image type="html" name="with space.png">Encoded</image>
+        <image type="latex" name="with space.png">Encoded</image>
+        <image type="rtf" name="with space.png">Encoded</image>
+        <image type="docbook" name="with space.png">Encoded</image>
+        <image type="xml" name="with space.png">Encoded</image>
+      </para>
+      <para>
+        <image type="html" name="with space.png">Space</image>
+        <image type="latex" name="with space.png">Space</image>
+        <image type="rtf" name="with space.png">Space</image>
+        <image type="docbook" name="with space.png">Space</image>
+        <image type="xml" name="with space.png">Space</image>
+      </para>
+      <para>
+        <image type="html" name="up.png">Reference link</image>
+        <image type="latex" name="up.png">Reference link</image>
+        <image type="rtf" name="up.png">Reference link</image>
+        <image type="docbook" name="up.png">Reference link</image>
+        <image type="xml" name="up.png">Reference link</image>
+      </para>
+      <para>Inline <image type="html" name="up.png" alt="image" inline="yes"/>
+ text.</para>
+      <para>
+        <ulink url="https://www.doxygen.nl">
+          <image type="html" name="up.png" alt="Linked image" inline="yes"/>
+        </ulink>
+      </para>
+      <para>
+        <bold>
+          <image type="html" name="up.png" alt="Emphasized image" inline="yes"/>
+        </bold>
+      </para>
+      <para>Page link <ref refid="md_markdown__images_2pages_2page" kindref="compound"><image type="html" name="up.png" alt="Page link" inline="yes"/></ref> text.</para>
+      <para>Reference <ref refid="md_201__markdown__image" kindref="compound">before <bold><image type="html" name="up.png" alt="Reference" inline="yes"/></bold> after</ref> text.</para>
+      <para>Subpage <ref refid="md_201__markdown__image" kindref="compound"><image type="html" name="up.png" alt="Subpage" inline="yes"/></ref> text.</para>
+      <para>End of line <image type="html" name="up.png" alt="End of line" inline="yes"/>
+ text.</para>
+      <para>
+        <xrefsect id="todo_1_todo000001">
+          <xreftitle>Todo</xreftitle>
+          <xrefdescription>
+            <para>Item <image type="html" name="up.png" alt="Item" inline="yes"/>
+ text.</para>
+          </xrefdescription>
+        </xrefsect>
+      </para>
+      <para>
+        <xrefsect id="bug_1_bug000001">
+          <xreftitle>Bug</xreftitle>
+          <xrefdescription>
+            <para>
+              <parblock>
+                <para>Text</para>
+                <para>
+                  <image type="html" name="up.png" alt="Parblock" inline="yes"/>
+                </para>
+                <para>text. </para>
+              </parblock>
+            </para>
+          </xrefdescription>
+        </xrefsect>
+      </para>
+      <para>
+        <ulink url="https://www.doxygen.nl">
+          <image type="html" name="up.png" alt="Linked block" inline="yes"/>
+        </ulink>
+      </para>
+      <para>
+        <heading level="2">
+          <image type="html" name="up.png" alt="HTML heading" inline="yes"/>
+        </heading>
+      </para>
+      <para>
+        <ulink url="https://www.doxygen.nl">
+          <image type="html" name="up.png" alt="Linked block in capitals" inline="yes"/>
+        </ulink>
+      </para>
+      <para>
+        <table rows="1" cols="1">
+          <caption>
+            <image type="html" name="up.png" alt="Table caption" inline="yes"/>
+          </caption>
+          <row>
+            <entry thead="no">
+              <para>Cell</para>
+            </entry>
+          </row>
+        </table>
+      </para>
+      <para>
+        <ref refid="md_201__markdown__image" kindref="compound">
+          <image type="html" name="up.png" alt="Link command" inline="yes"/>
+        </ref>
+      </para>
+      <para>After <computeroutput><ref refid="md_201__markdown__image" kindref="compound">a link</ref></computeroutput></para>
+      <para>
+        <image type="html" name="up.png">After a link</image>
+        <image type="latex" name="up.png">After a link</image>
+        <image type="rtf" name="up.png">After a link</image>
+        <image type="docbook" name="up.png">After a link</image>
+        <image type="xml" name="up.png">After a link</image>
+      </para>
+      <para>
+        <image type="html" name="https://www.doxygen.nl/../images/up.png" alt="URL" inline="yes"/>
+      </para>
+      <para>
+        <image type="html" name="../images/none.png" alt="Not existing" inline="yes"/>
+      </para>
+      <sect1 id="md_markdown__images_2pages_2page_1autotoc_md2">
+        <title><image type="html" name="up.png" alt="Heading" inline="yes"/>
+ Section</title>
+        <para>Text</para>
+        <para>
+          <simplesect kind="par">
+            <title><image type="html" name="up.png" alt="Paragraph" inline="yes"/>
+ Title</title>
+            <para>Text </para>
+          </simplesect>
+        </para>
+      </sect1>
+    </detaileddescription>
+    <location file="markdown_images/pages/page.md"/>
+  </compounddef>
+</doxygen>
