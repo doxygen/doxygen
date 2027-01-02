@@ -283,6 +283,9 @@ void CodeFragmentManager::parseCodeFragment(OutputCodeList & codeOutList,
         !getFileFilter(fileName,true).empty();     // and there is a filter used while parsing
     codeFragment->fileContents = readTextFileByName(fileName);
     //printf("fileContents=[%s]\n",qPrint(codeFragment->fileContents));
+    // The recorder parses the entire example, including code outside the
+    // snippet. Its temporary file definition has no source page to link to.
+    SearchIndexIntf::ScopedPause pauseIndexing;
     if (needs2PassParsing)
     {
       OutputCodeList devNullList;

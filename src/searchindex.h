@@ -29,6 +29,7 @@
 #include <variant>
 #include <vector>
 
+#include "construct.h"
 #include "dstring.h"
 
 class Definition;
@@ -141,7 +142,16 @@ class SearchIndexIntf
     using SearchIndexVariant = std::variant<std::monostate,SearchIndex,SearchIndexExternal>;
     enum Kind { Disabled, Internal, External };
     SearchIndexIntf() : m_kind(Disabled) {}
-    bool enabled() const { return m_kind!=Disabled; }
+    bool enabled() const { return m_kind!=Disabled && s_pauseDepth==0; }
+
+    /// Suspend indexing for a parser call without affecting other worker threads.
+    class ScopedPause
+    {
+      public:
+        ScopedPause()  { ++s_pauseDepth; }
+        ~ScopedPause() { --s_pauseDepth; }
+        NON_COPYABLE(ScopedPause)
+    };
 
     void setCurrentDoc(const Definition *ctx,const DString &anchor,bool isSourceFile)
     {
@@ -187,6 +197,7 @@ class SearchIndexIntf
     }
     Kind kind() const { return m_kind; }
   private:
+    static inline thread_local unsigned s_pauseDepth = 0;
     Kind m_kind;
     SearchIndexVariant m_variant;
 };
