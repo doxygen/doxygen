@@ -17,7 +17,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="189_php_nested_type.php" line="13" column="16" bodyfile="189_php_nested_type.php" bodystart="13" bodyend="-1"/>
+        <location file="201_php_nested_type.php" line="13" column="16" bodyfile="201_php_nested_type.php" bodystart="13" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -25,7 +25,7 @@
     <detaileddescription>
       <para>A class. </para>
     </detaileddescription>
-    <location file="189_php_nested_type.php" line="6" column="1" bodyfile="189_php_nested_type.php" bodystart="7" bodyend="14"/>
+    <location file="201_php_nested_type.php" line="6" column="1" bodyfile="201_php_nested_type.php" bodystart="7" bodyend="14"/>
     <listofallmembers>
       <member refid="class_help_1a748abb95f7d3a0e025d1cb81c8117234" prot="public" virt="non-virtual">
         <scope>Help</scope>
