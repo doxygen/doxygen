@@ -23,11 +23,9 @@
 #include "dia.h"
 #include "docbookgen.h"
 #include "dot.h"
-#include "doxygen.h"
 #include "emoji.h"
 #include "filedef.h"
 #include "fileinfo.h"
-#include "filename.h"
 #include "htmlentity.h"
 #include "language.h"
 #include "mermaid.h"
@@ -1218,14 +1216,6 @@ DB_VIS_C
     visitPreStart(m_t, img.children(), img.hasCaption(), img.relPath() + baseName, img.width(), img.height(), img.isInlineImage());
     visitChildren(img);
     visitPostEnd(m_t, img.hasCaption(),img.isInlineImage());
-    DString file;
-    bool ambig = false;
-    FileDef *fd=Doxygen::imageNameLinkedMap->findFileDef( baseName, ambig);
-    if (fd)
-    {
-      file=fd->absFilePath();
-    }
-    copyFile(file,Config_getString(DOCBOOK_OUTPUT)+"/"+baseName);
   }
   else // skip other formats
   {

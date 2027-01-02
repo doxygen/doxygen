@@ -1379,8 +1379,8 @@ void DocVhdlFlow::parse()
 //---------------------------------------------------------------------------
 
 DocImage::DocImage(DocParser *parser,DocNodeVariant *parent,const HtmlAttribList &attribs,const DString &name,
-                   Type t,const DString &url, bool inlineImage) :
-      DocCompoundNode(parser,parent), p(std::make_unique<Private>(attribs, name, t, parser->context.relPath, url, inlineImage))
+                   const DString &file,Type t,const DString &url, bool inlineImage) :
+      DocCompoundNode(parser,parent), p(std::make_unique<Private>(attribs, name, file, t, parser->context.relPath, url, inlineImage))
 {
 }
 
