@@ -73,6 +73,9 @@ set(DOC_FILES
     docblocks.dox
     additional.dox
     Doxyfile
+    ce_basic.png
+    ce_basic_iframe.png
+    ce_extended.png
     doxygen_manual.css
     doxygen_manual_chm.css
     doxygen_usage.dox
