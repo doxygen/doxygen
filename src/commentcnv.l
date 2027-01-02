@@ -1019,20 +1019,11 @@ SLASHopt [/]*
                                       * just the end of the comment (the end part is handled later). */
                                      copyToOutput(yyscanner,yytext,yyleng);
                                    }
-<CComment,CNComment>"/"+"*"                  { /* nested C comment */
-                                     if (yyextra->lang==SrcLangExt::Python ||
-                                         yyextra->lang==SrcLangExt::Markdown)
-                                     {
-                                       REJECT;
-                                     }
-                                     yyextra->nestingCount++;
-                                     yyextra->commentStack.push(yyextra->lineNr);
-                                     copyToOutput(yyscanner,yytext,yyleng);
-                                   }
 <CComment,CNComment>^{B}*"*"+"/"   |
 <CComment,CNComment>"*"+"/"                  { /* end of C comment */
                                      if (yyextra->lang==SrcLangExt::Python ||
-                                         yyextra->lang==SrcLangExt::Markdown)
+                                         yyextra->lang==SrcLangExt::Markdown ||
+                                         yyextra->nestingCount==0) // not in a C comment, e.g. !> in Fortran or --! in VHDL
                                      {
                                        REJECT;
                                      }
@@ -1040,15 +1031,7 @@ SLASHopt [/]*
                                      {
                                        copyToOutput(yyscanner,yytext,yyleng);
                                        yyextra->nestingCount--;
-                                       if (yyextra->nestingCount<=0)
-                                       {
-                                         BEGIN(Scan);
-                                       }
-                                       else
-                                       {
-                                         //yyextra->nestingCount--;
-                                         yyextra->commentStack.pop();
-                                       }
+                                       BEGIN(Scan);
                                      }
                                    }
   /* Python an VHDL share CComment,CNComment, so special attention for ending comments is required */
@@ -1257,6 +1240,9 @@ SLASHopt [/]*
                                    }
 <ReadLine,CopyLine>{CCS}"*"        {
                                      copyToOutput(yyscanner,"/&zwj;**");
+                                   }
+<CopyLine>{CCS}"!"                 {
+                                     copyToOutput(yyscanner,"/&zwj;*!");
                                    }
 <ReadLine,CopyLine>{CCE}           {
                                      copyToOutput(yyscanner,"*&zwj;/");

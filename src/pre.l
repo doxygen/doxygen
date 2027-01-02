@@ -1048,7 +1048,7 @@ NUMBER {INTEGER_NUMBER}|{FLOAT_NUMBER}
                                           BEGIN(FindDefineArgs);
                                         }
 
-<ReadString>{CPPC}|{CCS}                {
+<ReadString>{CPPC}[/!]?|{CCS}[*!]?      {
                                           yyextra->defArgsStr+=yytext;
                                         }
 <ReadString>\\/\r?\n                    { // line continuation
@@ -2096,11 +2096,11 @@ CondLine>{B}*{CMD}doxyconfig{B}+{DOXYCFG} {
                                             BEGIN(SkipSingleQuote);
                                           }
                                         }
-<SkipDoubleQuote>{CPPC}[/]?             { outputSpaces(yyscanner,yytext);
+<SkipDoubleQuote>{CPPC}[/!]?            { outputSpaces(yyscanner,yytext);
                                           yyextra->defText += yytext;
                                           yyextra->defLitText+=yytext;
                                         }
-<SkipDoubleQuote>{CCS}[*]?              { outputSpaces(yyscanner,yytext);
+<SkipDoubleQuote>{CCS}[*!]?             { outputSpaces(yyscanner,yytext);
                                           yyextra->defText += yytext;
                                           yyextra->defLitText+=yytext;
                                         }
@@ -2212,6 +2212,11 @@ CondLine>{B}*{CMD}doxyconfig{B}+{DOXYCFG} {
                                           {
                                             REJECT;
                                           }
+                                          else if (YY_START==SkipCComment || YY_START==CopyCComment || YY_START==ArgCopyCComment ||
+                                                   YY_START==RemoveCComment || YY_START==JavaDocVerbatimCode)
+                                          {
+                                            REJECT; // C comments do not nest
+                                          }
                                           else if (getLanguageFromFileName(yyextra->fileName)==SrcLangExt::Fortran)
                                           {
                                             YY_EXTRA_TYPE state = preYYget_extra(yyscanner);
@@ -2246,6 +2251,10 @@ CondLine>{B}*{CMD}doxyconfig{B}+{DOXYCFG} {
                                           if (YY_START==SkipVerbatim || YY_START == SkipCondVerbatim || YY_START==SkipCond || YY_START==IDLquote || YY_START == PragmaOnce)
                                           {
                                             REJECT;
+                                          }
+                                          else if (YY_START==SkipCComment || YY_START==JavaDocVerbatimCode)
+                                          {
+                                            REJECT; // part of the C comment
                                           }
                                           else if (getLanguageFromFileName(yyextra->fileName)==SrcLangExt::Fortran)
                                           {
