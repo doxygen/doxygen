@@ -11098,7 +11098,7 @@ static void generateDiskNames()
     if (size==1) // name if unique, so diskname is simply the name
     {
       FileDef *fd = fileEntries[0].fileDef;
-      fd->setDiskName(fn->fileName());
+      fd->setDiskName(fd->fileName());
     }
     else if (size>1) // multiple occurrences of the same file name
     {
@@ -11137,9 +11137,10 @@ static void generateDiskNames()
       for (auto &fileEntry : fileEntries)
       {
          DString prefix = fileEntry.path.right(fileEntry.path.length()-j-1);
-         fileEntry.fileDef->setName(prefix+fn->fileName());
-         //printf("!!!!!!!! non unique disk name=%s:%s\n",qPrint(prefix),fn->fileName());
-         fileEntry.fileDef->setDiskName(prefix+fn->fileName());
+         DString name = fileEntry.fileDef->fileName();
+         fileEntry.fileDef->setName(prefix+name);
+         //printf("!!!!!!!! non unique disk name=%s:%s\n",qPrint(prefix),qPrint(name));
+         fileEntry.fileDef->setDiskName(prefix+name);
       }
     }
   }
