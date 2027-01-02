@@ -1,0 +1,14 @@
+// objective: test that files whose names only differ in case are shown with their own name, see issue #12558
+// config: FULL_PATH_NAMES = NO
+// check: case_names.xml
+// check: _f_l_2fl__message_8_h.xml
+// check: src_2_fl___message_8h.xml
+// input: more_201/FL/fl_message.H
+// input: more_201/src/Fl_Message.h
+/** \page case_names Case insensitive file names
+ *  With \c CASE_SENSE_NAMES set to \c NO the files \c fl_message.H and \c Fl_Message.h
+ *  share the same file name, so each should get its own directory prefix and keep its own name.
+ *
+ *  - \ref FL/fl_message.H
+ *  - \ref src/Fl_Message.h
+ */

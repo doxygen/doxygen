@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="case_names" kind="page">
+    <compoundname>case_names</compoundname>
+    <title>Case insensitive file names</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>With <computeroutput>CASE_SENSE_NAMES</computeroutput> set to <computeroutput>NO</computeroutput> the files <computeroutput>fl_message.H</computeroutput> and <computeroutput>Fl_Message.h</computeroutput> share the same file name, so each should get its own directory prefix and keep its own name.</para>
+      <para>
+        <itemizedlist>
+          <listitem>
+            <para>
+              <ref refid="_f_l_2fl__message_8_h" kindref="compound">FL/fl_message.H</ref>
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <ref refid="src_2_fl___message_8h" kindref="compound">src/Fl_Message.h</ref>
+            </para>
+          </listitem>
+        </itemizedlist>
+      </para>
+    </detaileddescription>
+    <location file="201_case_insensitive_file_names.dox"/>
+  </compounddef>
+</doxygen>
