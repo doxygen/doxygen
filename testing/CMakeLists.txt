@@ -3,6 +3,7 @@ add_custom_target(tests
   COMMENT "Running doxygen tests..."
   COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/runtests.py --doxygen ${PROJECT_BINARY_DIR}/bin/doxygen --inputdir ${PROJECT_SOURCE_DIR}/testing --outputdir ${PROJECT_BINARY_DIR}/testing
   COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/test_search_file_labels.py --doxygen ${PROJECT_BINARY_DIR}/bin/doxygen
+  COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/test_images.py --doxygen ${PROJECT_BINARY_DIR}/bin/doxygen
   DEPENDS doxygen ${update_doxmlparser_dependency}
 )
 
@@ -23,4 +24,9 @@ endforeach()
 # the search index is not part of the XML output, so it has its own test script
 add_test(NAME search_file_labels
   COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/test_search_file_labels.py --doxygen $<TARGET_FILE:doxygen>
+)
+
+# neither are the image files that are copied to the output and the warnings about them
+add_test(NAME images
+  COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/testing/test_images.py --doxygen $<TARGET_FILE:doxygen>
 )

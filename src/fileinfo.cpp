@@ -86,6 +86,13 @@ bool FileInfo::isSymLink() const
   return !ec && fs::is_symlink(std::move(status));
 }
 
+bool FileInfo::isSameFile(const std::string &name) const
+{
+  std::error_code ec;
+  bool result = fs::equivalent(toFsPath(m_name),toFsPath(name),ec);
+  return !ec && result;
+}
+
 std::string FileInfo::readLink() const
 {
   std::error_code ec;

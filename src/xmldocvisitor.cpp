@@ -974,10 +974,10 @@ void XmlDocVisitor::operator()(const DocImage &img)
                 img.type(), img.width(), img.height(), DString(),
                 altValue, img.isInlineImage());
 
-  // copy the image to the output dir
+  // copy the image to the output dir, except for an .eps file that was converted to .pdf for LaTeX
   FileDef *fd = nullptr;
   bool ambig;
-  if (url.empty() && (fd=Doxygen::imageNameLinkedMap->findFileDef(img.name(),ambig)))
+  if (url.empty() && stripPath(img.file())==img.name() && (fd=Doxygen::imageNameLinkedMap->findFileDef(img.file(),ambig)))
   {
     copyFile(fd->absFilePath(),Config_getString(XML_OUTPUT)+"/"+baseName);
   }

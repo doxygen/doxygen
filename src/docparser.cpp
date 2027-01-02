@@ -1413,8 +1413,9 @@ void DocParser::handleImage(DocNodeVariant *parent, DocNodeList &children)
     children.append<DocAnchor>(this,parent,anchorStr,true);
   }
   HtmlAttribList attrList;
+  DString file = context.token->name;
   children.append<DocImage>(this,parent,attrList,
-                 findAndCopyImage(context.token->name,t),t,"",inlineImage);
+                 findAndCopyImage(file,t),file,t,"",inlineImage);
   children.get_last<DocImage>()->parse();
 }
 
@@ -1886,7 +1887,7 @@ void DocParser::handleImg(DocNodeVariant *parent, DocNodeList &children,const Ht
       children.append<DocImage>(
             this,parent,attrList,
             findAndCopyImage(opt.value,t,false),
-            t,opt.value);
+            opt.value,t,opt.value);
       found = true;
     }
     ++index;

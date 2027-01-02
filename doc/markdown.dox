@@ -338,7 +338,23 @@ Also here you can use \@ref to link to an image:
 
 The caption text is optional.
 
+A link that starts with `./` or `../` refers to an image relative to the file
+containing the link. Characters can be encoded with `%`, for example `%20` for a space:
+
+    ![Caption text](../images/img.jpg)
+    ![Caption text](../images/my%20img.jpg)
+
+If that file is not part of \ref cfg_image_path "IMAGE_PATH", a leading `./` is ignored and the image is searched
+for by its name. Doxygen gives a warning if the file exists but is not used. An image in a format that LaTeX does not
+support, such as `.svg`, or `.png` if \ref cfg_use_pdflatex "USE_PDFLATEX" is set to \c NO, is left out of the LaTeX
+output if it is found relative to the file.
+An image with a link that starts with `../` is only included in the HTML output if it does not stand alone, for example
+in a title, in a link or next to other text.
+Such a link cannot be used if the name of the image has a double quote or one of the characters `#?%{}`, or, if the
+image does not stand alone, if `IMAGE_PATH` has more than one image with that file name.
+
 \note Don't forget to add the path of the image to the \ref cfg_image_path "IMAGE_PATH".
+This is also needed for an image that is specified relative to the file containing the link.
 
 \subsection md_autolink Automatic Linking
 

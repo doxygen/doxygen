@@ -655,9 +655,10 @@ class DocImage final : public DocCompoundNode
   public:
     enum Type { Html, Latex, Rtf, DocBook, Xml };
     DocImage(DocParser *parser,DocNodeVariant *parent,const HtmlAttribList &attribs,
-             const DString &name,Type t,const DString &url=DString(), bool inlineImage = true);
+             const DString &name,const DString &file,Type t,const DString &url=DString(), bool inlineImage = true);
     Type type() const          { return p->type; }
     DString name() const       { return p->name; }
+    DString file() const       { return p->file; }
     bool hasCaption() const    { return !children().empty(); }
     DString width() const      { return p->width; }
     DString height() const     { return p->height; }
@@ -671,12 +672,13 @@ class DocImage final : public DocCompoundNode
   private:
     struct Private
     {
-      Private(const HtmlAttribList &attribs_,const DString &name_,Type type_,
+      Private(const HtmlAttribList &attribs_,const DString &name_,const DString &file_,Type type_,
               const DString &relPath_, const DString &url_,bool inlineImage_)
-        : attribs(attribs_), name(name_), type(type_),
+        : attribs(attribs_), name(name_), file(file_), type(type_),
           relPath(relPath_), url(url_),   inlineImage(inlineImage_) {}
       HtmlAttribList attribs;
-      DString  name;
+      DString  name; // name of the image in the output
+      DString  file; // image file as specified by the user
       Type      type = Html;
       DString  width;
       DString  height;

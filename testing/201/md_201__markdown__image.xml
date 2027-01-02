@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="" xml:lang="en-US">
+  <compounddef id="md_201__markdown__image" kind="page">
+    <compoundname>md_201__markdown__image</compoundname>
+    <title>Images</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+      <para>
+        <anchor id="md_201__markdown__image_1autotoc_md0"/>
+      </para>
+      <para>
+        <image type="html" name="up.png">Current directory</image>
+        <image type="latex" name="up.png">Current directory</image>
+        <image type="rtf" name="up.png">Current directory</image>
+        <image type="docbook" name="up.png">Current directory</image>
+        <image type="xml" name="up.png">Current directory</image>
+      </para>
+      <para>
+        <image type="html" name="up.png" alt="Included" inline="yes"/>
+      </para>
+    </detaileddescription>
+    <location file="201_markdown_image.md"/>
+  </compounddef>
+</doxygen>
